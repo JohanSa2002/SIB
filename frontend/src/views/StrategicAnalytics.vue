@@ -267,7 +267,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
 const generateReport = async () => {
-  const loadingNotify = ref(true); // Podríamos añadir un pequeño indicator de "Generando..."
+  // const loadingNotify = ref(true); // Podríamos añadir un pequeño indicator de "Generando..."
   const date = new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
   const doc = new jsPDF('p', 'mm', 'a4');
   const pageWidth = doc.internal.pageSize.getWidth();
