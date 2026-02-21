@@ -1,0 +1,2 @@
+"""SIBU Backend Application."""
+

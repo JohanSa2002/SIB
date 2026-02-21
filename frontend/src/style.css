@@ -1,0 +1,5 @@
+/* Global styles are now managed in App.vue and component-specific styles. 
+   This file has been cleared to prevent layout conflicts. */
+* {
+  box-sizing: border-box;
+}

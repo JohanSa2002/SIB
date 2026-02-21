@@ -1,0 +1,186 @@
+/** Type definitions for the SIBU transportation app */
+
+export type RouteStatus = 'active' | 'inactive' | 'maintenance'
+export type StopType = 'terminal' | 'regular' | 'express_only'
+export type ScheduleType = 'weekday' | 'weekend' | 'holiday'
+
+export interface Route {
+    id: string
+    name: string
+    description?: string
+    color: string
+    direction: string
+    origin_city?: string
+    destination_city?: string
+    distance_km?: number
+    estimated_duration_minutes?: number
+    average_speed_kmh?: number
+    status: RouteStatus
+    created_at?: string
+    updated_at?: string
+}
+
+export interface BusStop {
+    id: string
+    name: string
+    latitude: number
+    longitude: number
+    city?: string
+    address?: string
+    parent_id?: string
+    side?: string
+    stop_type: StopType
+    has_shelter: boolean
+    has_seating: boolean
+    is_accessible: boolean
+    created_at?: string
+    updated_at?: string
+    // Route-specific fields (from route_stops junction table) OR global order
+    stop_order?: number
+    travel_time_minutes?: number
+    stop_delay_minutes?: number
+    is_pickup_point?: boolean
+    is_dropoff_point?: boolean
+}
+
+export interface RouteStop {
+    id: string
+    route_id: string
+    stop_id: string
+    stop_order: number
+    travel_time_minutes?: number
+    stop_delay_minutes?: number
+    is_pickup_point: boolean
+    is_dropoff_point: boolean
+    created_at?: string
+}
+
+export interface BusSchedule {
+    id: string
+    route_id: string
+    departure_time: string
+    frequency_minutes?: number
+    schedule_type: ScheduleType
+    is_active: boolean
+    is_published: boolean
+    notes?: string
+    created_at?: string
+}
+
+export interface Coupon {
+    id: string
+    business_id?: string | null
+    title: string
+    description?: string | null
+    business_name?: string | null
+    business_address?: string | null
+    business_phone?: string | null
+    image_url?: string | null
+    social_media?: string | null
+    terms?: string | null
+    discount_percentage?: number | null
+    discount_amount?: number | null
+    category?: string | null
+    valid_from?: string | null
+    valid_until?: string | null
+    is_active: boolean
+    business?: Business | null
+    created_at?: string
+    updated_at?: string
+}
+
+export interface Business {
+    id: string
+    name: string
+    address?: string | null
+    phone?: string | null
+    image_url?: string | null
+    social_media?: string | null
+    category?: string | null
+    latitude?: number | null
+    longitude?: number | null
+    area?: string | null
+    updated_at?: string
+}
+
+export type UserCouponStatus = 'claimed' | 'redeemed' | 'expired'
+
+export interface UserCoupon {
+    id: string
+    user_id: string
+    coupon_id: string
+    status: UserCouponStatus
+    redemption_code: string
+    claimed_at: string
+    redeemed_at?: string | null
+    coupon?: Coupon
+}
+
+export interface Taxi {
+    id: string
+    owner_name: string
+    phone_number: string
+    license_plate: string
+    cooperative?: string
+    corregimiento: string
+    shift: string
+    rating?: number
+    english_speaking?: boolean
+    image_url?: string
+    is_active: boolean
+    created_at?: string
+    updated_at?: string
+}
+
+export interface Favorite {
+    id: string
+    user_id: string
+    item_type: 'route' | 'stop' | 'taxi'
+    item_id: string
+    created_at?: string
+}
+
+export type BusStopCreate = Omit<BusStop, 'id' | 'created_at' | 'updated_at'>
+export type BusStopUpdate = Partial<BusStopCreate>
+
+export type RouteCreate = Omit<Route, 'id' | 'created_at' | 'updated_at'>
+export type RouteUpdate = Partial<RouteCreate>
+
+export interface RouteStopCreate {
+    stop_id: string
+    stop_order?: number
+    travel_time_minutes?: number
+    stop_delay_minutes?: number
+    is_pickup_point?: boolean
+    is_dropoff_point?: boolean
+}
+
+export interface RouteStopUpdate {
+    stop_order?: number
+    travel_time_minutes?: number
+    stop_delay_minutes?: number
+    is_pickup_point?: boolean
+    is_dropoff_point?: boolean
+}
+
+export interface Shuttle {
+    id: string
+    route_name: string
+    description?: string
+    origin: string
+    destination: string
+    vehicle_type: string
+    company_name?: string
+    trip_type: 'one_way' | 'round_trip' | 'both'
+    price_per_person?: number
+    price_private_trip?: number
+    estimated_duration: string
+    departure_times?: string
+    contact_whatsapp: string
+    phone_number?: string
+    english_speaking?: boolean
+    image_url?: string
+    is_active: boolean
+    created_at?: string
+    updated_at?: string
+}

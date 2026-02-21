@@ -1,0 +1,145 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "error": "Error",
+    "noData": "No hay datos disponibles",
+    "select": "Seleccionar",
+    "clear": "Limpiar",
+    "clearSelection": "Limpiar selección"
+  },
+  "navigation": {
+    "map": "Mapa",
+    "schedules": "Horarios",
+    "routes": "Rutas",
+    "favorites": "Favoritos",
+    "taxi": "Transporte",
+    "coupons": "Ofertas",
+    "discover": "Descubrir",
+    "profile": "Perfil"
+  },
+  "favorites": {
+    "title": "Mis Favoritos",
+    "subtitle": "Guarda tus rutas, taxis y negocios preferidos para acceder rápido.",
+    "removeConfirm": "¿Estás seguro de que quieres eliminar este favorito?",
+    "saved": "Guardado en favoritos",
+    "contact": "Toca para contactar",
+    "viewDetails": "Ver detalles",
+    "viewSchedules": "Toque para ver horarios",
+    "tabs": {
+      "routes": "Rutas",
+      "taxis": "Transporte",
+      "businesses": "Negocios",
+      "coupons": "Eventos"
+    },
+    "empty": {
+      "subtitle": "Aún no tienes favoritos",
+      "routes": "No tienes rutas favoritas guardadas.",
+      "taxis": "No tienes taxis favoritos guardados.",
+      "businesses": "No tienes negocios favoritos guardados.",
+      "coupons": "No tienes eventos favoritos guardados."
+    },
+    "cta": {
+      "routes": "Explorar Rutas",
+      "taxis": "Ver Directorio",
+      "businesses": "Descubrir Negocios",
+      "coupons": "Ver Eventos"
+    }
+  },
+  "header": {
+    "title": "SIBU",
+    "switchToLightMode": "Cambiar a modo claro",
+    "switchToDarkMode": "Cambiar a modo oscuro"
+  },
+  "map": {
+    "title": "Mapa",
+    "loadingMap": "Cargando mapa...",
+    "mapLoadingError": "Error al cargar el mapa",
+    "commonFixes": "Soluciones comunes:",
+    "goToConsole": "Ir a Google Cloud Console",
+    "enableMapsApi": "Habilitar Maps JavaScript API para tu proyecto",
+    "verifyApiKey": "Verificar que tu clave API esté asociada con el proyecto",
+    "enableBilling": "Asegurar que la facturación esté habilitada (requerido incluso para el nivel gratuito)",
+    "checkApiRestrictions": "Verificar que las restricciones de la clave API permitan localhost:5173",
+    "restartServer": "Reiniciar el servidor de desarrollo después de cambiar .env.development",
+    "selectRoute": "Seleccionar una ruta",
+    "route": "Ruta",
+    "stops": "paradas",
+    "stop": "parada"
+  },
+  "schedules": {
+    "title": "Horarios",
+    "loadingRoutes": "Cargando rutas...",
+    "noRoutesAvailable": "No hay rutas disponibles",
+    "selectRoute": "Seleccionar una ruta",
+    "route": "Ruta",
+    "schedules": "horarios",
+    "schedule": "horario",
+    "departureTime": "Hora de salida"
+  },
+  "coupons": {
+    "title": "Ofertas",
+    "loadingCoupons": "Cargando ofertas...",
+    "noCouponsAvailable": "No hay ofertas disponibles",
+    "off": "DESCUENTO",
+    "searchPlaceholder": "Buscar ofertas...",
+    "filterByCategory": "Filtrar por categoría",
+    "apply": "Aplicar",
+    "offerDetails": "Detalles de la Oferta",
+    "description": "Descripción",
+    "validity": "Validez",
+    "category": "Categoría",
+    "viewLocation": "Ver ubicación",
+    "validUntil": "Válido hasta",
+    "tomorrow": "Mañana",
+    "active": "Activo",
+    "offersCount": "{count} oferta | {count} ofertas"
+  },
+  "taxi": {
+    "title": "Centro de Transporte",
+    "tabLocal": "Taxis Locales",
+    "tabIntercity": "Viajes Turísticos",
+    "loadingTaxis": "Cargando directorio...",
+    "noTaxisAvailable": "No hay taxis registrados en esta zona.",
+    "area": "Zona",
+    "shift": "Horario",
+    "englishSpeakers": "Conductores bilingües",
+    "callNow": "Llamar ahora",
+    "englishLabel": "INGLÉS",
+    "allZones": "Todas las zonas",
+    "dayShift": "Día",
+    "afternoonShift": "Tarde",
+    "nightShift": "Noche"
+  },
+  "shuttle": {
+    "title": "Viajes Turísticos & Shuttles",
+    "reserve": "Reservar vía WhatsApp",
+    "perPerson": "por persona",
+    "privateTrip": "viaje privado",
+    "duration": "Duración estimada",
+    "departure": "Salidas",
+    "noShuttles": "No hay rutas turísticas disponibles en este momento.",
+    "filterRoute": "Filtrar por ruta",
+    "allRoutes": "Todas las rutas",
+    "tripType": "Tipo de viaje",
+    "oneWay": "Ida",
+    "roundTrip": "Vuelta",
+    "both": "Ambos"
+  },
+  "busStop": {
+    "loadingDetails": "Cargando detalles de la parada...",
+    "amenities": "Servicios",
+    "shelter": "Refugio",
+    "seating": "Asientos",
+    "accessible": "Accesible"
+  },
+  "discover": {
+    "title": "Descubrir",
+    "subtitle": "Explora los mejores lugares de Chiriquí",
+    "filterLabel": "Filtrar por área:",
+    "allAreas": "Todas",
+    "loading": "Buscando tesoros...",
+    "empty": "No se encontraron lugares en esta área todavía.",
+    "exploreMore": "Explorar Lugar",
+    "tourism": "Turismo"
+  }
+}
