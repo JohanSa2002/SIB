@@ -373,7 +373,7 @@ const handleLogout = () => {
 }
 
 .menu-bottom-group {
-    margin-top: auto;
+    margin-top: 24px;
     display: flex;
     flex-direction: column;
 }
