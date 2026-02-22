@@ -110,7 +110,7 @@ body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding-top: var(--safe-area-top);
+  padding-top: calc(v-bind("isSplashScreen || isAuthScreen ? '0px' : '64px'") + var(--safe-area-top));
 }
 
 /* Global Utilities */
