@@ -53,6 +53,10 @@ class LoginRequest(BaseModel):
     keep_session: bool = False
 
 
+class GoogleLoginRequest(BaseModel):
+    id_token: str
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str
