@@ -30,9 +30,10 @@ const authStore = useAuthStore();
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  background: transparent; /* Permitir ver fondos de páginas */
+  background: transparent;
   display: flex;
   flex-direction: column;
+  padding-top: 64px; /* Compensar AppHeader fijo */
 }
 
 .has-bottom-nav {

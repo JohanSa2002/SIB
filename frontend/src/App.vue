@@ -104,16 +104,9 @@ body {
 
 #app {
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  padding-top: 64px; /* Altura exacta del AppHeader */
-}
-
-/* Compensación extra para títulos de vista y espaciado premium */
-main {
-  flex: 1;
-  padding-top: 15px;
 }
 
 /* Global Utilities */
