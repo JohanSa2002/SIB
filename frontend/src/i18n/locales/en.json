@@ -70,10 +70,18 @@
     "loadingRoutes": "Loading routes...",
     "noRoutesAvailable": "No routes available",
     "selectRoute": "Select a route",
+    "placeholder": "Choose a route...",
+    "upcoming": "Upcoming departures",
+    "noSchedules": "No departures scheduled for today",
     "route": "Route",
     "schedules": "schedules",
     "schedule": "schedule",
-    "departureTime": "Departure time"
+    "departureTime": "Departure time",
+    "types": {
+      "weekday": "Weekday",
+      "weekend": "Weekend",
+      "holiday": "Holiday"
+    }
   },
   "coupons": {
     "title": "Offers",
@@ -134,6 +142,7 @@
   "discover": {
     "title": "Discover",
     "subtitle": "Explore the best places in Chiriqui",
+    "searchPlaceholder": "Explore the best places in Chiriqui",
     "filterLabel": "Filter by area:",
     "allAreas": "All",
     "loading": "Searching for treasures...",

@@ -71,10 +71,18 @@
     "loadingRoutes": "Cargando rutas...",
     "noRoutesAvailable": "No hay rutas disponibles",
     "selectRoute": "Seleccionar una ruta",
+    "placeholder": "Elige una ruta...",
+    "upcoming": "Próximas salidas",
+    "noSchedules": "No hay salidas programadas para hoy",
     "route": "Ruta",
     "schedules": "horarios",
     "schedule": "horario",
-    "departureTime": "Hora de salida"
+    "departureTime": "Hora de salida",
+    "types": {
+      "weekday": "Entre semana",
+      "weekend": "Fin de semana",
+      "holiday": "Festivo"
+    }
   },
   "coupons": {
     "title": "Ofertas",
@@ -135,6 +143,7 @@
   "discover": {
     "title": "Descubrir",
     "subtitle": "Explora los mejores lugares de Chiriquí",
+    "searchPlaceholder": "Explora los mejores lugares en Chiriquí",
     "filterLabel": "Filtrar por área:",
     "allAreas": "Todas",
     "loading": "Buscando tesoros...",
