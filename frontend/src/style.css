@@ -1,5 +1,7 @@
+@import "tailwindcss";
+
 /* Global styles are now managed in App.vue and component-specific styles. 
-   This file has been cleared to prevent layout conflicts. */
+   Tailwind v4 handles utility classes automatically. */
 * {
   box-sizing: border-box;
 }
