@@ -104,10 +104,16 @@ body {
 
 #app {
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding-top: calc(v-bind("isSplashScreen || isAuthScreen ? '0px' : '64px'") + var(--safe-area-top));
+  padding-top: 64px; /* Altura exacta del AppHeader */
+}
+
+/* Compensación extra para títulos de vista y espaciado premium */
+main {
+  flex: 1;
+  padding-top: 15px;
 }
 
 /* Global Utilities */
