@@ -8,7 +8,12 @@ from app.core.config import settings
 
 # Create database engine
 # Convert asyncpg URL to psycopg2 for synchronous operations
-database_url = settings.database_url.replace("+asyncpg", "+psycopg2")
+database_url = settings.get_database_url
+if "+asyncpg" in database_url:
+    database_url = database_url.replace("+asyncpg", "+psycopg2")
+elif "postgresql://" in database_url and "+psycopg2" not in database_url:
+    database_url = database_url.replace("postgresql://", "postgresql+psycopg2://")
+
 engine = create_engine(
     database_url,
     echo=settings.debug,

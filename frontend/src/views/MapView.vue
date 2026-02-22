@@ -1053,66 +1053,49 @@ function clearNavigation() {
           </div>
           
           <!-- Results -->
-          <div v-if="filteredSearchResults.length > 0" class="uber-results">
-            <div 
-              v-for="stop in filteredSearchResults" 
-              :key="stop.id"
-              class="uber-result-item"
-              @click="selectStopFromSearch(stop)"
-            >
-              <div class="result-icon">
-                <span class="material-icons">directions_bus</span>
+          <div class="uber-results">
+            <!-- Bus Stop Results -->
+            <template v-if="!showRoutesToggle">
+              <div 
+                v-for="stop in filteredSearchResults" 
+                :key="stop.id"
+                class="uber-result-item"
+                @click="selectStopFromSearch(stop)"
+              >
+                <div class="result-icon">
+                  <span class="material-icons">directions_bus</span>
+                </div>
+                <div class="result-content">
+                  <div class="result-name">{{ stop.name }}</div>
+                  <div class="result-address">Parada de Autobús</div>
+                </div>
+                <span class="material-icons check-icon">chevron_right</span>
               </div>
-              <div class="result-content">
-                <div class="result-name">{{ stop.name }}</div>
-                <div class="result-address">Parada de Autobús</div>
+            </template>
+
+            <!-- Routes List -->
+            <template v-else>
+              <div 
+                v-for="route in routeStore.allRoutes" 
+                :key="route.id" 
+                class="uber-result-item"
+                :class="{ 'selected-route': route.id === routeStore.selectedRouteId }"
+                @click="selectRouteAndClose(route.id, route.name)"
+              >
+                <div class="result-icon">
+                  <span class="material-icons">route</span>
+                </div>
+                <div class="result-info">
+                  <div class="result-name">{{ route.name }}</div>
+                  <div class="result-address">Ruta de transporte público</div>
+                </div>
+                <span v-if="route.id === routeStore.selectedRouteId" class="material-icons check-icon">check_circle</span>
               </div>
-              <span class="material-icons check-icon">chevron_right</span>
-            </div>
+            </template>
           </div>
         </div>
       </Transition>
-
-              <!-- Routes List (Visible when toggle is on) -->
-              <div v-if="showRoutesToggle" class="uber-results routes-list">
-                <div 
-                  v-for="route in routeStore.allRoutes" 
-                  :key="route.id" 
-                  class="uber-result-item"
-                  :class="{ 'selected-route': route.id === routeStore.selectedRouteId }"
-                  @click="selectRouteAndClose(route.id, route.name)"
-                >
-                  <div class="result-icon">
-                    <span class="material-icons">route</span>
-                  </div>
-                  <div class="result-info">
-                    <div class="result-name">{{ route.name }}</div>
-                    <div class="result-address">Ruta de transporte público</div>
-                  </div>
-                  <span v-if="route.id === routeStore.selectedRouteId" class="material-icons check-icon">check_circle</span>
-                </div>
-              </div>
-
-              <!-- Search Results -->
-              <div v-if="filteredSearchResults.length > 0 && !showRoutesToggle" class="uber-results">
-                <div 
-                  v-for="stop in filteredSearchResults" 
-                  :key="stop.id" 
-                  class="uber-result-item"
-                  @click="selectStopFromSearch(stop)"
-                >
-                  <div class="result-icon">
-                    <span class="material-icons">history</span>
-                  </div>
-                  <div class="result-info">
-                    <div class="result-name">{{ stop.name }}</div>
-                    <div class="result-address">Parada de bus cercana</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Transition>
-        </div>
+    </div>
 
         <!-- Floating Promos Carousel -->
         <Transition name="promo-slide">
