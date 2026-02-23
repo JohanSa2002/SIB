@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { authService } from '@/services/authService'
 import { analyticsService } from '@/services/analyticsService'
+import { signInWithGoogle } from '@/firebaseConfig'
+import { useAuthStore } from '@/stores/auth'
 
 const emit = defineEmits(['toggle', 'success'])
+
+const router = useRouter()
+const authStore = useAuthStore()
 
 const fullName = ref('')
 const email = ref('')
@@ -37,6 +43,35 @@ const handleRegister = async () => {
     isLoading.value = false
   }
 }
+
+const handleGoogleRegister = async () => {
+  isLoading.value = true
+  errorMessage.value = ''
+
+  try {
+    const { token } = await signInWithGoogle()
+    const response = await authService.googleLogin(token)
+
+    analyticsService.logEvent({
+      event_name: 'sign_up',
+      properties: { method: 'google' }
+    })
+
+    authStore.login(response.access_token, response.role, response.full_name)
+
+    const role = response.role.toUpperCase()
+    if (role === 'ADMIN') router.push('/admin')
+    else if (role === 'DRIVER') router.push('/driver')
+    else if (role === 'PROMOTER') router.push('/promoter')
+    else router.push('/map')
+
+  } catch (error: any) {
+    errorMessage.value = 'Error al registrarse con Google. Intenta de nuevo.'
+    console.error(error)
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -50,7 +85,26 @@ const handleRegister = async () => {
     </div>
 
     <!-- Formulario -->
-    <form v-else @submit.prevent="handleRegister">
+    <template v-else>
+
+      <!-- Google -->
+      <button
+        type="button"
+        class="google-btn"
+        :disabled="isLoading"
+        @click="handleGoogleRegister"
+      >
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="Google" />
+        <span>Registrarse con Google</span>
+      </button>
+
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-text">o con correo</span>
+        <span class="divider-line"></span>
+      </div>
+
+    <form @submit.prevent="handleRegister">
 
       <!-- Nombre -->
       <div class="field">
@@ -130,6 +184,8 @@ const handleRegister = async () => {
       ¿Ya tienes cuenta?
       <button type="button" class="switch-link" @click="emit('toggle')">Inicia sesión</button>
     </p>
+
+    </template>
   </div>
 </template>
 
@@ -139,6 +195,54 @@ const handleRegister = async () => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* ─── Google ─── */
+.google-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  background: var(--bg-primary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 0.875rem;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.google-btn:hover:not(:disabled) {
+  border-color: var(--active-color);
+}
+
+.google-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ─── Divider ─── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.divider-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 /* ─── Éxito ─── */
