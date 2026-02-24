@@ -60,14 +60,10 @@
               </div>
             </div>
 
-            <div class="sidebar-group">
-              <div class="group-label">APARIENCIA</div>
-              <div class="sidebar-link theme-toggle-row">
-                <span class="material-icons">dark_mode</span>
-                <span class="link-text">Modo Visual</span>
-                <ThemeToggle class="sidebar-theme-switch" />
+              <div class="sidebar-link theme-toggle-row" @click="themeStore.toggleDarkMode">
+                <span class="material-icons">{{ themeStore.isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
+                <span class="link-text">{{ themeStore.isDarkMode ? 'Modo Claro' : 'Modo Oscuro' }}</span>
               </div>
-            </div>
 
             <div class="sidebar-group">
               <div class="group-label">SOPORTE</div>
@@ -104,11 +100,12 @@ import { ref, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { useThemeStore } from '@/stores/theme'
 import ReportModal from './ReportModal.vue'
-import ThemeToggle from './common/ThemeToggle.vue'
 
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
+const themeStore = useThemeStore()
 const router = useRouter()
 const showMenu = ref(false)
 const showReportModal = ref(false)

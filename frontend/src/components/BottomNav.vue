@@ -11,7 +11,7 @@ const navItems = [
   { name: 'map', path: '/map', icon: 'map' },
   { name: 'schedules', path: '/schedules', icon: 'schedule' },
   { name: 'discover', path: '/discover', icon: 'explore' },
-  { name: 'taxi', path: '/taxi', icon: 'directions_bus' } // Cambiado a ícono de transporte más general
+  { name: 'taxi', path: '/taxi', icon: 'directions_bus' }
 ]
 
 const navigateTo = (path: string) => {
