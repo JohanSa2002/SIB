@@ -31,17 +31,20 @@ const isMobile = () => {
  * - Uses signInWithRedirect on mobile (avoids popup blocking on mobile browsers)
  */
 export const signInWithGoogle = async (): Promise<{ user: any; token: string }> => {
-    if (isMobile()) {
-        // On mobile, redirect flow is more reliable
-        await signInWithRedirect(auth, googleProvider);
-        // The page will reload; the result is handled by getGoogleRedirectResult() on app load
-        // We return a never-resolving promise to keep the UI in loading state
-        return new Promise(() => { });
-    } else {
-        // On desktop, use popup
-        const result = await signInWithPopup(auth, googleProvider);
-        const token = await result.user.getIdToken();
-        return { user: result.user, token };
+    try {
+        if (isMobile()) {
+            console.log("DEBUG: Intentando signInWithRedirect...");
+            await signInWithRedirect(auth, googleProvider);
+            return new Promise(() => { });
+        } else {
+            console.log("DEBUG: Intentando signInWithPopup...");
+            const result = await signInWithPopup(auth, googleProvider);
+            const token = await result.user.getIdToken();
+            return { user: result.user, token };
+        }
+    } catch (error: any) {
+        console.error("DEBUG: Error al iniciar Google:", error);
+        throw error;
     }
 };
 
@@ -58,8 +61,8 @@ export const getGoogleRedirectResult = async (): Promise<{ user: any; token: str
             return { user: result.user, token };
         }
         return null;
-    } catch (error) {
-        console.error("Error getting redirect result:", error);
+    } catch (error: any) {
+        console.error("DEBUG: Error en getRedirectResult:", error);
         return null;
     }
 };

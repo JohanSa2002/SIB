@@ -1,6 +1,7 @@
 {
     "hosting": {
         "public": "dist",
+        "cleanUrls": true,
         "ignore": [
             "firebase.json",
             "**/.*",
@@ -8,7 +9,7 @@
         ],
         "rewrites": [
             {
-                "source": "**",
+                "source": "!{/__/**,/__}",
                 "destination": "/index.html"
             }
         ]
