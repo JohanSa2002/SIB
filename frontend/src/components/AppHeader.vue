@@ -42,13 +42,13 @@
                 <span class="material-icons">shield_person</span>
                 <span class="link-text">Panel Control</span>
               </div>
-              <div v-if="authStore.isDriver" class="sidebar-link" @click="navigateTo('/driver')">
+              <div v-if="authStore.isDriver && !authStore.isAdmin" class="sidebar-link" @click="navigateTo('/driver')">
                 <span class="material-icons">minor_crash</span>
                 <span class="link-text">Taxi Panel</span>
               </div>
             </div>
 
-            <div class="sidebar-group">
+            <div v-if="!authStore.isAdmin" class="sidebar-group">
               <div class="group-label">OPERACIONES</div>
               <div class="sidebar-link" @click="navigateTo('/favorites')">
                 <span class="material-icons">favorite</span>
@@ -65,7 +65,7 @@
                 <span class="link-text">{{ themeStore.isDarkMode ? 'Modo Claro' : 'Modo Oscuro' }}</span>
               </div>
 
-            <div class="sidebar-group">
+            <div v-if="!authStore.isAdmin" class="sidebar-group">
               <div class="group-label">SOPORTE</div>
               <div class="sidebar-link report-link-solid" @click="openReportModal">
                 <span class="material-icons">report_problem</span>
