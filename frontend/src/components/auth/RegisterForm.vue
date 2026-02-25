@@ -129,7 +129,7 @@ const handleGoogleRegister = async () => {
     <!-- Formulario -->
     <template v-else>
 
-      <!-- Google -->
+      <!-- Google 
       <button
         type="button"
         class="google-btn"
@@ -145,6 +145,7 @@ const handleGoogleRegister = async () => {
         <span class="divider-text">o con correo</span>
         <span class="divider-line"></span>
       </div>
+      -->
 
     <form @submit.prevent="handleRegister">
 

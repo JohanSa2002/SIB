@@ -90,7 +90,7 @@ const handleGoogleLogin = async () => {
 
 <template>
   <div class="login-form">
-    <!-- Google -->
+    <!-- Google 
     <button
       type="button"
       class="google-btn"
@@ -106,6 +106,7 @@ const handleGoogleLogin = async () => {
       <span class="divider-text">o con correo</span>
       <span class="divider-line"></span>
     </div>
+    -->
 
     <!-- Formulario -->
     <form @submit.prevent="handleLogin">
