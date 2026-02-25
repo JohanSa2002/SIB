@@ -19,6 +19,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+    prompt: 'select_account'
+});
 
 // Detect if the user is on a mobile device
 const isMobile = () => {
@@ -35,11 +38,13 @@ export const signInWithGoogle = async (): Promise<{ user: any; token: string }> 
         if (isMobile()) {
             console.log("DEBUG: Intentando signInWithRedirect...");
             await signInWithRedirect(auth, googleProvider);
+            // On mobile, the page reloads, so we return a promise that doesn't resolve
+            // here as the app will re-initialize on the callback URL.
             return new Promise(() => { });
         } else {
             console.log("DEBUG: Intentando signInWithPopup...");
             const result = await signInWithPopup(auth, googleProvider);
-            const token = await result.user.getIdToken();
+            const token = await result.user.getIdToken(true); // Force refresh to get fresh token
             return { user: result.user, token };
         }
     } catch (error: any) {
@@ -49,20 +54,21 @@ export const signInWithGoogle = async (): Promise<{ user: any; token: string }> 
 };
 
 /**
- * Call this once when the app loads (e.g., in App.vue or main.ts) to
+ * Call this once when the app loads (e.g., in AuthView.vue) to
  * handle the result from a Google redirect login on mobile.
- * Returns null if there is no pending redirect result.
  */
 export const getGoogleRedirectResult = async (): Promise<{ user: any; token: string } | null> => {
     try {
         const result = await getRedirectResult(auth);
         if (result && result.user) {
-            const token = await result.user.getIdToken();
+            const token = await result.user.getIdToken(true);
+            console.log("DEBUG: Redirect result obtained for:", result.user.email);
             return { user: result.user, token };
         }
         return null;
     } catch (error: any) {
         console.error("DEBUG: Error en getRedirectResult:", error);
-        return null;
+        // Throw the error so the UI can catch it and show a message
+        throw error;
     }
 };
