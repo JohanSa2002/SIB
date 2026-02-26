@@ -36,9 +36,9 @@ export const businessService = {
         let fileUpload: File | null = null
 
         businessData.forEach((value, key) => {
-            if (key === 'file' && value instanceof File) {
+            if ((key === 'file' || key === 'image') && value instanceof File) {
                 fileUpload = value
-            } else if (value !== 'null' && value !== '') {
+            } else if (value !== 'null' && value !== '' && key !== 'file' && key !== 'image') {
                 payload[key] = value
             }
         })
@@ -58,9 +58,9 @@ export const businessService = {
         let fileUpload: File | null = null
 
         businessData.forEach((value, key) => {
-            if (key === 'file' && value instanceof File) {
+            if ((key === 'file' || key === 'image') && value instanceof File) {
                 fileUpload = value
-            } else if (value !== 'null' && value !== '') {
+            } else if (value !== 'null' && value !== '' && key !== 'file' && key !== 'image') {
                 payload[key] = value
             }
         })
