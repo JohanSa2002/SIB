@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import RegisterForm from '@/components/auth/RegisterForm.vue'
 import { getGoogleRedirectResult } from '@/firebaseConfig'
@@ -10,11 +10,17 @@ import { useAuthStore } from '@/stores/auth'
 const isLogin = ref(true)
 const toggleAuth = () => { isLogin.value = !isLogin.value }
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const redirectErrorMessage = ref('')
+const sessionExpiredMessage = ref('')
 
-// Handle redirect result from Google Sign-In on mobile
+// Detectar si fue redirigido por sesión expirada
 onMounted(async () => {
+  if (route.query.reason === 'session_expired') {
+    sessionExpiredMessage.value = 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.'
+  }
+
   try {
     const result = await getGoogleRedirectResult()
     if (result) {
@@ -71,6 +77,12 @@ onMounted(async () => {
           >
             Crear Cuenta
           </button>
+        </div>
+
+        <!-- Alerta de sesión expirada -->
+        <div v-if="sessionExpiredMessage" class="redirect-error" style="background: rgba(234, 179, 8, 0.1); border-color: rgba(234, 179, 8, 0.2); color: #eab308;">
+          <span class="material-icons">lock_clock</span>
+          {{ sessionExpiredMessage }}
         </div>
 
         <!-- Alerta de error en redirección -->
