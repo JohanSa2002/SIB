@@ -60,7 +60,7 @@ const correlimientos = computed(() => {
 })
 
 const getStatusClass = (status: string) => {
-  if (status === 'active') return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+  if (status === 'ACTIVE') return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
   return 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
 }
 </script>

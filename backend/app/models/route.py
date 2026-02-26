@@ -9,9 +9,9 @@ from sqlalchemy import DateTime, func
 
 class RouteStatus(str, Enum):
     """Route status enumeration."""
-    ACTIVE = "active"
-    INACTIVE = "inactive"
-    MAINTENANCE = "maintenance"
+    ACTIVE = "ACTIVE"
+    INACTIVE = "INACTIVE"
+    MAINTENANCE = "MAINTENANCE"
 
 
 class Route(SQLModel, table=True):

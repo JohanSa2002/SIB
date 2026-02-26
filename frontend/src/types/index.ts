@@ -1,6 +1,6 @@
 /** Type definitions for the SIBU transportation app */
 
-export type RouteStatus = 'active' | 'inactive' | 'maintenance'
+export type RouteStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE'
 export type StopType = 'terminal' | 'regular' | 'express_only'
 export type ScheduleType = 'weekday' | 'weekend' | 'holiday'
 

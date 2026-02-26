@@ -346,7 +346,7 @@ async function confirmCreateRoute() {
             name: computedRouteName.value,
             origin_city: newRouteForm.value.origin,
             destination_city: newRouteForm.value.destination,
-            status: 'active',
+            status: 'ACTIVE',
             color: '#FEE715',
             direction: 'outbound'
         })
