@@ -92,6 +92,7 @@ const router = createRouter({
             path: '/admin/routes',
             name: 'admin-routes',
             component: () => import('@/views/AdminRoutes.vue'),
+            meta: { requiresAuth: true, role: 'ADMIN' }
         },
         {
             path: '/admin/reports',

@@ -206,12 +206,18 @@ onMounted(async () => {
 })
 
 async function loadInitialData() {
-    const [routesData, stopsData] = await Promise.all([
-        routesService.getAllRoutes(),
-        busStopsService.getAllBusStops()
-    ])
-    routes.value = routesData || []
-    allStops.value = stopsData || []
+    try {
+        const [routesData, stopsData] = await Promise.all([
+            routesService.getAllRoutes(),
+            busStopsService.getAllBusStops()
+        ])
+        routes.value = routesData || []
+        allStops.value = stopsData || []
+    } catch (e) {
+        console.error('Error loading initial data:', e)
+        routes.value = []
+        allStops.value = []
+    }
 }
 
 const availableStops = computed(() => {

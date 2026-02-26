@@ -200,9 +200,10 @@ async function loadTaxis() {
   try {
     const { data, error } = await supabase.from('taxis').select('*').order('owner_name')
     if (error) throw error
-    taxis.value = data
+    taxis.value = data || []
   } catch (e) {
-    console.error('Error loading taxis:', e)
+    console.error('Error cargando taxis:', e)
+    error.value = 'Failed to load taxis'
   } finally {
     isLoading.value = false
   }

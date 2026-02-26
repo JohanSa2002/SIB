@@ -90,7 +90,8 @@ onMounted(async () => {
 async function fetchReports() {
   isLoading.value = true
   try {
-    reports.value = await reportsService.getReports()
+    const data = await reportsService.getReports()
+    reports.value = data || []
   } catch (e) {
     console.error('Error fetching reports:', e)
   } finally {
