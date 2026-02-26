@@ -181,4 +181,11 @@ router.beforeEach(async (to, _from, next) => {
     next()
 })
 
+router.onError((error, to) => {
+    // Si falla la carga de un chunk (al actualizar la app), recarga la página para obtener la última versión
+    if (error.message.includes('Failed to fetch dynamically imported module') || error.message.includes('Importing a module script failed')) {
+        window.location.href = to.fullPath
+    }
+})
+
 export default router
