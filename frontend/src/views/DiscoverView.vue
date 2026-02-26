@@ -200,6 +200,7 @@ function resetFilters() {
           <div
             v-for="biz in filteredBusinesses"
             :key="biz.id"
+            v-memo="[biz.id]"
             class="biz-card"
             @click="handleExplore(biz)"
           >
@@ -207,6 +208,8 @@ function resetFilters() {
               <img 
                 :src="getImageUrl(biz.image_url, 'business')" 
                 :alt="biz.name" 
+                loading="lazy"
+                decoding="async"
                 class="biz-img" 
                 @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')"
               />
@@ -271,12 +274,15 @@ function resetFilters() {
             <div
               v-for="biz in featuredBusinesses"
               :key="biz.id"
+              v-memo="[biz.id]"
               class="featured-card"
               @click="handleExplore(biz)"
             >
               <img 
                 :src="getImageUrl(biz.image_url, 'business')" 
                 :alt="biz.name" 
+                loading="lazy"
+                decoding="async"
                 class="featured-img" 
                 @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')"
               />
@@ -306,6 +312,7 @@ function resetFilters() {
             <div
               v-for="biz in gridBusinesses"
               :key="biz.id"
+              v-memo="[biz.id]"
               class="biz-card"
               @click="handleExplore(biz)"
             >
@@ -313,6 +320,8 @@ function resetFilters() {
                 <img 
                   :src="getImageUrl(biz.image_url, 'business')" 
                   :alt="biz.name" 
+                  loading="lazy"
+                  decoding="async"
                   class="biz-img" 
                   @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')"
                 />
