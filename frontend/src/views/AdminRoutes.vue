@@ -210,8 +210,8 @@ async function loadInitialData() {
         routesService.getAllRoutes(),
         busStopsService.getAllBusStops()
     ])
-    routes.value = routesData
-    allStops.value = stopsData
+    routes.value = routesData || []
+    allStops.value = stopsData || []
 }
 
 const availableStops = computed(() => {
