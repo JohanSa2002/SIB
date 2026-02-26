@@ -3,11 +3,9 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
-import { SUPABASE_URL } from '@/supabase'
 import type { Business, Coupon } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+import { getImageUrl as utilGetImageUrl } from '@/utils/imageUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -42,9 +40,7 @@ onMounted(async () => {
 })
 
 function getImageUrl(path: string | null | undefined) {
-  if (!path) return '/default-business.jpg'
-  if (path.startsWith('http')) return path
-  return `${API_URL}${path.startsWith('/') ? '' : '/'}${path}`
+  return utilGetImageUrl(path, 'business')
 }
 
 const goBack = () => router.back()
