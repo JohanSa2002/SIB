@@ -146,9 +146,8 @@ const openReportModal = () => {
 }
 
 const handleLogout = () => {
-    authStore.logout()
     showMenu.value = false
-    router.push('/login')
+    authStore.logout()
 }
 </script>
 
