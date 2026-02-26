@@ -97,10 +97,6 @@ export default defineConfig(({ mode }) => {
         output: {
           // Dividir código en chunks lógicos para cargas más rápidas en producción
           manualChunks: (id) => {
-            // Vendor: Firebase (bundle más pesado del stack)
-            if (id.includes('node_modules/firebase')) {
-              return 'vendor-firebase'
-            }
             // Vendor: Charts y PDF (solo usados en vistas de Admin)
             if (id.includes('node_modules/chart.js') || id.includes('node_modules/vue-chartjs')) {
               return 'vendor-charts'
