@@ -12,9 +12,9 @@
         <div class="form-group">
           <label>Tipo</label>
           <select v-model="formData.stop_type">
-            <option value="regular">Regular</option>
-            <option value="terminal">Terminal</option>
-            <option value="express_only">Solo Expreso</option>
+            <option value="REGULAR">Regular</option>
+            <option value="TERMINAL">Terminal</option>
+            <option value="EXPRESS_ONLY">Solo Expreso</option>
           </select>
         </div>
 
@@ -79,7 +79,7 @@ const formData = ref({
     name: '',
     latitude: 8.4284, // Default (David)
     longitude: -82.4309,
-    stop_type: 'regular',
+    stop_type: 'REGULAR' as import('@/types').StopType,
     has_shelter: false,
     has_seating: false,
     is_accessible: false,
