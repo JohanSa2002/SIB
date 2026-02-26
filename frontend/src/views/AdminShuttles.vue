@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router';
 import { SUPABASE_URL } from '@/supabase';
 import axios from 'axios';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 const router = useRouter();
 const isLoading = ref(false);
 const showMessage = ref({ text: '', type: '' });
@@ -522,6 +524,15 @@ async function saveShuttle() {
   flex-direction: column;
   box-shadow: 0 30px 60px rgba(0,0,0,0.5);
   background: #101820;
+}
+
+.shuttle-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
 }
 
 .shuttle-card-preview::before {
