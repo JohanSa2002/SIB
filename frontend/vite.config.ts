@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
@@ -12,8 +13,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       tailwindcss(),
-      // VueDevTools SOLO en desarrollo — no se incluye en el bundle de producción
-      ...(isDev ? [require('vite-plugin-vue-devtools').default()] : []),
+      // VueDevTools SOLO en desarrollo
+      isDev ? vueDevTools() : false,
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icon-192.png', 'icon-512.png', 'icon-1024.png', 'favicon.ico'],

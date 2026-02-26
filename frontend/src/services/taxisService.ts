@@ -1,5 +1,5 @@
 /** Service for taxi-related API calls */
-import { apiClient } from './apiClient'
+import { supabase } from '@/supabase'
 import type { Taxi } from '@/types'
 
 export interface TaxiFilters {
@@ -12,16 +12,22 @@ export interface TaxiFilters {
 export const taxisService = {
     /** Get all taxis with optional filters */
     async getAllTaxis(filters?: TaxiFilters): Promise<Taxi[]> {
-        const response = await apiClient.get<Taxi[]>('/api/taxis', {
-            params: filters,
-        })
-        return response.data
+        let query = supabase.from('taxis').select('*')
+
+        if (filters?.corregimiento) query = query.eq('corregimiento', filters.corregimiento)
+        if (filters?.shift) query = query.eq('shift', filters.shift)
+        if (filters?.english_speaking !== undefined) query = query.eq('english_speaking', filters.english_speaking)
+        if (filters?.is_active !== undefined) query = query.eq('is_active', filters.is_active)
+
+        const { data, error } = await query
+        if (error) throw new Error(error.message)
+        return data as Taxi[]
     },
 
     /** Get a single taxi by ID */
     async getTaxiById(id: string): Promise<Taxi> {
-        const response = await apiClient.get<Taxi>(`/api/taxis/${id}`)
-        return response.data
+        const { data, error } = await supabase.from('taxis').select('*').eq('id', id).single()
+        if (error) throw new Error(error.message)
+        return data as Taxi
     },
 }
-

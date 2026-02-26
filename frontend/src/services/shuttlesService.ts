@@ -1,5 +1,5 @@
 /** Service for shuttle-related API calls (Intercity/Tourism) */
-import { apiClient } from './apiClient'
+import { supabase } from '@/supabase'
 import type { Shuttle } from '@/types'
 
 export interface ShuttleFilters {
@@ -13,15 +13,23 @@ export interface ShuttleFilters {
 export const shuttlesService = {
     /** Get all shuttles with optional filters */
     async getAllShuttles(filters?: ShuttleFilters): Promise<Shuttle[]> {
-        const response = await apiClient.get<Shuttle[]>('/api/shuttles', {
-            params: filters,
-        })
-        return response.data
+        let query = supabase.from('shuttles').select('*')
+
+        if (filters?.origin) query = query.eq('origin', filters.origin)
+        if (filters?.destination) query = query.eq('destination', filters.destination)
+        if (filters?.company_name) query = query.eq('company_name', filters.company_name)
+        if (filters?.trip_type) query = query.eq('trip_type', filters.trip_type)
+        if (filters?.is_active !== undefined) query = query.eq('is_active', filters.is_active)
+
+        const { data, error } = await query
+        if (error) throw new Error(error.message)
+        return data as Shuttle[]
     },
 
     /** Get a single shuttle by ID */
     async getShuttleById(id: string): Promise<Shuttle> {
-        const response = await apiClient.get<Shuttle>(`/api/shuttles/${id}`)
-        return response.data
+        const { data, error } = await supabase.from('shuttles').select('*').eq('id', id).single()
+        if (error) throw new Error(error.message)
+        return data as Shuttle
     },
 }
