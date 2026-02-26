@@ -1,8 +1,10 @@
-import { API_URL } from '@/services/apiClient'
+import { SUPABASE_URL } from '@/supabase'
+
+const STORAGE_URL = `${SUPABASE_URL}/storage/v1/object/public/uploads/`
 
 /**
  * Returns a full URL for an image path.
- * Handles null/undefined paths, absolute URLs, and relative backend paths.
+ * Handles Supabase Storage paths and absolute URLs (legacy or external).
  */
 export function getImageUrl(path?: string | null, type: 'taxi' | 'shuttle' | 'business' | 'coupon' = 'business') {
     if (!path) {
@@ -16,23 +18,12 @@ export function getImageUrl(path?: string | null, type: 'taxi' | 'shuttle' | 'bu
         return `https://ui-avatars.com/api/?name=${name}&background=fee715&color=101820&size=256&bold=true`
     }
 
+    // Already a full URL (Supabase Storage or external)
     if (path.startsWith('http')) {
         return path
     }
 
-    // Ensure path starts with / for joining with API_URL
-    const cleanPath = path.startsWith('/') ? path : `/${path}`
-
-    // Ensure API_URL includes protocol if missing (safety check)
-    let cleanBaseUrl = API_URL.trim()
-    if (!cleanBaseUrl.startsWith('http')) {
-        cleanBaseUrl = `https://${cleanBaseUrl}`
-    }
-
-    // Remove trailing slash from base URL
-    if (cleanBaseUrl.endsWith('/')) {
-        cleanBaseUrl = cleanBaseUrl.slice(0, -1)
-    }
-
-    return `${cleanBaseUrl}${cleanPath}`
+    // Relative path → Supabase Storage
+    const cleanPath = path.startsWith('/') ? path.slice(1) : path
+    return `${STORAGE_URL}${cleanPath}`
 }

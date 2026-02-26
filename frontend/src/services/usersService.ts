@@ -1,27 +1,35 @@
-import { apiClient } from './apiClient';
+import { supabase } from '@/supabase';
 
 export const usersService = {
     async searchUsers(email: string) {
-        const response = await apiClient.get('/api/users/search', {
-            params: { email }
-        });
-        return response.data;
+        const { data, error } = await supabase.from('users').select('*').ilike('email', `%${email}%`)
+        if (error) throw new Error(error.message)
+        return data
     },
 
     async getUserDetails(userId: string) {
-        const response = await apiClient.get(`/api/users/${userId}`);
-        return response.data;
+        const { data, error } = await supabase.from('users').select('*').eq('id', userId).single()
+        if (error) throw new Error(error.message)
+        return data
     },
 
     async getPendingDrivers() {
-        const response = await apiClient.get('/api/users/pending-drivers');
-        return response.data;
+        const { data, error } = await supabase
+            .from('driver_profiles')
+            .select('*, user:users(*)')
+            .eq('users.is_verified', false)
+        if (error) throw new Error(error.message)
+        return data
     },
 
     async verifyUser(userId: string, isVerified: boolean) {
-        const response = await apiClient.post(`/api/users/${userId}/verify`, null, {
-            params: { is_verified: isVerified }
-        });
-        return response.data;
+        const { data, error } = await supabase
+            .from('users')
+            .update({ is_verified: isVerified })
+            .eq('id', userId)
+            .select()
+            .single()
+        if (error) throw new Error(error.message)
+        return data
     }
 };

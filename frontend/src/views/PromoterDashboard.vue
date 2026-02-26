@@ -1,11 +1,11 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
 import { shuttlesService } from '@/services/shuttlesService'
 import { useAuthStore } from '@/stores/auth'
-import { API_URL } from '@/services/apiClient'
+import { SUPABASE_URL } from '@/supabase'
 import type { Coupon, Business, Shuttle } from '@/types'
 
 const route = useRoute()
@@ -1320,3 +1320,4 @@ async function toggleCouponStatus(coupon: Coupon) {
   transform: translateX(-2px);
 }
 </style>
+

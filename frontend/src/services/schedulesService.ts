@@ -1,32 +1,44 @@
-import { apiClient } from './apiClient';
+import { supabase } from '@/supabase';
 
 export const schedulesService = {
     async getRouteSchedules(routeId: string, onlyPublished = true) {
-        const response = await apiClient.get('/api/schedules', {
-            params: { route_id: routeId, only_published: onlyPublished }
-        });
-        return response.data;
+        let query = supabase.from('bus_schedules').select('*').eq('route_id', routeId)
+        if (onlyPublished) query = query.eq('is_published', true)
+        const { data, error } = await query
+        if (error) throw new Error(error.message)
+        return data
     },
 
     async getStopSchedules(stopId: string, onlyPublished = true) {
-        const response = await apiClient.get('/api/schedules', {
-            params: { stop_id: stopId, only_published: onlyPublished }
-        });
-        return response.data;
+        // Get routes passing through this stop, then get their schedules
+        const { data: routeStops, error: rsError } = await supabase
+            .from('route_stops').select('route_id').eq('stop_id', stopId)
+        if (rsError) throw new Error(rsError.message)
+
+        const routeIds = (routeStops || []).map((rs: any) => rs.route_id)
+        if (routeIds.length === 0) return []
+
+        let query = supabase.from('bus_schedules').select('*').in('route_id', routeIds)
+        if (onlyPublished) query = query.eq('is_published', true)
+        const { data, error } = await query
+        if (error) throw new Error(error.message)
+        return data
     },
 
     async createSchedule(scheduleData: any) {
-        const response = await apiClient.post('/api/schedules', scheduleData);
-        return response.data;
+        const { data, error } = await supabase.from('bus_schedules').insert([scheduleData]).select().single()
+        if (error) throw new Error(error.message)
+        return data
     },
 
     async updateSchedule(scheduleId: string, updateData: any) {
-        const response = await apiClient.put(`/api/schedules/${scheduleId}`, updateData);
-        return response.data;
+        const { data, error } = await supabase.from('bus_schedules').update(updateData).eq('id', scheduleId).select().single()
+        if (error) throw new Error(error.message)
+        return data
     },
 
     async deleteSchedule(scheduleId: string) {
-        const response = await apiClient.delete(`/api/schedules/${scheduleId}`);
-        return response.data;
+        const { error } = await supabase.from('bus_schedules').delete().eq('id', scheduleId)
+        if (error) throw new Error(error.message)
     }
 };

@@ -1,32 +1,14 @@
-import { apiClient } from './apiClient'
+import { supabase } from '@/supabase';
 
-export interface TelemetryData {
-    latitude: number
-    longitude: number
-    speed?: number
-    heading?: number
-    status?: 'active' | 'offline' | 'break'
-}
-
-export interface ActiveUnit {
-    user_id: string
-    full_name: string
-    latitude: number
-    longitude: number
-    speed?: number
-    heading?: number
-    timestamp: string
-    vehicle_type: string
-    license_plate: string
-}
-
+/** telemetryService — Previously sent GPS data to the Python backend.
+ *  Now it's a no-op stub since we don't have a custom backend.
+ *  Realtime GPS tracking can be implemented via Supabase Realtime in the future. */
 export const telemetryService = {
-    async sendTelemetry(data: TelemetryData) {
-        return await apiClient.post('/api/telemetry', data)
+    async sendLocation(_data: any) {
+        // No-op: telemetry via Supabase Realtime can be implemented in v3
+        return null
     },
-
-    async getActiveUnits(): Promise<ActiveUnit[]> {
-        const response = await apiClient.get<ActiveUnit[]>('/api/telemetry/active')
-        return response.data
+    async getDriverLocation(_driverId: string) {
+        return null
     }
 }

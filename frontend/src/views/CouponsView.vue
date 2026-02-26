@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCouponStore } from '@/stores/coupon'
-import { API_URL } from '@/services/apiClient'
+import { SUPABASE_URL } from '@/supabase'
 import type { Coupon } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 
@@ -643,4 +643,5 @@ function getCategoryIcon(category?: string | null) {
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { 100% { transform: rotate(360deg); } }
 </style>
+
 

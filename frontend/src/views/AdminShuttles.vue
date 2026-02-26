@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { API_URL } from '@/services/apiClient';
+import { SUPABASE_URL } from '@/supabase';
 import axios from 'axios';
 
 const router = useRouter();
@@ -804,3 +804,4 @@ async function saveShuttle() {
   .preview-panel { order: -1; }
 }
 </style>
+

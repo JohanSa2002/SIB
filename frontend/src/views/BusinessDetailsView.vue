@@ -1,9 +1,9 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
-import { API_URL } from '@/services/apiClient'
+import { SUPABASE_URL } from '@/supabase'
 import type { Business, Coupon } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 
@@ -483,3 +483,4 @@ function handleDirections() {
   .hero-content { left: 20px; bottom: 30px; }
 }
 </style>
+

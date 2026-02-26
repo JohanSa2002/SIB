@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import RegisterForm from '@/components/auth/RegisterForm.vue'
-import { useAuthStore } from '@/stores/auth'
 
 const isLogin = ref(true)
 const toggleAuth = () => { isLogin.value = !isLogin.value }
 const router = useRouter()
 const route = useRoute()
-const authStore = useAuthStore()
 const sessionExpiredMessage = ref('')
 
 // Detectar si fue redirigido por sesión expirada
@@ -18,18 +16,8 @@ onMounted(() => {
     sessionExpiredMessage.value = 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.'
   }
 })
-
-// Observa cambios en el rol cuando regresa de Google Oauth y lo redirige automáticamente
-watch(() => authStore.role, (newRole) => {
-    if (authStore.isAuthenticated && newRole) {
-      const role = newRole.toUpperCase()
-      if (role === 'ADMIN') router.push('/admin')
-      else if (role === 'DRIVER') router.push('/driver')
-      else if (role === 'PROMOTER') router.push('/promoter')
-      else router.push('/map')
-    }
-}, { immediate: true })
 </script>
+
 
 <template>
   <div class="auth-page">
