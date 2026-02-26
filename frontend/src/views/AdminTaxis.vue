@@ -1,7 +1,7 @@
 ﻿<template>
   <div class="admin-taxis">
     <div class="header">
-      <button class="back-link" @click="$router.push('/admin')">← Volver al Panel</button>
+      <button class="back-link" @click="router.push('/admin')">← Volver al Panel</button>
       <h1>Directorio de Taxis</h1>
       <button class="btn-primary" @click="openModal()">
         <span class="material-icons">add</span>
@@ -167,8 +167,10 @@
 
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import { supabase } from '@/supabase'
 
+const router = useRouter()
 const isLoading = ref(false)
 const taxis = ref<any[]>([])
 const showModal = ref(false)
