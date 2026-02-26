@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCouponStore } from '@/stores/coupon'
 import { authService } from '@/services/authService'
+import { getImageUrl } from '@/utils/imageUrl'
 
 const router = useRouter()
 const couponStore = useCouponStore()
@@ -105,12 +106,7 @@ function getStatusLabel(status: string) {
   }
 }
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
-function getFullUrl(path: string) {
-  if (!path) return ''
-  if (path.startsWith('http')) return path
-  return `${API_URL}${path}`
-}
+const getFullUrl = (path: string) => getImageUrl(path)
 </script>
 
 <template>
