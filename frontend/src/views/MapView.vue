@@ -1150,7 +1150,7 @@ function clearNavigation() {
 
                   <!-- Info -->
                   <div class="sheet-info">
-                    <p class="sheet-biz-name">{{ currentPromo.business_name || 'SIBU' }}</p>
+                    <p class="sheet-biz-name">{{ currentPromo.business?.name || 'SIBU' }}</p>
                     <h3 class="sheet-promo-title">{{ currentPromo.title }}</h3>
                     <p class="sheet-promo-desc">{{ currentPromo.description }}</p>
                     <button class="sheet-cta" @click="router.push('/business/' + currentPromo.business_id)">
@@ -1204,7 +1204,7 @@ function clearNavigation() {
           </div>
           <div class="promo-body-modal">
             <h2 class="promo-title-modal">{{ selectedPromo.title }}</h2>
-            <div class="promo-biz">{{ selectedPromo.business_name }}</div>
+            <div class="promo-biz">{{ selectedPromo.business?.name }}</div>
             <p>{{ selectedPromo.description }}</p>
           </div>
           <div class="promo-actions-modal">

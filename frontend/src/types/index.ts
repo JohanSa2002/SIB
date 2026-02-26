@@ -72,9 +72,6 @@ export interface Coupon {
     business_id?: string | null
     title: string
     description?: string | null
-    business_name?: string | null
-    business_address?: string | null
-    business_phone?: string | null
     image_url?: string | null
     social_media?: string | null
     terms?: string | null
