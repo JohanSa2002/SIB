@@ -2,35 +2,21 @@
 import { onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useTaxiStore } from '@/stores/taxi'
 import { useShuttleStore } from '@/stores/shuttle'
 import { analyticsService } from '@/services/analyticsService'
-import type { Taxi } from '@/types'
-import FavoriteButton from '@/components/FavoriteButton.vue'
 import { getImageUrl } from '@/utils/imageUrl'
 
 const { t } = useI18n()
-const taxiStore = useTaxiStore()
 const shuttleStore = useShuttleStore()
+const router = useRouter()
 
-const currentTab = ref<'local' | 'intercity'>('local')
-const selectedZone = ref('all')
-const selectedShift = ref('all')
-const onlyEnglish = ref(false)
-
-const corregimientos = ['all', 'Boquete', 'David - Boquete', 'Boquete - David', 'Aeropuerto - Boquete']
-const shifts = ['all', 'dia', 'tarde', 'noche']
-
-// Shuttle Filters
 const shuttleRouteFilter = ref('all')
 const shuttleTypeFilter = ref('all')
-const router = useRouter()
 const shuttleRefs = ref<Record<string, any>>({})
 
 const setShuttleRef = (el: any, id: string) => {
   if (el) shuttleRefs.value[id] = el
 }
-
 
 const shuttleRoutes = computed(() => {
   const routes = shuttleStore.shuttles.map(s => `${s.origin} - ${s.destination}`)
@@ -46,173 +32,23 @@ const filteredShuttles = computed(() => {
   })
 })
 
+const verDetalle = (shuttleId: number) => {
+    router.push({
+        name: 'ShuttleDetalle',
+        params: { id: shuttleId }
+    })
+}
+
 onMounted(async () => {
-  analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'TransportHub' })
-  await Promise.all([
-    taxiStore.loadTaxis(),
-    shuttleStore.loadShuttles()
-  ])
-})
-
-const filteredTaxis = computed(() => {
-  return taxiStore.taxis.filter(taxi => {
-    const matchesZone = selectedZone.value === 'all' || taxi.corregimiento === selectedZone.value
-    const matchesShift = selectedShift.value === 'all' || taxi.shift === selectedShift.value
-    const matchesEnglish = !onlyEnglish.value || taxi.english_speaking
-    return matchesZone && matchesShift && matchesEnglish
-  })
-})
-
-
-const handleCall = (taxi: Taxi) => {
-  analyticsService.logEvent({ 
-    event_name: 'taxi_click', 
-    item_id: taxi.owner_name,
-    properties: { 
-      action: 'call',
-      taxi_id: taxi.id,
-      plate: taxi.license_plate
+    analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'ViajesTuristicos' })
+    if(shuttleStore.shuttles.length === 0) {
+        await shuttleStore.loadShuttles()
     }
-  })
-  window.location.href = `tel:${taxi.phone_number}`
-}
-
-
-function getShiftLabel(shift: string) {
-  if (shift === 'dia') return t('taxi.dayShift')
-  if (shift === 'tarde') return t('taxi.afternoonShift')
-  if (shift === 'noche') return t('taxi.nightShift')
-  return shift
-}
+})
 </script>
-
 <template>
-  <div class="taxi-view">
-    <header class="header-main">
-      <h1 class="brand-title">{{ t('taxi.title') }}</h1>
-      <!-- Tab Switcher Premium -->
-      <div class="hub-tabs">
-        <div class="tabs-background">
-          <button 
-            class="hub-tab" 
-            :class="{ active: currentTab === 'local' }" 
-            @click="currentTab = 'local'"
-          >
-            <span class="material-icons">local_taxi</span>
-            {{ t('taxi.tabLocal') }}
-          </button>
-          <button 
-            class="hub-tab" 
-            :class="{ active: currentTab === 'intercity' }" 
-            @click="currentTab = 'intercity'"
-          >
-            <span class="material-icons">directions_bus</span>
-            {{ t('taxi.tabIntercity') }}
-          </button>
-          <div class="tab-slider" :style="{ left: currentTab === 'local' ? '4px' : 'calc(50% + 2px)' }"></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- TAB 1: LOCAL TAXIS -->
-    <template v-if="currentTab === 'local'">
-      <div class="filters-container">
-        <div class="filter-card">
-          <div class="selectors-side">
-            <div class="select-group">
-              <span class="material-icons">location_on</span>
-              <select v-model="selectedZone">
-                <option value="all">{{ t('taxi.allZones') }}</option>
-                <option v-for="zone in corregimientos.filter(z => z !== 'all')" :key="zone" :value="zone">{{ zone }}</option>
-              </select>
-            </div>
-            <div class="select-group">
-              <span class="material-icons">schedule</span>
-              <select v-model="selectedShift">
-                <option value="all">{{ t('taxi.shift') }}</option>
-                <option v-for="s in shifts.filter(x => x !== 'all')" :key="s" :value="s">{{ getShiftLabel(s) }}</option>
-              </select>
-            </div>
-          </div>
-          <div class="lang-toggle-side">
-            <span class="lang-text">{{ t('taxi.englishLabel') }}</span>
-            <label class="checkbox-container">
-              <input type="checkbox" v-model="onlyEnglish">
-              <span class="checkmark"></span>
-            </label>
-          </div>
-        </div>
-      </div>
-      
-      <div v-if="taxiStore.isLoading" class="state-container">
-        <span class="material-icons spin">refresh</span>
-        <p>{{ t('taxi.loadingTaxis') }}</p>
-      </div>
-      
-      <div v-else-if="taxiStore.error" class="state-container">
-        <span class="material-icons">error_outline</span>
-        <p>{{ taxiStore.error }}</p>
-        <button class="retry-btn" @click="taxiStore.loadTaxis()">
-          <span class="material-icons">refresh</span>
-          Reintentar
-        </button>
-      </div>
-      
-      <div v-else class="taxis-grid">
-        <div v-for="taxi in filteredTaxis" :key="taxi.id" v-memo="[taxi.id]" class="taxi-card-new">
-          <div class="card-top">
-            <div class="driver-avatar">
-              <img 
-                :src="getImageUrl(taxi.image_url, 'taxi')" 
-                loading="lazy" 
-                decoding="async"
-                alt="Driver"
-                @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'taxi')"
-              >
-            </div>
-            <div class="driver-info">
-              <h3>{{ taxi.owner_name }}</h3>
-              <div class="rating-stars">
-                <span v-for="i in 5" :key="i" class="material-icons">
-                  {{ i <= (taxi.rating || 5) ? 'star' : 'star_border' }}
-                </span>
-              </div>
-            </div>
-            <div class="fav-icon-wrapper">
-              <FavoriteButton 
-                item-type="taxi" 
-                :item-id="taxi.id" 
-                :item-name="taxi.owner_name"
-                :item-image="taxi.image_url || undefined"
-              />
-            </div>
-          </div>
-
-          <div class="card-mid">
-            <div class="contact-info">
-              <span class="material-icons ph-icon">phone</span>
-              <span class="phone-num"> {{ taxi.phone_number }} </span>
-            </div>
-          </div>
-
-          <div class="card-bottom">
-            <button class="call-btn-main" @click="handleCall(taxi)">
-              <span class="material-icons">phone_in_talk</span>
-              {{ t('taxi.callNow') }}
-            </button>
-          </div>
-        </div>
-
-        <div v-if="filteredTaxis.length === 0" class="empty-state">
-          <span class="material-icons">no_accounts</span>
-          <p>{{ t('taxi.noTaxisAvailable') }}</p>
-        </div>
-      </div>
-    </template>
-
-    <!-- TAB 2: INTERCITY SHUTTLES -->
-    <template v-else>
-      <div class="filters-container">
+  <div class="viajes-turisticos">
+<div class="filters-container">
         <div class="filter-card">
           <div class="selectors-side">
             <div class="select-group">
@@ -255,7 +91,7 @@ function getShiftLabel(shift: string) {
           class="shuttle-card"
           @click="() => { 
             analyticsService.logEvent({ event_name: 'shuttle_view_detailed', item_id: shuttle.id });
-            router.push(`/shuttle/${shuttle.id}`);
+            verDetalle(shuttle.id);
           }"
         >
           <img 
@@ -297,11 +133,12 @@ function getShiftLabel(shift: string) {
           <p>{{ t('shuttle.noShuttles') }}</p>
         </div>
       </div>
-    </template>
+    
   </div>
 </template>
 
 <style scoped>
+
 /* Transport Hub Tabs */
 .hub-tabs {
   margin-top: 24px;
@@ -1060,4 +897,5 @@ function getShiftLabel(shift: string) {
         grid-template-columns: 1fr;
     }
 }
+
 </style>

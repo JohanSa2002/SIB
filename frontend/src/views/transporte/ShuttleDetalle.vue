@@ -39,13 +39,25 @@ const parsePrice = (priceVal?: number | string | null): string => {
   const num = typeof priceVal === 'string' ? parseFloat(priceVal) : priceVal;
   return Number.isNaN(num) ? '0.00' : num.toFixed(2);
 };
+
+const volver = () => {
+  // Leer la ruta padre desde el meta de la ruta actual
+  const rutaPadre = route.meta.padre as string | undefined
+
+  if (rutaPadre) {
+    router.push({ name: rutaPadre })
+  } else {
+    // Fallback seguro
+    router.push('/transporte/viajes-turisticos')
+  }
+}
 </script>
 
 <template>
   <div class="shuttle-detalle-container bg-surface pb-24 min-h-screen relative">
     <!-- Header con botón volver -->
     <div class="sticky top-0 z-10 bg-surface border-b border-border flex items-center gap-3 px-4 py-3 shadow-sm" style="padding-top: max(env(safe-area-inset-top), 12px);">
-      <button @click="router.back()" class="p-2 rounded-full hover:bg-hover flex items-center justify-center transition">
+      <button @click="volver" class="p-2 rounded-full hover:bg-hover flex items-center justify-center transition">
         <span class="material-icons text-text-primary">arrow_back</span>
       </button>
       <h1 class="font-bold text-text-primary text-lg truncate flex-1">
@@ -63,7 +75,7 @@ const parsePrice = (priceVal?: number | string | null): string => {
     <div v-else-if="error" class="flex flex-col items-center justify-center h-64 px-6 text-center">
       <span class="material-icons text-red-500 text-5xl mb-3">error_outline</span>
       <p class="text-red-500 font-medium">{{ error }}</p>
-      <button @click="router.back()" class="mt-6 px-6 py-2 bg-text-primary text-surface font-bold rounded-full shadow hover:opacity-90 transition">
+      <button @click="volver" class="mt-6 px-6 py-2 bg-text-primary text-surface font-bold rounded-full shadow hover:opacity-90 transition">
         Volver
       </button>
     </div>
