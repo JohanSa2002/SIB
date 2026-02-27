@@ -65,6 +65,7 @@ export function useParadaCercana() {
 
                 if (response.routes && response.routes.length > 0) {
                     const route = response.routes[0];
+                    if (!route) continue;
                     let distTotal = 0;
                     let durTotal = 0;
 
@@ -89,8 +90,8 @@ export function useParadaCercana() {
 
         // 3. Fallback a la más cercana lineal si falla API
         if (!mejorParada) {
-            mejorParada = top5[0];
-            minimaDistanciaCalles = paradasConDistLineal[0].distancia * 1000;
+            mejorParada = top5[0] || null;
+            minimaDistanciaCalles = (paradasConDistLineal[0]?.distancia || 0) * 1000;
             mejorDuracion = (minimaDistanciaCalles / 1000) / 5 * 60 * 60; // asumiendo caminata a 5km/h
         }
 

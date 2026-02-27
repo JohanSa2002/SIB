@@ -178,7 +178,7 @@ const lastRefreshed = ref('')
 async function loadStats() {
   isLoading.value = true
   try {
-    stats.value = await analyticsService.getStats()
+    stats.value = await analyticsService.getDashboardStats() || {}
     lastRefreshed.value = new Date().toLocaleTimeString()
   } catch (e) {
     console.error('Error loading stats')

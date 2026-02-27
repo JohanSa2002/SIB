@@ -5,7 +5,7 @@ import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
 import { shuttlesService } from '@/services/shuttlesService'
 import { useAuthStore } from '@/stores/auth'
-import { SUPABASE_URL, supabase } from '@/supabase'
+import { supabase } from '@/supabase'
 import type { Coupon, Business, Shuttle } from '@/types'
 
 const route = useRoute()

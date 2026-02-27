@@ -26,6 +26,13 @@ export const reportsService = {
         if (error) throw new Error(error.message)
     },
 
+    async sendReport(message: string): Promise<void> {
+        const { error } = await supabase.from('reports').insert([
+            { message, status: 'pending' }
+        ]);
+        if (error) throw new Error(error.message);
+    },
+
     async getRoutesReport() {
         const { data, error } = await supabase.from('routes').select('*')
         if (error) throw new Error(error.message)
