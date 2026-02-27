@@ -3,6 +3,7 @@ import { useMapState } from './useMapState'
 import { useDirectionsRoute } from './useDirectionsRoute'
 import { useParadaCercana } from './useParadaCercana'
 import type { BusStop } from '@/types'
+import { useRouteStore } from '@/stores/route'
 
 export const useFlujoPrincipal = () => {
     const { limpiarMapa, registrarMarker } = useMapState()
@@ -77,6 +78,12 @@ export const useFlujoPrincipal = () => {
             const paradaCercanaFound = paradaCercana.value
 
             if (!paradaCercanaFound) {
+                return;
+            }
+
+            const routeStore = useRouteStore()
+            if (routeStore.selectedRouteId !== _ruta.id) {
+                console.log('Abortando flujo: el mapa fue limpiado o cambió de ruta.')
                 return;
             }
 
