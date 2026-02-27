@@ -1,0 +1,207 @@
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { supabase } from '@/supabase'
+import type { Shuttle } from '@/types'
+import { getImageUrl } from '@/utils/imageUrl'
+import { analyticsService } from '@/services/analyticsService'
+
+const route = useRoute()
+const router = useRouter()
+const shuttle = ref<Shuttle | null>(null)
+const cargando = ref(true)
+const error = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    cargando.value = true
+    const shuttleId = route.params.id as string
+
+    // In a real app we might just get from the store, but directly from Supabase is safe to ensure it always works with Deep Links!
+    const { data, error: sbError } = await supabase
+      .from('shuttles')
+      .select('*')
+      .eq('id', shuttleId)
+      .single()
+
+    if (sbError) throw sbError
+    shuttle.value = data
+  } catch (e: any) {
+    error.value = 'No se pudo cargar la información del viaje'
+    console.error('SIBU | Error cargando shuttle:', e)
+  } finally {
+    cargando.value = false
+  }
+})
+
+const parsePrice = (priceVal?: number | string | null): string => {
+  if (!priceVal) return '0.00';
+  const num = typeof priceVal === 'string' ? parseFloat(priceVal) : priceVal;
+  return Number.isNaN(num) ? '0.00' : num.toFixed(2);
+};
+</script>
+
+<template>
+  <div class="shuttle-detalle-container bg-surface pb-24 min-h-screen relative">
+    <!-- Header con botón volver -->
+    <div class="sticky top-0 z-10 bg-surface border-b border-border flex items-center gap-3 px-4 py-3 shadow-sm" style="padding-top: max(env(safe-area-inset-top), 12px);">
+      <button @click="router.back()" class="p-2 rounded-full hover:bg-hover flex items-center justify-center transition">
+        <span class="material-icons text-text-primary">arrow_back</span>
+      </button>
+      <h1 class="font-bold text-text-primary text-lg truncate flex-1">
+        {{ shuttle?.company_name || 'Detalle del viaje' }}
+      </h1>
+    </div>
+
+    <!-- Loading -->
+    <div v-if="cargando" class="flex flex-col justify-center items-center h-64 gap-3">
+       <span class="material-icons spin text-4xl" style="color: var(--active-color)">refresh</span>
+       <p class="text-text-secondary font-medium animate-pulse">Cargando...</p>
+    </div>
+
+    <!-- Error -->
+    <div v-else-if="error" class="flex flex-col items-center justify-center h-64 px-6 text-center">
+      <span class="material-icons text-red-500 text-5xl mb-3">error_outline</span>
+      <p class="text-red-500 font-medium">{{ error }}</p>
+      <button @click="router.back()" class="mt-6 px-6 py-2 bg-text-primary text-surface font-bold rounded-full shadow hover:opacity-90 transition">
+        Volver
+      </button>
+    </div>
+
+    <!-- Contenido completo -->
+    <div v-else-if="shuttle" class="px-4 py-4 space-y-4 max-w-lg mx-auto animate-fade-in">
+      <!-- Imagen -->
+      <div v-if="shuttle.image_url" class="relative w-full h-56 md:h-64 rounded-2xl overflow-hidden shadow-sm">
+        <img 
+          :src="getImageUrl(shuttle.image_url, 'shuttle')"
+          :alt="shuttle.company_name"
+          class="w-full h-full object-cover" 
+          @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'shuttle')"
+        />
+        <div class="absolute bottom-3 left-3 bg-surface/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold shadow-sm flex items-center gap-1">
+           <span class="material-icons text-sm" style="color: var(--active-color)">directions_bus</span>
+           {{ shuttle.vehicle_type }}
+        </div>
+      </div>
+
+      <!-- Rutas Origen - Destino prominente -->
+      <div class="bg-surface rounded-2xl p-5 shadow-sm space-y-3 border border-border">
+         <div class="flex items-center justify-between">
+           <div class="flex flex-col flex-1">
+              <span class="text-xs text-text-tertiary font-semibold mb-1 uppercase tracking-wider">Origen</span>
+              <span class="font-bold text-text-primary text-lg leading-tight break-words">
+                {{ shuttle.origin }}
+              </span>
+           </div>
+           
+           <div class="flex flex-col items-center px-4 shrink-0">
+             <span class="text-xs text-text-secondary font-bold mb-1">{{ shuttle.estimated_duration }}</span>
+             <div class="w-16 border-t-2 border-dashed border-border relative my-1">
+                 <span class="material-icons absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-text-secondary bg-surface px-1 text-sm">east</span>
+             </div>
+           </div>
+           
+           <div class="flex flex-col flex-1 text-right">
+              <span class="text-xs text-text-tertiary font-semibold mb-1 uppercase tracking-wider">Destino</span>
+              <span class="font-bold text-text-primary text-lg leading-tight break-words">
+                {{ shuttle.destination }}
+              </span>
+           </div>
+         </div>
+      </div>
+
+      <!-- Info principal -->
+      <div class="bg-surface rounded-2xl p-5 shadow-sm space-y-4 border border-border">
+        <div>
+          <h2 class="text-xl font-bold text-text-primary">{{ shuttle.company_name }}</h2>
+          <p class="text-text-secondary text-sm mt-1 leading-relaxed" v-if="shuttle.description" style="white-space: pre-wrap;">{{ shuttle.description }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-border">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-text-tertiary uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm">schedule</span> Hora de salida</span>
+            <span class="font-semibold text-text-primary bg-bg-secondary p-2 rounded-lg text-sm text-center border border-border">
+              {{ shuttle.departure_times }}
+            </span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-text-tertiary uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm">swap_horiz</span> Tipo de viaje</span>
+            <span class="font-semibold text-text-primary bg-bg-secondary p-2 rounded-lg text-sm text-center border border-border capitalize">
+              {{ shuttle.trip_type.replace('_', ' ') }}
+            </span>
+          </div>
+          <div class="flex flex-col gap-1" v-if="shuttle.english_speaking">
+            <span class="text-xs text-text-tertiary uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm">g_translate</span> Idiomas</span>
+            <span class="font-semibold text-text-primary bg-bg-secondary p-2 rounded-lg text-sm text-center border border-border">
+              Español · English
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Precio -->
+      <div class="rounded-2xl p-6 shadow-sm flex items-center justify-between" style="background-color: var(--active-color); color: #101820;">
+        <div class="text-left">
+           <p class="text-sm font-semibold opacity-90 mb-1">Precio por pasajero</p>
+           <div class="flex items-baseline gap-1">
+             <span class="text-lg font-bold opacity-80">$</span>
+             <span class="text-4xl font-black tracking-tight">{{ parsePrice(shuttle.price_per_person) }}</span>
+           </div>
+        </div>
+        <div class="p-3 rounded-xl bg-black/10 backdrop-blur-sm" v-if="shuttle.price_private_trip">
+           <span class="text-xs font-bold uppercase tracking-wider opacity-90 block mb-1">Privado</span>
+           <span class="font-black text-lg">${{ parsePrice(shuttle.price_private_trip) }}</span>
+        </div>
+      </div>
+
+      <!-- Contacto -->
+      <div class="bg-surface rounded-2xl p-5 shadow-sm space-y-4 border border-border mb-8">
+        <div>
+          <h3 class="font-bold text-text-primary text-lg">Reserva e Información</h3>
+          <p class="text-sm text-text-secondary mt-1">Contacta directamente al operador para confirmar disponibilidad.</p>
+        </div>
+        
+        <div class="flex flex-col gap-3">
+          <a v-if="shuttle.contact_whatsapp"
+            :href="`https://wa.me/${shuttle.contact_whatsapp.replace(/\+/g, '')}?text=Hola,%20me%20gustaría%20información%20sobre%20el%20shuttle%20de%20${shuttle.origin}%20a%20${shuttle.destination}`"
+            target="_blank"
+            class="flex justify-center items-center gap-2 p-3.5 bg-[#25D366] text-white rounded-xl font-bold hover:opacity-90 transition active:scale-95"
+            @click="analyticsService.logEvent({ event_name: 'shuttle_contact', item_id: shuttle.id, properties: { action: 'whatsapp' } })"
+          >
+            <span class="material-icons">chat</span>
+            Reservar por WhatsApp
+          </a>
+          
+          <a v-if="shuttle.phone_number"
+            :href="`tel:${shuttle.phone_number}`"
+            class="flex justify-center items-center gap-2 p-3.5 bg-bg-secondary text-text-primary rounded-xl font-bold hover:bg-hover transition active:scale-95 border border-border"
+            @click="analyticsService.logEvent({ event_name: 'shuttle_contact', item_id: shuttle.id, properties: { action: 'call' } })"
+          >
+            <span class="material-icons">phone_in_talk</span>
+            Llamar al Operador
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.spin {
+  animation: spin 1s infinite linear;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+</style>
