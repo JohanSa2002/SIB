@@ -5,14 +5,14 @@ import type { BusStop, Route } from '@/types'
 export const busStopsService = {
     /** Get all bus stops */
     async getAllBusStops(): Promise<BusStop[]> {
-        const { data, error } = await supabase.from('bus_stops').select('*')
+        const { data, error } = await supabase.from('bus_stops').select('id, name, latitude, longitude, city, address, parent_id, side, stop_type, has_shelter, has_seating, is_accessible, created_at, updated_at')
         if (error) throw new Error(error.message)
         return data as BusStop[]
     },
 
     /** Get a single bus stop by ID */
     async getBusStopById(id: string): Promise<BusStop> {
-        const { data, error } = await supabase.from('bus_stops').select('*').eq('id', id).single()
+        const { data, error } = await supabase.from('bus_stops').select('id, name, latitude, longitude, city, address, parent_id, side, stop_type, has_shelter, has_seating, is_accessible, created_at, updated_at').eq('id', id).single()
         if (error) throw new Error(error.message)
         return data as BusStop
     },

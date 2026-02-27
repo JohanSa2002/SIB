@@ -5,7 +5,7 @@ import type { Route, BusStop } from '@/types'
 export const routesService = {
     /** Get all routes with optional filtering */
     async getAllRoutes(filters?: { originCity?: string, destinationCity?: string }): Promise<Route[]> {
-        let query = supabase.from('routes').select('*')
+        let query = supabase.from('routes').select('id, name, description, color, direction, origin_city, destination_city, distance_km, estimated_duration_minutes, average_speed_kmh, status, created_at, updated_at')
 
         if (filters?.originCity) {
             query = query.eq('origin_city', filters.originCity)
@@ -21,7 +21,7 @@ export const routesService = {
 
     /** Get a single route by ID */
     async getRouteById(id: string): Promise<Route> {
-        const { data, error } = await supabase.from('routes').select('*').eq('id', id).single()
+        const { data, error } = await supabase.from('routes').select('id, name, description, color, direction, origin_city, destination_city, distance_km, estimated_duration_minutes, average_speed_kmh, status, created_at, updated_at').eq('id', id).single()
         if (error) throw new Error(error.message)
         return data as Route
     },

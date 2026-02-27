@@ -122,11 +122,12 @@ function getCategoryIcon(category?: string | null) {
       <div 
         v-for="coupon in filteredCoupons" 
         :key="coupon.id" 
+        v-memo="[coupon.id]"
         class="offer-card-new"
         @click="openCoupon(coupon)"
       >
         <div class="offer-image-wrapper">
-          <img :src="getImageUrl(coupon.image_url)" :alt="coupon.title" class="offer-img">
+          <img :src="getImageUrl(coupon.image_url)" :alt="coupon.title" loading="lazy" decoding="async" class="offer-img">
           <div class="status-badge" :class="{ 'tmr': coupon.title.toLowerCase().includes('mañana') || (coupon.description?.toLowerCase().includes('mañana') ?? false) }">
             <span class="material-icons">schedule</span>
             {{ coupon.title.toLowerCase().includes('mañana') ? t('coupons.tomorrow') : t('coupons.active') }}

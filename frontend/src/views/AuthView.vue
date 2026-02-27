@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import LoginForm from '@/components/auth/LoginForm.vue'
-import RegisterForm from '@/components/auth/RegisterForm.vue'
+import { defineAsyncComponent } from 'vue'
+const LoginForm = defineAsyncComponent(() => import('@/components/auth/LoginForm.vue'))
+const RegisterForm = defineAsyncComponent(() => import('@/components/auth/RegisterForm.vue'))
 
 const isLogin = ref(true)
 const toggleAuth = () => { isLogin.value = !isLogin.value }
