@@ -2,7 +2,6 @@ import { ref } from 'vue'
 
 // Registro global de todo lo que está en el mapa
 const markers = ref<google.maps.Marker[]>([])
-const renderers = ref<google.maps.DirectionsRenderer[]>([])
 const polylines = ref<google.maps.Polyline[]>([])
 const infoWindows = ref<google.maps.InfoWindow[]>([])
 const circles = ref<google.maps.Circle[]>([])
@@ -15,11 +14,7 @@ export const useMapState = () => {
         return marker
     }
 
-    // Registrar un renderer
-    const registrarRenderer = (renderer: google.maps.DirectionsRenderer) => {
-        if (renderer) renderers.value.push(renderer)
-        return renderer
-    }
+
 
     // Registrar una polyline
     const registrarPolyline = (polyline: google.maps.Polyline) => {
@@ -48,7 +43,7 @@ export const useMapState = () => {
 
     // ⚠️ FUNCIÓN CRÍTICA: limpiar ABSOLUTAMENTE TODO del mapa
     const limpiarMapa = () => {
-        console.log(`SIBU | Iniciando limpieza de ${markers.value.length} markers, ${renderers.value.length} renderers, ${polylines.value.length} polylines...`)
+        console.log(`SIBU | Iniciando limpieza de ${markers.value.length} markers, ${polylines.value.length} polylines...`)
 
         // Eliminar markers y overlays HTML
         markers.value.forEach(m => {
@@ -67,18 +62,7 @@ export const useMapState = () => {
         })
         markers.value = []
 
-        // Eliminar renderers de Directions
-        renderers.value.forEach(r => {
-            try {
-                if (r) {
-                    if (typeof r.setMap === 'function') r.setMap(null);
-                    if (typeof r.setDirections === 'function') r.setDirections({ routes: [] } as any);
-                }
-            } catch (e) {
-                console.warn('Error limpiando renderer', e)
-            }
-        })
-        renderers.value = []
+
 
         // Eliminar polylines
         polylines.value.forEach(p => {
@@ -125,12 +109,10 @@ export const useMapState = () => {
 
     return {
         markers,
-        renderers,
         polylines,
         infoWindows,
         circles,
         registrarMarker,
-        registrarRenderer,
         registrarPolyline,
         registrarCircle,
         registrarInfoWindow,

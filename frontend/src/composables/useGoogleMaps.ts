@@ -16,7 +16,6 @@ export function useGoogleMaps() {
     const error = ref<string | null>(null)
     const {
         registrarMarker,
-        registrarRenderer,
         registrarPolyline,
         registrarCallbackLimpieza,
         limpiarMapa: limpiarTodoCentralizado
@@ -58,6 +57,7 @@ export function useGoogleMaps() {
             await importLibrary('maps');
             await importLibrary('places');
             await importLibrary('geometry');
+            await importLibrary('routes');
 
             if (typeof google === 'undefined' || !google.maps) {
                 throw new Error('Google Maps se cargó pero el espacio de nombres "google.maps" no está disponible.');
@@ -398,76 +398,104 @@ export function useGoogleMaps() {
 
     async function addRoutePolyline(paradas: Array<{ lat: number; lng: number }>) {
         if (!map.value) {
-            console.error('Map not initialized')
-            return []
+            console.error('Map not initialized');
+            return [];
         }
         if (!paradas || paradas.length < 2) {
             console.warn("Se necesitan al menos 2 paradas para trazar una ruta.");
-            return []
+            return [];
         }
 
-        // Limpiar antes de dibujar una nueva ruta para evitar acumulación
-        limpiarTodoCentralizado()
+        // Limpiar antes de dibujar una nueva ruta
+        limpiarTodoCentralizado();
         if (map.value && globalOverlays.has(map.value)) {
-            clearAllOverlaysForMap(map.value)
+            clearAllOverlaysForMap(map.value);
         }
 
-        const directionsService = new google.maps.DirectionsService();
-        const renderizadoresActivos: google.maps.DirectionsRenderer[] = [];
-        const tamañoChunk = 25;
+        const polylinesCreadas: google.maps.Polyline[] = [];
         const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-        for (let i = 0; i < paradas.length - 1; i += (tamañoChunk - 1)) {
-            const chunk = paradas.slice(i, i + tamañoChunk);
-            if (chunk.length < 2) break;
+        try {
+            // Cargar ruta
+            const { Route } = await google.maps.importLibrary("routes") as any;
 
-            const origen = { lat: chunk[0]!.lat, lng: chunk[0]!.lng };
-            const destino = { lat: chunk[chunk.length - 1]!.lat, lng: chunk[chunk.length - 1]!.lng };
+            const tamañoChunk = 25;
 
-            const waypoints = chunk.slice(1, -1).map(p => ({
-                location: { lat: p.lat, lng: p.lng },
-                stopover: true
-            }));
+            for (let i = 0; i < paradas.length - 1; i += (tamañoChunk - 1)) {
+                const chunk = paradas.slice(i, i + tamañoChunk);
+                if (chunk.length < 2) break;
 
-            const request = {
-                origin: origen,
-                destination: destino,
-                waypoints: waypoints,
-                travelMode: google.maps.TravelMode.DRIVING,
-                optimizeWaypoints: false
-            };
-
-            try {
-                const response = await directionsService.route(request);
-
-                const renderer = new google.maps.DirectionsRenderer({
-                    map: map.value,
-                    suppressMarkers: true,
-                    preserveViewport: true, // Siempre conservar la vista ya que trazamos fragmentos
-                    polylineOptions: {
-                        strokeColor: '#FBBF24', // Amarillo consistente con paradas
-                        strokeWeight: 5,
-                        strokeOpacity: 0.95
+                const origin = {
+                    location: {
+                        latLng: {
+                            latitude: chunk[0]!.lat,
+                            longitude: chunk[0]!.lng
+                        }
                     }
-                });
+                };
+                const destination = {
+                    location: {
+                        latLng: {
+                            latitude: chunk[chunk.length - 1]!.lat,
+                            longitude: chunk[chunk.length - 1]!.lng
+                        }
+                    }
+                };
+                const intermediates = chunk.slice(1, -1).map(p => ({
+                    location: {
+                        latLng: {
+                            latitude: p.lat,
+                            longitude: p.lng
+                        }
+                    }
+                }));
 
-                renderer.setDirections(response);
-                renderizadoresActivos.push(renderer);
-                registrarRenderer(renderer); // Registrar para limpieza centralizada
+                try {
+                    const response = await Route.computeRoutes({
+                        origin,
+                        destination,
+                        intermediates,
+                        travelMode: 'DRIVE',
+                        routingPreference: 'TRAFFIC_UNAWARE',
+                        polylineQuality: 'HIGH_QUALITY',
+                        polylineEncoding: 'ENCODED_POLYLINE',
+                    });
 
-                // Registrar en global overlays para limpiarlos después
-                if (!globalOverlays.has(map.value)) {
-                    globalOverlays.set(map.value, new Set())
+                    if (response.routes && response.routes.length > 0) {
+                        const route = response.routes[0];
+                        if (route.polyline && route.polyline.encodedPolyline) {
+                            const path = google.maps.geometry.encoding.decodePath(route.polyline.encodedPolyline);
+
+                            const polyline = new google.maps.Polyline({
+                                path: path,
+                                map: map.value,
+                                strokeColor: '#FBBF24',
+                                strokeWeight: 5,
+                                strokeOpacity: 0.95,
+                                geodesic: true
+                            });
+
+                            polylinesCreadas.push(polyline);
+                            registrarPolyline(polyline);
+
+                            // Registrar en global overlays
+                            if (!globalOverlays.has(map.value)) {
+                                globalOverlays.set(map.value, new Set());
+                            }
+                            globalOverlays.get(map.value)!.add(polyline);
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error trazando el tramo (Paradas ${i} a ${i + chunk.length}):`, error);
                 }
-                globalOverlays.get(map.value)!.add(renderer as any);
 
-            } catch (error) {
-                console.error(`Error trazando el tramo (Paradas ${i} a ${i + chunk.length}):`, error);
+                await delay(200);
             }
-
-            await delay(200);
+        } catch (e) {
+            console.error('Error cargando Routes API:', e);
         }
-        return renderizadoresActivos;
+
+        return polylinesCreadas;
     }
 
     function fitBounds(path: Array<{ lat: number; lng: number }>) {
