@@ -16,7 +16,9 @@ export function useGoogleMaps() {
     const error = ref<string | null>(null)
     const {
         registrarMarker,
+        registrarRenderer,
         registrarPolyline,
+        registrarCallbackLimpieza,
         limpiarMapa: limpiarTodoCentralizado
     } = useMapState()
 
@@ -121,6 +123,13 @@ export function useGoogleMaps() {
         if (map.value && !globalOverlays.has(map.value)) {
             globalOverlays.set(map.value, new Set())
         }
+
+        // Registrar callback para limpiar globalOverlays cuando useMapState.limpiarMapa() sea llamado
+        registrarCallbackLimpieza(() => {
+            if (map.value && globalOverlays.has(map.value)) {
+                clearAllOverlaysForMap(map.value)
+            }
+        })
     }
 
     function addMarker(
@@ -420,6 +429,12 @@ export function useGoogleMaps() {
             return []
         }
 
+        // Limpiar antes de dibujar una nueva ruta para evitar acumulación
+        limpiarTodoCentralizado()
+        if (map.value && globalOverlays.has(map.value)) {
+            clearAllOverlaysForMap(map.value)
+        }
+
         const directionsService = new google.maps.DirectionsService();
         const renderizadoresActivos: google.maps.DirectionsRenderer[] = [];
         const tamañoChunk = 25;
@@ -453,14 +468,15 @@ export function useGoogleMaps() {
                     suppressMarkers: true,
                     preserveViewport: true, // Siempre conservar la vista ya que trazamos fragmentos
                     polylineOptions: {
-                        strokeColor: '#0057FF', // Azul
-                        strokeWeight: 4,
-                        strokeOpacity: 0.8
+                        strokeColor: '#FBBF24', // Amarillo consistente con paradas
+                        strokeWeight: 5,
+                        strokeOpacity: 0.95
                     }
                 });
 
                 renderer.setDirections(response);
                 renderizadoresActivos.push(renderer);
+                registrarRenderer(renderer); // Registrar para limpieza centralizada
 
                 // Registrar en global overlays para limpiarlos después
                 if (!globalOverlays.has(map.value)) {
