@@ -82,8 +82,14 @@ export const useFlujoPrincipal = () => {
                 return;
             }
 
-            // ── PASO 5: Dibujar tramo relevante (azul vivo) ───────
-            const idx = paradasFormateadas.findIndex(p => p.longitud === paradaCercanaFound.longitude && p.latitud === paradaCercanaFound.latitude)
+            // ── PASO 5: Dibujar tramo relevante (Amarillo Vivo) ───────
+            // Usar una comparación más robusta que incluya proximidad o nombre
+            const idx = paradasFormateadas.findIndex(p => {
+                const samePos = Math.abs(p.longitud - paradaCercanaFound.longitude) < 0.0001 &&
+                    Math.abs(p.latitud - paradaCercanaFound.latitude) < 0.0001;
+                return samePos || p.nombre === paradaCercanaFound.name;
+            });
+
             if (idx !== -1) {
                 const tramoRelevante = paradasFormateadas.slice(idx)
                 if (tramoRelevante.length > 1) {
