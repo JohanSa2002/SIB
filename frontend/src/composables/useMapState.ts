@@ -48,13 +48,18 @@ export const useMapState = () => {
 
     // ⚠️ FUNCIÓN CRÍTICA: limpiar ABSOLUTAMENTE TODO del mapa
     const limpiarMapa = () => {
-        // Eliminar markers
+        console.log(`SIBU | Iniciando limpieza de ${markers.value.length} markers, ${renderers.value.length} renderers, ${polylines.value.length} polylines...`)
+
+        // Eliminar markers y overlays HTML
         markers.value.forEach(m => {
             try {
-                if (m && typeof m.setMap === 'function') m.setMap(null)
-                if (m && typeof (m as any).remove === 'function') (m as any).remove() // para HTML markers custom
-                if (m && google?.maps?.event?.clearInstanceListeners) {
-                    google.maps.event.clearInstanceListeners(m)
+                if (m) {
+                    if (typeof m.setMap === 'function') m.setMap(null);
+                    if (typeof (m as any).remove === 'function') (m as any).remove();
+                    if (typeof (m as any).onRemove === 'function') (m as any).onRemove();
+                    if (google?.maps?.event?.clearInstanceListeners) {
+                        google.maps.event.clearInstanceListeners(m);
+                    }
                 }
             } catch (e) {
                 console.warn('Error limpiando marker', e)
@@ -65,8 +70,10 @@ export const useMapState = () => {
         // Eliminar renderers de Directions
         renderers.value.forEach(r => {
             try {
-                if (r && typeof r.setMap === 'function') r.setMap(null)
-                if (r && typeof r.setDirections === 'function') r.setDirections({ routes: [] } as any)
+                if (r) {
+                    if (typeof r.setMap === 'function') r.setMap(null);
+                    if (typeof r.setDirections === 'function') r.setDirections({ routes: [] } as any);
+                }
             } catch (e) {
                 console.warn('Error limpiando renderer', e)
             }
@@ -93,7 +100,7 @@ export const useMapState = () => {
         })
         infoWindows.value = []
 
-        // Eliminar circles (pulso de ubicación) // Added custom HTML markers too since they often act as circles
+        // Eliminar circles
         circles.value.forEach(c => {
             try {
                 if (c && typeof c.setMap === 'function') c.setMap(null)
@@ -106,7 +113,9 @@ export const useMapState = () => {
 
         // Ejecutar callback de limpieza externa si existe
         if (onLimpiarCallback.value) {
-            try { onLimpiarCallback.value() } catch (e) {
+            try {
+                onLimpiarCallback.value()
+            } catch (e) {
                 console.warn('Error en callback de limpieza externa', e)
             }
         }
