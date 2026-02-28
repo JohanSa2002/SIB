@@ -1780,12 +1780,12 @@ async function calculateWalkingPath(origin: { lat: number, lng: number }, target
 /* Reposicion de elementos fijos */
 .map-floating-controls {
   position: fixed;
-  bottom: 145px; 
-  right: 20px;
+  bottom: 85px; 
+  right: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   z-index: 1100;
 }
 
