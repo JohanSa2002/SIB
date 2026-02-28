@@ -417,7 +417,8 @@ export function useGoogleMaps() {
 
         try {
             // Cargar ruta
-            const { Route } = await google.maps.importLibrary("routes") as any;
+            const { RoutesService } = await google.maps.importLibrary("routes") as any;
+            const routeService = new RoutesService();
 
             const tamañoChunk = 25;
 
@@ -451,7 +452,7 @@ export function useGoogleMaps() {
                 }));
 
                 try {
-                    const response = await Route.computeRoutes({
+                    const response = await routeService.computeRoutes({
                         origin,
                         destination,
                         intermediates,
