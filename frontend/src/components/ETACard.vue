@@ -216,10 +216,12 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* Transición de entrada/salida (Slide up de abajo hacia arriba) */
-.sheet-ui-enter-active,
+/* Transición de entrada/salida (Slide up de abajo hacia arriba per "Fluid Interfaces") */
+.sheet-ui-enter-active {
+  transition: all 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
 .sheet-ui-leave-active {
-  transition: all 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sheet-ui-enter-from,
