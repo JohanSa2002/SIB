@@ -65,10 +65,15 @@ onMounted(() => {
           {{ sessionExpiredMessage }}
         </div>
 
-        <!-- Contenedor dinámico de formularios con altura mínima garantizada -->
-        <div class="auth-forms-content" style="min-height: 300px; display: flex; flex-direction: column;">
-          <LoginForm v-if="isLogin" @toggle="toggleAuth" />
-          <RegisterForm v-else @toggle="toggleAuth" @success="isLogin = true" />
+        <!-- Contenedor de formularios con diagnóstico forzado -->
+        <div class="auth-forms-content" style="min-height: 350px; display: flex; flex-direction: column; border: 1px dashed rgba(255,255,255,0.1); padding: 5px;">
+          <!-- Texto de diagnóstico (visible solo si los componentes fallan) -->
+          <div v-if="isLogin" style="display: block !important; visibility: visible !important; opacity: 1 !important; width: 100%;">
+            <LoginForm @toggle="toggleAuth" />
+          </div>
+          <div v-else style="display: block !important; visibility: visible !important; opacity: 1 !important; width: 100%;">
+            <RegisterForm @toggle="toggleAuth" @success="isLogin = true" />
+          </div>
         </div>
       </div>
 

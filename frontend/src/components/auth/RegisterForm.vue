@@ -65,7 +65,9 @@ const navigateByUserRole = (role: string) => {
 </script>
 
 <template>
-  <div class="register-form">
+  <div class="register-form" style="border: 2px solid rgba(59, 130, 246, 0.3); border-radius: 12px; margin: 10px;">
+    <!-- Indicador de carga para diagnóstico -->
+    <div style="font-size: 10px; color: #3b82f6; opacity: 0.5; text-align: center;">[RegisterForm Mounted]</div>
 
     <!-- Éxito -->
     <div v-if="successMessage" class="success-card">

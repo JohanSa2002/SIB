@@ -49,7 +49,9 @@ const navigateByUserRole = (role: string) => {
 </script>
 
 <template>
-  <div class="login-form">
+  <div class="login-form" style="border: 2px solid rgba(254, 231, 21, 0.3); border-radius: 12px; margin: 10px;">
+    <!-- Indicador de carga para diagnóstico -->
+    <div style="font-size: 10px; color: var(--active-color); opacity: 0.5; text-align: center;">[LoginForm Mounted]</div>
 
 
     <!-- Formulario -->
