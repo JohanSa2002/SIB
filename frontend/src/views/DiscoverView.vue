@@ -835,7 +835,7 @@ function resetFilters() {
  ═══════════════════════════════════════════ */
 @media (max-width: 480px) {
   .biz-grid, .featured-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>
