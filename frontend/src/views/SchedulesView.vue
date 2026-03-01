@@ -110,7 +110,7 @@ const filteredSchedules = computed(() => {
 
     // Filtro Todos: Mostrar todo
     return true
-  })
+  }).sort((a, b) => (a.departure_time || '').localeCompare(b.departure_time || ''))
 })
 
 // ── Seleccionar ruta
