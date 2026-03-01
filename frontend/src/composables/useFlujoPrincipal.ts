@@ -6,7 +6,7 @@ import type { BusStop } from '@/types'
 import { useRouteStore } from '@/stores/route'
 
 export const useFlujoPrincipal = () => {
-    const { limpiarMapa, registrarMarker } = useMapState()
+    const { limpiarMapa } = useMapState()
     const paradaCercanaInst = useParadaCercana()
     const { encontrarParadaCercana, paradaCercana } = paradaCercanaInst
     const { trazarRuta } = useDirectionsRoute()
@@ -97,7 +97,8 @@ export const useFlujoPrincipal = () => {
                 }
             }
 
-            // ── PASO 6: Marcador de parada cercana ────────────────
+            // ── PASO 6: Marcador de parada cercana (ELIMINADO por petición del usuario para mantener mapa limpio) ────────────────
+            /*
             registrarMarker(
                 new google.maps.Marker({
                     position: { lat: paradaCercanaFound.latitude, lng: paradaCercanaFound.longitude },
@@ -114,6 +115,7 @@ export const useFlujoPrincipal = () => {
                     zIndex: 10
                 })
             )
+            */
 
             // ── PASO 7: Pulso animado en ubicación del usuario ────
             dibujarPulsoUsuario(ubicacion, map)
