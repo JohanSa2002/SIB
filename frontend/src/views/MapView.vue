@@ -209,8 +209,6 @@ function prevPromo() {
 onUnmounted(() => {
   if (unitFetchInterval.value) clearInterval(unitFetchInterval.value);
   if (carouselTimer.value) clearInterval(carouselTimer.value);
-  // Limpiamos la selección al salir para que no afecte a la sección de Horarios
-  routeStore.clearSelection();
   // Clear all markers when component unmounts
   clearMapMarkers();
   

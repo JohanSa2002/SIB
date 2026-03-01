@@ -145,6 +145,9 @@ onMounted(async () => {
   if (queryRouteId) {
     const found = routeStore.allRoutes.find(r => r.id === queryRouteId)
     if (found) pickRoute(found.id, found.name)
+  } else if (routeStore.selectedRouteId) {
+    // SIBU | Si venimos de otra vista (Mapa) con una ruta, cargamos sus horarios
+    scheduleStore.loadRouteSchedules(routeStore.selectedRouteId)
   }
 })
 
@@ -161,8 +164,6 @@ const stopWatch = watch(
 onUnmounted(() => {
   stopWatch()
   document.removeEventListener('click', handleOutsideClick)
-  // Limpiamos la selección al salir para que no aparezca marcada en el buscador del mapa
-  routeStore.clearSelection()
 })
 </script>
 
