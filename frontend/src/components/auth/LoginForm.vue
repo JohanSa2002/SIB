@@ -25,7 +25,6 @@ const handleLogin = async () => {
   try {
     await authStore.login(email.value.trim().toLowerCase(), password.value, keepSession.value)
     
-    // Al iniciar sesión, el store ya tiene el rol. Redirigir según corresponda.
     const role = (authStore.role || 'PASSENGER').toUpperCase()
     if (role === 'ADMIN') router.push('/admin')
     else if (role === 'DRIVER') router.push('/driver')
@@ -46,252 +45,288 @@ const handleLogin = async () => {
 </script>
 
 <template>
-  <div class="login-form">
-    <form @submit.prevent="handleLogin" class="form-container">
-      <!-- Email -->
-      <div class="field">
-        <label class="field-label">{{ t('auth.emailLabel') }}</label>
-        <div class="input-wrap">
-          <span class="material-icons input-icon">alternate_email</span>
-          <input
-            v-model="email"
-            type="email"
-            :placeholder="t('auth.emailPlaceholder')"
-            required
-            class="field-input"
-          />
+  <div class="login-form-content">
+    <form @submit.prevent="handleLogin" class="premium-form">
+      <!-- Welcome Text (Mobile-ish) -->
+      <div class="welcome-header">
+        <h2>{{ t('auth.loginTab') }}</h2>
+        <p>Bienvenido de vuelta a SIBU</p>
+      </div>
+
+      <!-- Input Group -->
+      <div class="input-group">
+        <div class="field-container">
+          <label>{{ t('auth.emailLabel') }}</label>
+          <div class="input-inner">
+            <span class="material-icons i-icon">mail_outline</span>
+            <input
+              v-model="email"
+              type="email"
+              placeholder="tu@correo.com"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field-container">
+          <div class="label-row">
+            <label>{{ t('auth.passLabel') }}</label>
+          </div>
+          <div class="input-inner">
+            <span class="material-icons i-icon">lock_outline</span>
+            <input
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              placeholder="••••••••"
+              required
+            />
+            <button type="button" class="eye-btn" @click="showPassword = !showPassword">
+              <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Password -->
-      <div class="field">
-        <label class="field-label">{{ t('auth.passLabel') }}</label>
-        <div class="input-wrap">
-          <span class="material-icons input-icon">lock</span>
-          <input
-            v-model="password"
-            :type="showPassword ? 'text' : 'password'"
-            placeholder="••••••••"
-            required
-            class="field-input"
-          />
-          <button
-            type="button"
-            class="toggle-pw"
-            @click="showPassword = !showPassword"
-          >
-            <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Keep Session -->
-      <div class="options-row">
-        <label class="checkbox-container">
+      <div class="form-options">
+        <label class="custom-checkbox">
           <input type="checkbox" v-model="keepSession" />
           <span class="checkmark"></span>
-          <span class="checkbox-label">{{ t('auth.keepSession') }}</span>
+          <span class="cb-text">{{ t('auth.keepSession') }}</span>
         </label>
       </div>
 
-      <!-- Error Message -->
-      <transition name="shake">
-        <div v-if="errorMessage" class="error-box">
-          <span class="material-icons">error_outline</span>
-          {{ errorMessage }}
+      <!-- Error UI -->
+      <Transition name="shake">
+        <div v-if="errorMessage" class="error-toast">
+          <span class="material-icons">warning_amber</span>
+          <span>{{ errorMessage }}</span>
         </div>
-      </transition>
+      </Transition>
 
-      <!-- Submit Button -->
-      <button type="submit" class="submit-btn" :disabled="isLoading">
-        <span v-if="isLoading" class="loader"></span>
+      <button type="submit" class="submit-action" :disabled="isLoading">
+        <span v-if="isLoading" class="loader-white"></span>
         <span v-else>{{ t('auth.loginTab') }}</span>
+        <span v-if="!isLoading" class="material-icons">arrow_forward</span>
       </button>
 
-      <!-- Switch -->
-      <p class="switch-p">
-        {{ t('auth.noAccount') }}
-        <button type="button" @click="emit('toggle')" class="switch-btn">
+      <div class="switch-footer">
+        <span>{{ t('auth.noAccount') }}</span>
+        <button type="button" @click="emit('toggle')" class="text-link">
           {{ t('auth.registerHere') }}
         </button>
-      </p>
+      </div>
     </form>
   </div>
 </template>
 
 <style scoped>
-.login-form {
-  padding: 1.5rem 2rem 2rem;
+.login-form-content {
+  padding: 1.5rem 2rem;
 }
 
-.form-container {
+.premium-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.welcome-header {
+  margin-bottom: 0.5rem;
+}
+
+.welcome-header h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 0;
+  color: #fff;
+}
+
+.welcome-header p {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.5);
+  margin: 0.25rem 0 0;
+}
+
+.input-group {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-.field {
+.field-container {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.field-label {
-  font-size: 0.75rem;
+.field-container label {
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-secondary);
-  padding-left: 0.5rem;
+  color: rgba(255,255,255,0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-left: 0.25rem;
 }
 
-.input-wrap {
+.input-inner {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.input-icon {
+.i-icon {
   position: absolute;
   left: 1rem;
-  font-size: 1.1rem;
-  color: var(--text-secondary);
-  opacity: 0.7;
+  font-size: 1.25rem;
+  color: rgba(255,255,255,0.4);
 }
 
-.field-input {
+.input-inner input {
   width: 100%;
-  padding: 0.875rem 1rem 0.875rem 2.75rem;
-  background: var(--bg-primary);
-  border: 1.5px solid var(--border-color);
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.1);
   border-radius: 1rem;
-  color: var(--text-primary);
+  padding: 1rem 1rem 1rem 3rem;
+  color: #fff;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   transition: all 0.2s;
 }
 
-.field-input:focus {
+.input-inner input:focus {
   outline: none;
+  background: rgba(255,255,255,0.08);
   border-color: var(--active-color);
   box-shadow: 0 0 0 4px rgba(254, 231, 21, 0.1);
 }
 
-.toggle-pw {
+.eye-btn {
   position: absolute;
   right: 1rem;
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: rgba(255,255,255,0.4);
   cursor: pointer;
   display: flex;
 }
 
-/* Checkbox Estilizado */
-.checkbox-container {
+/* Checkbox */
+.custom-checkbox {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
+  user-select: none;
 }
 
-.checkbox-container input {
+.custom-checkbox input {
   display: none;
 }
 
 .checkmark {
   width: 1.25rem;
   height: 1.25rem;
-  border: 1.5px solid var(--border-color);
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.1);
   border-radius: 6px;
   position: relative;
   transition: all 0.2s;
 }
 
-.checkbox-container input:checked + .checkmark {
+.custom-checkbox input:checked + .checkmark {
   background: var(--active-color);
   border-color: var(--active-color);
 }
 
 .checkmark:after {
-  content: "check";
-  font-family: 'Material Icons';
+  content: "";
   position: absolute;
-  font-size: 0.9rem;
-  color: #101820;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #000;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
   display: none;
 }
 
-.checkbox-container input:checked + .checkmark:after {
+.custom-checkbox input:checked + .checkmark:after {
   display: block;
 }
 
-.checkbox-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+.cb-text {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.7);
 }
 
-/* Botones */
-.submit-btn {
+/* Submit Action */
+.submit-action {
   width: 100%;
-  padding: 1rem;
+  padding: 1.1rem;
   background: var(--active-color);
   color: #101820;
   border: none;
-  border-radius: 1rem;
+  border-radius: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 800;
-  font-size: 1rem;
   cursor: pointer;
-  margin-top: 0.5rem;
-  transition: all 0.2s;
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 0.75rem;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.submit-btn:disabled {
-  opacity: 0.6;
+.submit-action:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 10px 20px rgba(254, 231, 21, 0.2);
+}
+
+.submit-action:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.submit-action:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.submit-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(254, 231, 21, 0.3);
-}
-
-.error-box {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.85rem;
+.error-toast {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fb7185;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  font-size: 0.9rem;
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
-.switch-p {
+.switch-footer {
   text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.5);
 }
 
-.switch-btn {
+.text-link {
   background: none;
   border: none;
   color: var(--active-color);
   font-weight: 800;
-  cursor: pointer;
   padding: 0;
-  margin-left: 0.25rem;
+  margin-left: 0.5rem;
+  cursor: pointer;
   text-decoration: underline;
 }
 
-.loader {
-  width: 1.2rem;
-  height: 1.2rem;
-  border: 2px solid rgba(16, 24, 32, 0.3);
-  border-top-color: #101820;
+.loader-white {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid rgba(0,0,0,0.1);
+  border-top-color: #000;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

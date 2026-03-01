@@ -341,7 +341,7 @@ function clearMapMarkers() {
   limpiarTodoCentralizado()
   // Tras limpiar todo, si tenemos ubicación de usuario, la restauramos 
   // porque el marcador celestre sonar es un overlay que el centralizado elimina
-  if (userCoords.value && authStore.userProfile?.auto_location) {
+  if (userCoords.value) {
      reDrawUserMarker();
   }
 }
