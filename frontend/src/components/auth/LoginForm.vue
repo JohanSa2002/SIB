@@ -6,6 +6,8 @@ import { useI18n } from 'vue-i18n'
 
 const emit = defineEmits(['toggle'])
 const { t } = useI18n()
+const router = useRouter()
+const authStore = useAuthStore()
 
 const email = ref('')
 const password = ref('')
@@ -13,193 +15,132 @@ const keepSession = ref(false)
 const isLoading = ref(false)
 const errorMessage = ref('')
 const showPassword = ref(false)
-const router = useRouter()
-const authStore = useAuthStore()
 
 const handleLogin = async () => {
+  if (!email.value || !password.value) return
+  
   isLoading.value = true
   errorMessage.value = ''
 
   try {
     await authStore.login(email.value.trim().toLowerCase(), password.value, keepSession.value)
-    // El rol ya está disponible en el store (del JWT), navegar directo
-    navigateByUserRole(authStore.role || 'PASSENGER')
+    
+    // Al iniciar sesión, el store ya tiene el rol. Redirigir según corresponda.
+    const role = (authStore.role || 'PASSENGER').toUpperCase()
+    if (role === 'ADMIN') router.push('/admin')
+    else if (role === 'DRIVER') router.push('/driver')
+    else if (role === 'PROMOTER') router.push('/promoter')
+    else router.push('/map')
 
   } catch (error: any) {
-    console.error('Error Login:', error)
+    console.error('SIBU | Error Login:', error)
     if (error.message?.includes('Invalid login credentials')) {
       errorMessage.value = t('auth.invalidCreds')
     } else {
-      errorMessage.value = `${t('common.error')}: ${error.message || t('common.noData')}`
+      errorMessage.value = error.message || t('common.error')
     }
   } finally {
     isLoading.value = false
   }
 }
-
-const navigateByUserRole = (role: string) => {
-  const r = role.toUpperCase()
-  if (r === 'ADMIN') router.push('/admin')
-  else if (r === 'DRIVER') router.push('/driver')
-  else if (r === 'PROMOTER') router.push('/promoter')
-  else router.push('/map')
-}
-
-
 </script>
 
 <template>
-  <div class="login-form" style="border: 2px solid rgba(254, 231, 21, 0.3); border-radius: 12px; margin: 10px;">
-    <!-- Indicador de carga para diagnóstico -->
-    <div style="font-size: 10px; color: var(--active-color); opacity: 0.5; text-align: center;">[LoginForm Mounted]</div>
-
-
-    <!-- Formulario -->
-    <form @submit.prevent="handleLogin">
+  <div class="login-form">
+    <form @submit.prevent="handleLogin" class="form-container">
       <!-- Email -->
       <div class="field">
-        <label class="field-label" for="login-email">{{ t('auth.emailLabel') }}</label>
+        <label class="field-label">{{ t('auth.emailLabel') }}</label>
         <div class="input-wrap">
           <span class="material-icons input-icon">alternate_email</span>
           <input
-            id="login-email"
-            type="email"
             v-model="email"
+            type="email"
             :placeholder="t('auth.emailPlaceholder')"
             required
-            autocomplete="email"
             class="field-input"
           />
         </div>
       </div>
 
-      <!-- Contraseña -->
+      <!-- Password -->
       <div class="field">
-        <label class="field-label" for="login-password">{{ t('auth.passLabel') }}</label>
+        <label class="field-label">{{ t('auth.passLabel') }}</label>
         <div class="input-wrap">
           <span class="material-icons input-icon">lock</span>
           <input
-            id="login-password"
-            :type="showPassword ? 'text' : 'password'"
             v-model="password"
+            :type="showPassword ? 'text' : 'password'"
             placeholder="••••••••"
             required
-            autocomplete="current-password"
             class="field-input"
           />
           <button
             type="button"
             class="toggle-pw"
             @click="showPassword = !showPassword"
-            tabindex="-1"
           >
             <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
           </button>
         </div>
       </div>
 
-      <!-- Mantener sesión -->
-      <label class="keep-session">
-        <input type="checkbox" v-model="keepSession" class="keep-checkbox" />
-        <span class="keep-box" :class="{ 'keep-box--on': keepSession }">
-          <span v-if="keepSession" class="material-icons keep-check">check</span>
-        </span>
-        <span class="keep-label">{{ t('auth.keepSession') }}</span>
-      </label>
+      <!-- Keep Session -->
+      <div class="options-row">
+        <label class="checkbox-container">
+          <input type="checkbox" v-model="keepSession" />
+          <span class="checkmark"></span>
+          <span class="checkbox-label">{{ t('auth.keepSession') }}</span>
+        </label>
+      </div>
 
-      <!-- Error -->
-      <p v-if="errorMessage" class="error-msg">
-        <span class="material-icons error-icon">error_outline</span>
-        {{ errorMessage }}
-      </p>
+      <!-- Error Message -->
+      <transition name="shake">
+        <div v-if="errorMessage" class="error-box">
+          <span class="material-icons">error_outline</span>
+          {{ errorMessage }}
+        </div>
+      </transition>
 
-      <!-- Botón enviar -->
+      <!-- Submit Button -->
       <button type="submit" class="submit-btn" :disabled="isLoading">
-        <span v-if="isLoading" class="btn-spinner"></span>
-        <span>{{ isLoading ? t('auth.loggingIn') : t('auth.loginTab') }}</span>
+        <span v-if="isLoading" class="loader"></span>
+        <span v-else>{{ t('auth.loginTab') }}</span>
       </button>
-    </form>
 
-    <!-- Switch a registro -->
-    <p class="switch-text">
-      {{ t('auth.noAccount') }}
-      <button type="button" class="switch-link" @click="emit('toggle')">{{ t('auth.registerHere') }}</button>
-    </p>
+      <!-- Switch -->
+      <p class="switch-p">
+        {{ t('auth.noAccount') }}
+        <button type="button" @click="emit('toggle')" class="switch-btn">
+          {{ t('auth.registerHere') }}
+        </button>
+      </p>
+    </form>
   </div>
 </template>
 
 <style scoped>
 .login-form {
-  padding: 1.5rem;
+  padding: 1.5rem 2rem 2rem;
+}
+
+.form-container {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
-/* ─── Google ─── */
-.google-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0.875rem;
-  background: var(--bg-primary);
-  border: 1.5px solid var(--border-color);
-  border-radius: 0.875rem;
-  color: var(--text-primary);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.google-btn:hover:not(:disabled) {
-  border-color: var(--active-color);
-}
-
-.google-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ─── Divider ─── */
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.divider-line {
-  flex: 1;
-  height: 1px;
-  background: var(--border-color);
-}
-
-.divider-text {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-/* ─── Campos ─── */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-}
-
-.field + .field {
-  margin-top: 0.875rem;
+  gap: 0.5rem;
 }
 
 .field-label {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-secondary);
-  padding-left: 0.25rem;
+  padding-left: 0.5rem;
 }
 
 .input-wrap {
@@ -210,175 +151,161 @@ const navigateByUserRole = (role: string) => {
 
 .input-icon {
   position: absolute;
-  left: 0.875rem;
-  font-size: 1.125rem;
+  left: 1rem;
+  font-size: 1.1rem;
   color: var(--text-secondary);
-  pointer-events: none;
+  opacity: 0.7;
 }
 
 .field-input {
   width: 100%;
-  padding: 0.875rem 0.875rem 0.875rem 2.75rem;
+  padding: 0.875rem 1rem 0.875rem 2.75rem;
   background: var(--bg-primary);
   border: 1.5px solid var(--border-color);
-  border-radius: 0.875rem;
+  border-radius: 1rem;
   color: var(--text-primary);
-  font-size: 0.9375rem;
-  font-weight: 500;
   font-family: inherit;
-  outline: none;
-  transition: border-color 0.2s;
-  box-sizing: border-box;
-}
-
-.field-input::placeholder {
-  color: var(--text-secondary);
-  opacity: 0.5;
+  font-size: 0.95rem;
+  transition: all 0.2s;
 }
 
 .field-input:focus {
+  outline: none;
   border-color: var(--active-color);
+  box-shadow: 0 0 0 4px rgba(254, 231, 21, 0.1);
 }
 
 .toggle-pw {
   position: absolute;
-  right: 0.875rem;
+  right: 1rem;
   background: none;
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
   display: flex;
-  align-items: center;
-  padding: 0;
 }
 
-.toggle-pw .material-icons {
-  font-size: 1.125rem;
-}
-
-/* ─── Mantener sesión ─── */
-.keep-session {
+/* Checkbox Estilizado */
+.checkbox-container {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.75rem;
   cursor: pointer;
-  margin-top: 0.25rem;
 }
 
-.keep-checkbox {
+.checkbox-container input {
   display: none;
 }
 
-.keep-box {
-  width: 1.125rem;
-  height: 1.125rem;
+.checkmark {
+  width: 1.25rem;
+  height: 1.25rem;
   border: 1.5px solid var(--border-color);
-  border-radius: 0.375rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background 0.15s, border-color 0.15s;
+  border-radius: 6px;
+  position: relative;
+  transition: all 0.2s;
 }
 
-.keep-box--on {
+.checkbox-container input:checked + .checkmark {
   background: var(--active-color);
   border-color: var(--active-color);
 }
 
-.keep-check {
-  font-size: 0.875rem;
+.checkmark:after {
+  content: "check";
+  font-family: 'Material Icons';
+  position: absolute;
+  font-size: 0.9rem;
   color: #101820;
+  display: none;
 }
 
-.keep-label {
-  font-size: 0.8125rem;
+.checkbox-container input:checked + .checkmark:after {
+  display: block;
+}
+
+.checkbox-label {
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
-/* ─── Error ─── */
-.error-msg {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
-  color: #ef4444;
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin: 0;
-  margin-top: 0.5rem;
-}
-
-.error-icon {
-  font-size: 1.125rem;
-  flex-shrink: 0;
-}
-
-/* ─── Botón enviar ─── */
+/* Botones */
 .submit-btn {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
   padding: 1rem;
   background: var(--active-color);
   color: #101820;
   border: none;
-  border-radius: 0.875rem;
-  font-size: 0.9375rem;
+  border-radius: 1rem;
   font-weight: 800;
-  font-family: inherit;
+  font-size: 1rem;
   cursor: pointer;
-  transition: opacity 0.2s, transform 0.15s;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: center;
 }
 
 .submit-btn:disabled {
-  opacity: 0.7;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-.submit-btn:not(:disabled):active {
-  transform: scale(0.98);
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(254, 231, 21, 0.3);
 }
 
-.btn-spinner {
-  width: 1rem;
-  height: 1rem;
-  border: 2px solid rgba(16, 24, 32, 0.3);
-  border-top-color: #101820;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-  flex-shrink: 0;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ─── Switch ─── */
-.switch-text {
-  text-align: center;
-  font-size: 0.8125rem;
+.error-box {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-secondary);
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.switch-link {
+.switch-p {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+}
+
+.switch-btn {
   background: none;
   border: none;
   color: var(--active-color);
-  font-size: inherit;
-  font-weight: 700;
-  font-family: inherit;
+  font-weight: 800;
   cursor: pointer;
   padding: 0;
   margin-left: 0.25rem;
   text-decoration: underline;
-  text-underline-offset: 2px;
+}
+
+.loader {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid rgba(16, 24, 32, 0.3);
+  border-top-color: #101820;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.shake-enter-active {
+  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
 }
 </style>

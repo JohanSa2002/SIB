@@ -1,84 +1,76 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import LoginForm from '@/components/auth/LoginForm.vue'
-import RegisterForm from '@/components/auth/RegisterForm.vue'
+import LoginForm from '../components/auth/LoginForm.vue'
+import RegisterForm from '../components/auth/RegisterForm.vue'
 
 const { t } = useI18n()
-const isLogin = ref(true)
-const toggleAuth = () => { isLogin.value = !isLogin.value }
 const router = useRouter()
-const route = useRoute()
-const sessionExpiredMessage = ref('')
+const isLogin = ref(true)
 
-// Detectar si fue redirigido por sesión expirada
-onMounted(() => {
-  if (route.query.reason === 'session_expired') {
-    sessionExpiredMessage.value = t('auth.sessionExpired')
-  }
-})
+const toggleAuth = () => {
+  isLogin.value = !isLogin.value
+}
 </script>
-
 
 <template>
   <div class="auth-page">
-    <!-- Fondo con glow SIBU -->
-    <div class="auth-glow" aria-hidden="true"></div>
+    <!-- Fondo Decorativo -->
+    <div class="bg-decoration">
+      <div class="circle circle-1"></div>
+      <div class="circle circle-2"></div>
+    </div>
 
-    <div class="auth-wrapper">
-      <!-- Botón volver al mapa -->
-      <button class="back-to-map" @click="router.push('/map')">
+    <!-- Contenido Principal -->
+    <div class="auth-container">
+      <!-- Botón Volver -->
+      <button @click="router.push('/')" class="back-btn">
         <span class="material-icons">arrow_back</span>
-        {{ t('auth.back') }}
+        <span>{{ t('auth.back') }}</span>
       </button>
 
-      <!-- Branding -->
-      <div class="auth-brand">
-        <h1 class="brand-title">SIBU</h1>
-        <p class="brand-subtitle">{{ t('auth.brandingSubtitle') }}</p>
-      </div>
-
-      <!-- Card principal -->
       <div class="auth-card">
-        <!-- Tabs Login / Registro -->
-        <div class="auth-tabs">
-          <button
-            class="auth-tab"
-            :class="{ 'auth-tab--active': isLogin }"
+        <!-- Header con Logo -->
+        <header class="auth-header">
+          <img src="@/assets/logo.png" alt="SIBU Logo" class="auth-logo" />
+          <p class="auth-subtitle">{{ t('auth.brandingSubtitle') }}</p>
+        </header>
+
+        <!-- Selector de Pestañas -->
+        <nav class="auth-tabs">
+          <button 
+            class="tab-btn" 
+            :class="{ active: isLogin }" 
             @click="isLogin = true"
           >
             {{ t('auth.loginTab') }}
           </button>
-          <button
-            class="auth-tab"
-            :class="{ 'auth-tab--active': !isLogin }"
+          <button 
+            class="tab-btn" 
+            :class="{ active: !isLogin }" 
             @click="isLogin = false"
           >
             {{ t('auth.registerTab') }}
           </button>
-        </div>
+          <div class="tab-indicator" :class="{ 'on-right': !isLogin }"></div>
+        </nav>
 
-        <!-- Alerta de sesión expirada -->
-        <div v-if="sessionExpiredMessage" class="redirect-error" style="background: rgba(234, 179, 8, 0.1); border-color: rgba(234, 179, 8, 0.2); color: #eab308;">
-          <span class="material-icons">lock_clock</span>
-          {{ sessionExpiredMessage }}
-        </div>
-
-        <!-- Contenedor de formularios con diagnóstico forzado -->
-        <div class="auth-forms-content" style="min-height: 350px; display: flex; flex-direction: column; border: 1px dashed rgba(255,255,255,0.1); padding: 5px;">
-          <!-- Texto de diagnóstico (visible solo si los componentes fallan) -->
-          <div v-if="isLogin" style="display: block !important; visibility: visible !important; opacity: 1 !important; width: 100%;">
+        <!-- Contenido de Formularios -->
+        <div class="auth-body">
+          <div v-if="isLogin" class="form-wrapper">
             <LoginForm @toggle="toggleAuth" />
           </div>
-          <div v-else style="display: block !important; visibility: visible !important; opacity: 1 !important; width: 100%;">
+          <div v-else class="form-wrapper">
             <RegisterForm @toggle="toggleAuth" @success="isLogin = true" />
           </div>
         </div>
-      </div>
 
-      <!-- Footer -->
-      <p class="auth-footer">{{ t('auth.footer') }}</p>
+        <!-- Footer -->
+        <footer class="auth-footer">
+          <p>{{ t('auth.footer') }}</p>
+        </footer>
+      </div>
     </div>
   </div>
 </template>
@@ -90,167 +82,166 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   background: var(--bg-primary);
-  padding: 1.5rem;
+  padding: 1rem;
   position: relative;
   overflow: hidden;
-  font-family: var(--font-family);
 }
 
-/* Glow decorativo SIBU amarillo */
-.auth-glow {
+.bg-decoration {
   position: absolute;
-  top: -20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(254, 231, 21, 0.08) 0%, transparent 70%);
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
   pointer-events: none;
 }
 
-.auth-wrapper {
-  position: relative;
-  z-index: 1;
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.15;
+}
+
+.circle-1 {
+  width: 400px;
+  height: 400px;
+  background: var(--active-color);
+  top: -100px;
+  right: -100px;
+}
+
+.circle-2 {
+  width: 300px;
+  height: 300px;
+  background: #3b82f6;
+  bottom: -50px;
+  left: -50px;
+}
+
+.auth-container {
   width: 100%;
   max-width: 420px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
+  position: relative;
+  z-index: 1;
 }
 
-/* ─── Branding ─── */
-.auth-brand {
-  text-align: center;
-}
-
-.brand-title {
-  font-size: 3.5rem;
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  color: var(--active-color);
-  margin: 0;
-  line-height: 1;
-}
-
-.brand-subtitle {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin: 0.375rem 0 0;
-  letter-spacing: 0.02em;
-}
-
-/* ─── Card ─── */
-.auth-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 1.5rem;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-}
-
-/* ─── Tabs ─── */
-.auth-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.auth-tab {
-  padding: 1rem;
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-
-.auth-tab:hover {
-  color: var(--text-primary);
-}
-
-.auth-tab--active {
-  color: var(--active-color);
-  border-bottom-color: var(--active-color);
-}
-
-/* ─── Errores de Redirección ─── */
-.redirect-error {
-  margin: 1rem;
-  padding: 0.75rem 1rem;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 0.75rem;
-  color: #ef4444;
-  font-size: 0.8125rem;
-  font-weight: 600;
+.back-btn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: all 0.2s;
 }
 
-.redirect-error .material-icons {
-  font-size: 1.125rem;
+.back-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.05);
 }
 
-/* ─── Transición entre formularios ─── */
-.auth-slide-enter-active,
-.auth-slide-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.auth-slide-enter-from {
-  opacity: 0;
-  transform: translateX(16px);
-}
-
-.auth-slide-leave-to {
-  opacity: 0;
-  transform: translateX(-16px);
-}
-
-/* ─── Botón volver ─── */
-.back-to-map {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.auth-card {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  border-radius: 2rem;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-header {
+  padding: 2rem 2rem 1rem;
+  text-align: center;
+}
+
+.auth-logo {
+  height: 60px;
+  margin-bottom: 0.5rem;
+}
+
+.auth-subtitle {
   font-size: 0.85rem;
   font-weight: 700;
-  font-family: inherit;
-  padding: 10px 16px;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  align-self: flex-start;
-}
-
-.back-to-map:hover {
-  color: var(--active-color);
-  border-color: var(--active-color);
-  background: rgba(254, 231, 21, 0.06);
-}
-
-.back-to-map .material-icons {
-  font-size: 18px;
-}
-
-/* ─── Footer ─── */
-.auth-footer {
-  text-align: center;
-  font-size: 0.6875rem;
-  font-weight: 600;
   color: var(--text-secondary);
-  opacity: 0.5;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   margin: 0;
-  letter-spacing: 0.03em;
+}
+
+.auth-tabs {
+  position: relative;
+  display: flex;
+  margin: 0 1.5rem;
+  background: var(--bg-primary);
+  padding: 0.35rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border-color);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 0.75rem;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 1;
+  transition: color 0.3s;
+}
+
+.tab-btn.active {
+  color: #101820;
+}
+
+.tab-indicator {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 0.35rem;
+  width: calc(50% - 0.35rem);
+  background: var(--active-color);
+  border-radius: 0.75rem;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-indicator.on-right {
+  transform: translateX(100%);
+}
+
+.auth-body {
+  min-height: 200px;
+}
+
+.form-wrapper {
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-footer {
+  padding: 1.5rem;
+  text-align: center;
+  border-top: 1px solid var(--border-color);
+}
+
+.auth-footer p {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  opacity: 0.6;
+  margin: 0;
 }
 </style>
