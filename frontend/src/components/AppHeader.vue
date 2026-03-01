@@ -10,8 +10,8 @@
             </svg>
         </span>
       </button>
-      <div v-if="authStore.isAdmin" class="admin-badge">ADMIN</div>
-      <div v-if="authStore.isDriver" class="driver-badge">CONDUCTOR</div>
+      <div v-if="authStore.isAdmin" class="admin-badge">{{ t('menu.admin') }}</div>
+      <div v-if="authStore.isDriver" class="driver-badge">{{ t('menu.driver') }}</div>
       
       <ReportModal :is-open="showReportModal" @close="showReportModal = false" />
       
@@ -29,57 +29,57 @@
                 <div v-if="authStore.isAuthenticated" class="status-dot-active"></div>
               </div>
               <div class="user-info-text">
-                <span class="welcome-label">HOLA,</span>
-                <span class="user-name-highlight">{{ authStore.isAuthenticated ? authStore.userName : 'INVITADO' }}</span>
+                <span class="welcome-label">{{ t('menu.welcome') }}</span>
+                <span class="user-name-highlight">{{ authStore.isAuthenticated ? authStore.userName : t('menu.guest') }}</span>
               </div>
             </div>
           </div>
 
           <div class="menu-scroll-area">
             <div v-if="authStore.isAdmin || authStore.isDriver || authStore.isPromoter" class="sidebar-group">
-              <div class="group-label">GESTIÓN</div>
+              <div class="group-label">{{ t('menu.management') }}</div>
               <div v-if="authStore.isAdmin" class="sidebar-link" @click="navigateTo('/admin')">
                 <span class="material-icons">shield_person</span>
-                <span class="link-text">Panel Control</span>
+                <span class="link-text">{{ t('menu.adminPanel') }}</span>
               </div>
               <div v-if="authStore.isDriver && !authStore.isAdmin" class="sidebar-link" @click="navigateTo('/driver')">
                 <span class="material-icons">minor_crash</span>
-                <span class="link-text">Taxi Panel</span>
+                <span class="link-text">{{ t('menu.driverPanel') }}</span>
               </div>
             </div>
 
             <div v-if="!authStore.isAdmin" class="sidebar-group">
-              <div class="group-label">OPERACIONES</div>
+              <div class="group-label">{{ t('menu.operations') }}</div>
               <div class="sidebar-link" @click="navigateTo('/favorites')">
                 <span class="material-icons">favorite</span>
-                <span class="link-text">Favoritos</span>
+                <span class="link-text">{{ t('menu.favorites') }}</span>
               </div>
               <div class="sidebar-link" @click="toggleLanguage">
                 <span class="material-icons">translate</span>
-                <span class="link-text">{{ locale === 'es' ? 'English (EN)' : 'Español (ES)' }}</span>
+                <span class="link-text">{{ t('menu.translate') }}</span>
               </div>
             </div>
 
               <div class="sidebar-link theme-toggle-row" @click="themeStore.toggleDarkMode">
                 <span class="material-icons">{{ themeStore.isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
-                <span class="link-text">{{ themeStore.isDarkMode ? 'Modo Claro' : 'Modo Oscuro' }}</span>
+                <span class="link-text">{{ themeStore.isDarkMode ? t('menu.lightMode') : t('menu.darkMode') }}</span>
               </div>
 
             <div v-if="!authStore.isAdmin" class="sidebar-group">
-              <div class="group-label">SOPORTE</div>
+              <div class="group-label">{{ t('menu.support') }}</div>
               <div class="sidebar-link report-link-solid" @click="openReportModal">
                 <span class="material-icons">report_problem</span>
-                <span class="link-text">Enviar Reporte</span>
+                <span class="link-text">{{ t('menu.sendReport') }}</span>
               </div>
             </div>
           </div>
 
           <div class="sidebar-footer-fixed">
             <button v-if="!authStore.isAuthenticated" class="session-btn login-solid" @click="navigateTo('/login')">
-                <span class="material-icons">login</span> INICIAR SESIÓN
+                <span class="material-icons">login</span> {{ t('menu.login') }}
             </button>
             <button v-else class="session-btn logout-solid" @click="handleLogout">
-                <span class="material-icons">logout</span> CERRAR SESIÓN
+                <span class="material-icons">logout</span> {{ t('menu.logout') }}
             </button>
             <div class="sibu-tag-footer">SIBU SYSTEM v1.2.0</div>
           </div>

@@ -95,7 +95,7 @@ function getShiftLabel(shift: string) {
         <p>{{ taxiStore.error }}</p>
         <button class="retry-btn" @click="taxiStore.loadTaxis()">
           <span class="material-icons">refresh</span>
-          Reintentar
+          {{ t('common.retry') || 'Reintentar' }}
         </button>
       </div>
       

@@ -1,6 +1,7 @@
 ﻿<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
 import type { Business, Coupon } from '@/types'
@@ -9,6 +10,7 @@ import { getImageUrl as utilGetImageUrl } from '@/utils/imageUrl'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const business = ref<Business | null>(null)
 const coupons = ref<Coupon[]>([])
 const isLoading = ref(true)
@@ -80,42 +82,42 @@ const goBack = () => router.back()
     <!-- Details Content -->
     <div class="details-container">
       <div class="premium-story">
-        <h2 class="premium-font">Explora Nuestra Historia Para Una Cocina Refinada Y Un Ambiente Atemporal</h2>
-        <p>"Nuestra historia es una de crecimiento, exploración y recuerdos culinarios inolvidables, donde cada capítulo se sirve con elegancia."</p>
+        <h2 class="premium-font">{{ t('business.detailsTitle') }}</h2>
+        <p>"{{ t('business.detailsDescription') }}"</p>
       </div>
 
       <!-- Highlights Grid (Inspired by the frame) -->
       <div class="highlights-grid">
         <div class="highlight-item">
           <div class="highlight-header">
-            <h3 class="premium-font">Herencia Atemporal</h3>
+            <h3 class="premium-font">{{ t('business.timelessHeritage') }}</h3>
             <div class="divider"></div>
           </div>
-          <p>Platos de autor que evolucionan con inspiración y cultura local.</p>
+          <p>{{ t('business.timelessHeritageDesc') }}</p>
         </div>
         
         <div class="highlight-item">
           <div class="highlight-header">
-            <h3 class="premium-font">Platos de Clase Mundial</h3>
+            <h3 class="premium-font">{{ t('business.worldClassDishes') }}</h3>
             <div class="divider"></div>
           </div>
-          <p>Experiencia gastronómica diseñada para deleitar los sentidos más exigentes.</p>
+          <p>{{ t('business.worldClassDishesDesc') }}</p>
         </div>
 
         <div class="highlight-item">
           <div class="highlight-header">
-            <h3 class="premium-font">Emoción y Elegancia</h3>
+            <h3 class="premium-font">{{ t('business.emotionElegance') }}</h3>
             <div class="divider"></div>
           </div>
-          <p>Veladas realzadas por el encanto atemporal de un ambiente exclusivo.</p>
+          <p>{{ t('business.emotionEleganceDesc') }}</p>
         </div>
 
         <div class="highlight-item">
           <div class="highlight-header">
-            <h3 class="premium-font">Experiencia Inigualable</h3>
+            <h3 class="premium-font">{{ t('business.unmatchedExperience') }}</h3>
             <div class="divider"></div>
           </div>
-          <p>Servicio personalizado desde un anfitrión dedicado para tu comodidad.</p>
+          <p>{{ t('business.unmatchedExperienceDesc') }}</p>
         </div>
       </div>
 
@@ -124,7 +126,7 @@ const goBack = () => router.back()
         <div class="info-card">
           <span class="material-icons">map</span>
           <div class="info-text">
-            <h4>Dirección</h4>
+            <h4>{{ t('business.address') }}</h4>
             <p>{{ business.address }}</p>
           </div>
         </div>
@@ -132,15 +134,15 @@ const goBack = () => router.back()
         <div class="info-card">
           <span class="material-icons">phone</span>
           <div class="info-text">
-            <h4>Contacto</h4>
-            <p>{{ business.phone || 'No disponible' }}</p>
+            <h4>{{ t('business.contact') }}</h4>
+            <p>{{ business.phone || t('common.notAvailable') }}</p>
           </div>
         </div>
 
         <div v-if="business.social_media" class="info-card">
           <span class="material-icons">language</span>
           <div class="info-text">
-            <h4>Redes Sociales</h4>
+            <h4>{{ t('business.socialMedia') }}</h4>
             <p>{{ business.social_media }}</p>
           </div>
         </div>
@@ -148,7 +150,7 @@ const goBack = () => router.back()
 
       <!-- Offers Section -->
       <div v-if="coupons.length > 0" class="offers-section">
-        <h2 class="section-title premium-font">Ofertas Disponibles</h2>
+        <h2 class="section-title premium-font">{{ t('business.availableOffers') }}</h2>
         <div class="coupons-grid">
           <div v-for="coupon in coupons" :key="coupon.id" class="coupon-card-detail">
             <div class="coupon-header-flex">
@@ -172,7 +174,7 @@ const goBack = () => router.back()
 
   <div v-else-if="isLoading" class="loading-full">
     <div class="loader"></div>
-    <p>Cargando experiencia premium...</p>
+    <p>{{ t('business.loadingPremium') }}</p>
   </div>
 </template>
 

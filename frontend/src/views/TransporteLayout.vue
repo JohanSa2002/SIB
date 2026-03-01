@@ -48,10 +48,10 @@ onMounted(async () => {
 
     <div v-if="mountError" class="error-container">
       <span class="material-icons">error_outline</span>
-      <p>Error al cargar la sección de transporte</p>
+      <p>{{ t('taxi.errorLoading') }}</p>
       <button @click="reloadPage" class="retry-btn">
         <span class="material-icons">refresh</span>
-        Reintentar
+        {{ t('common.retry') }}
       </button>
     </div>
     

@@ -5,7 +5,7 @@
         <div class="modal-header">
           <div class="title-with-icon">
             <span class="material-icons report-icon">report_problem</span>
-            <h2>Enviar Reporte</h2>
+            <h2>{{ t('report.title') }}</h2>
           </div>
           <button class="close-btn" @click="close">
             <span class="material-icons">close</span>
@@ -13,11 +13,11 @@
         </div>
 
         <div class="modal-body">
-          <p class="instruction">Cuéntanos qué sucede o envíanos una sugerencia. El equipo administrativo revisará tu mensaje.</p>
+          <p class="instruction">{{ t('report.instruction') }}</p>
           
           <textarea 
             v-model="message" 
-            placeholder="Escribe tu mensaje aquí..."
+            :placeholder="t('report.placeholder')"
             class="report-textarea"
             :disabled="isSending"
           ></textarea>
@@ -27,19 +27,19 @@
           </div>
 
           <div v-if="success" class="success-message">
-            ¡Reporte enviado con éxito! Gracias por tu colaboración.
+            {{ t('report.success') }}
           </div>
         </div>
 
         <div class="modal-footer">
-          <button class="cancel-btn" @click="close" :disabled="isSending">Cancelar</button>
+          <button class="cancel-btn" @click="close" :disabled="isSending">{{ t('report.cancel') }}</button>
           <button 
             class="send-btn" 
             @click="handleSend" 
             :disabled="isSending || !message.trim() || success"
           >
             <span v-if="isSending" class="spinner-small"></span>
-            <span v-else>Enviar Reporte</span>
+            <span v-else>{{ t('report.send') }}</span>
           </button>
         </div>
       </div>
@@ -50,6 +50,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { reportsService } from '@/services/reportsService'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 defineProps<{
   isOpen: boolean
@@ -86,7 +89,7 @@ async function handleSend() {
       close()
     }, 2000)
   } catch (e) {
-    error.value = 'Hubo un error al enviar el reporte. Por favor, intenta de nuevo.'
+    error.value = t('report.error')
   } finally {
     isSending.value = false
   }
