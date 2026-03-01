@@ -33,7 +33,7 @@ const toggleAuth = () => {
       <div class="auth-card">
         <!-- Header con Logo -->
         <header class="auth-header">
-          <img src="@/assets/logo.png" alt="SIBU Logo" class="auth-logo" />
+          <img src="/sibu.png" alt="SIBU Logo" class="auth-logo" />
           <p class="auth-subtitle">{{ t('auth.brandingSubtitle') }}</p>
         </header>
 
