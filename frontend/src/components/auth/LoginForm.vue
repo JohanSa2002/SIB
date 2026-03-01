@@ -22,7 +22,7 @@ const handleLogin = async () => {
   errorMessage.value = ''
 
   try {
-    await authStore.login(email.value.trim().toLowerCase(), password.value)
+    await authStore.login(email.value.trim().toLowerCase(), password.value, keepSession.value)
     // El rol ya está disponible en el store (del JWT), navegar directo
     navigateByUserRole(authStore.role || 'PASSENGER')
 
