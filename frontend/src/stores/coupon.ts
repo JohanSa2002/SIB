@@ -12,6 +12,7 @@ export const useCouponStore = defineStore('coupon', () => {
     const filters = ref<CouponFilters>({})
 
     async function loadCoupons(newFilters?: CouponFilters) {
+        if (isLoading.value) return;
         isLoading.value = true
         error.value = null
         if (newFilters) {
