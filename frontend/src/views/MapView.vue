@@ -98,26 +98,25 @@ function closeUberSearch() {
 
 async function animateAndReload() {
   isBannerClosing.value = true;
-  
-  // 1. Limpiar estado de datos (Pinia)
+
+  // 🔥 CRÍTICO
+  routeStore.wasSelectedFromMap = false;
+
+  clearMapMarkers();
+  limpiarCaminata();
+
   routeStore.clearSelection();
   router.replace({ query: {} });
-  
-  // 2. Limpiar visuales del mapa (Markers, Polylines, Unidades)
-  clearMapMarkers();
-  limpiarCaminata(); 
-  
-  // 3. Resetear fases de UI
+
   showETACard.value = false;
   routePhase.value = 'idle';
-  
-  // 4. Recentrar en el usuario si está disponible (soft-reset)
+
   if (userCoords.value) {
     setCenter(userCoords.value.lat, userCoords.value.lng);
     setZoom(16);
     reDrawUserMarker();
   }
-  
+
   setTimeout(() => {
     isBannerClosing.value = false;
   }, 500);
