@@ -9,7 +9,8 @@
     "notAvailable": "No disponible",
     "back": "Volver",
     "all": "Todos",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "notice": "Aviso"
   },
   "navigation": {
     "map": "Mapa",
@@ -102,7 +103,8 @@
     "busRoute": "Ruta de Autobús",
     "showMyLocation": "Mostrar mi ubicación",
     "promo": "PROMO",
-    "search": "Buscar"
+    "search": "Buscar",
+    "noBusesAvailable": "Ya no hay buses disponibles en el horario"
   },
   "schedules": {
     "title": "Horarios",

@@ -9,20 +9,21 @@
       </div>
       
       <div class="flex flex-col flex-1 truncate ml-2" style="min-width: 0;">
-        <span class="text-[9px] uppercase font-bold text-gray-500 dark:text-gray-400 leading-none">{{ t('map.arrivalTime') }}</span>
-        <span class="trigger-text-compact truncate leading-tight">{{ stopName }}</span>
+        <span class="text-[9px] uppercase font-bold text-gray-500 dark:text-gray-400 leading-none">
+          {{ hasActiveBuses ? t('map.arrivalTime') : t('common.notice') }}
+        </span>
+        <span class="trigger-text-compact truncate leading-tight">
+          {{ hasActiveBuses ? stopName : t('map.noBusesAvailable') }}
+        </span>
       </div>
-
-      <div class="eta-badge">
+ 
+      <div v-if="hasActiveBuses || isLoading" class="eta-badge">
         <template v-if="isLoading">
           <div class="eta-loader"></div>
         </template>
         <template v-else-if="hasActiveBuses">
           <span class="eta-value">{{ etaValue }}</span>
           <span class="eta-unit">min</span>
-        </template>
-        <template v-else>
-          <span class="eta-unit">-- min</span>
         </template>
       </div>
 
