@@ -427,6 +427,7 @@ watch(() => routeStore.selectedRouteId, (routeId) => {
       // Iniciamos dibujo y búsqueda de disponibilidad en paralelo
       updateMapMarkers(false);
       updateActiveUnits(); 
+      showETACard.value = true; // RESTORED: Abrir automáticamente al seleccionar ruta
     } else {
       clearMapMarkers();
     }
