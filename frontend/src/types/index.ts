@@ -27,8 +27,6 @@ export interface BusStop {
     longitude: number
     city?: string
     address?: string
-    parent_id?: string
-    side?: string
     stop_type: StopType
     has_shelter: boolean
     has_seating: boolean

@@ -74,13 +74,9 @@ function closeUberSearch() {
 
 function animateAndReload() {
   isBannerClosing.value = true;
-  // Limpiar mapa inmediatamente para feedback visual instantáneo
-  clearMapMarkers();
-  setTimeout(() => {
-    routeStore.clearSelection();
-    isBannerClosing.value = false;
-    router.replace({ query: {} });
-  }, 450);
+  routeStore.clearSelection();
+  // Solución anterior: Recargar para mapa limpio
+  window.location.href = window.location.origin + window.location.pathname;
 }
 
 function handlePromoClick(promo: any) {
