@@ -111,11 +111,8 @@ async function animateAndReload() {
   showETACard.value = false;
   routePhase.value = 'idle';
 
-  if (userCoords.value) {
-    setCenter(userCoords.value.lat, userCoords.value.lng);
-    setZoom(16);
-    reDrawUserMarker();
-  }
+  // Recarga completa del mapa de Google
+  await initializeMap();
 
   setTimeout(() => {
     isBannerClosing.value = false;
