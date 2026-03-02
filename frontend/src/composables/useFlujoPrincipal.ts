@@ -30,7 +30,8 @@ export const useFlujoPrincipal = () => {
         paradas: BusStop[],
         map: google.maps.Map | undefined,
         addCleanMarker: Function,
-        skipGuidedZoom = false
+        skipGuidedZoom = false,
+        onStopClick?: (stop: BusStop) => void
     ) => {
         if (!map) return
 
@@ -104,7 +105,9 @@ export const useFlujoPrincipal = () => {
                     p.nombre,
                     esCercana ? 'cercana' : (esPasada ? 'pasada' : 'normal'),
                     () => {
-                        console.log(`Click en parada: ${p.nombre}`);
+                        if (onStopClick && paradas[i]) {
+                            onStopClick(paradas[i]);
+                        }
                     }
                 );
             });

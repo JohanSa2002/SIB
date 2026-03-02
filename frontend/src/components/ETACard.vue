@@ -27,8 +27,8 @@
         Desliza hacia abajo para cerrar
       </p>
 
-      <!-- Cabecera de la parada (Ocultar si no hay buses para modo minimalista) -->
-      <div v-if="buses.length > 0" class="mt-4 flex items-start gap-4 pb-4 border-b border-gray-100 dark:border-gray-800">
+      <!-- Cabecera de la parada -->
+      <div v-if="stopName" class="mt-4 flex items-start gap-4 pb-4 border-b border-gray-100 dark:border-gray-800">
         <div class="bg-blue-100 dark:bg-blue-900/40 p-3 rounded-2xl flex-shrink-0">
           <span class="material-icons text-blue-600 dark:text-blue-400 text-3xl">place</span>
         </div>
@@ -54,15 +54,10 @@
           <span class="mt-4 text-gray-500 dark:text-gray-400 font-medium animate-pulse">Calculando satélites...</span>
         </div>
 
-        <!-- Sin servicio (Actualizado según petición) -->
-        <div v-else-if="buses.length === 0" class="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-8 text-center border-2 border-dashed border-gray-300 dark:border-gray-700 my-4">
-          <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span class="material-icons text-4xl text-gray-400">no_bus</span>
-          </div>
-          <h4 class="text-gray-900 dark:text-white font-black text-lg mb-2">
-            {{ t('map.noBusesAvailable') }}
-          </h4>
-          <p class="text-sm text-gray-500 dark:text-gray-400">
+        <!-- Sin servicio -->
+        <div v-else-if="buses.length === 0" class="p-6 text-center">
+          <span class="material-icons text-4xl text-gray-300 mb-2">event_busy</span>
+          <p class="text-gray-500 dark:text-gray-400 font-medium italic">
             {{ t('schedules.noSchedules') }}
           </p>
         </div>
@@ -131,8 +126,8 @@
         </template>
       </div>
 
-      <!-- Legal Disclaimer Intocable (Solo si hay buses) -->
-      <div v-if="buses.length > 0" class="mt-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl flex items-start gap-3 border border-yellow-100 dark:border-yellow-900/50">
+      <!-- Legal Disclaimer Intocable -->
+      <div v-if="stopName" class="mt-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl flex items-start gap-3 border border-yellow-100 dark:border-yellow-900/50">
         <span class="material-icons text-yellow-600 dark:text-yellow-500 text-lg mt-0.5 shrink-0">info</span>
         <p class="text-[11px] leading-snug text-yellow-800 dark:text-yellow-600/90 font-medium">
           <strong>Aviso:</strong> Este es un tiempo estimado basado en la velocidad promedio de las unidades en la ciudad. No existe rastreo GPS en tiempo real. 

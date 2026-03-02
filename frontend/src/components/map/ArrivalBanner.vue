@@ -13,7 +13,7 @@
           {{ hasActiveBuses ? t('map.arrivalTime') : t('common.notice') }}
         </span>
         <span class="trigger-text-compact truncate leading-tight">
-          {{ hasActiveBuses ? stopName : (isLoading ? t('common.loading') : t('map.noBusesAvailable')) }}
+          {{ isLoading ? t('common.loading') : stopName }}
         </span>
       </div>
  
