@@ -74,6 +74,8 @@ function closeUberSearch() {
 
 function animateAndReload() {
   isBannerClosing.value = true;
+  // Limpiar mapa inmediatamente para feedback visual instantáneo
+  clearMapMarkers();
   setTimeout(() => {
     routeStore.clearSelection();
     isBannerClosing.value = false;
