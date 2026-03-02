@@ -182,7 +182,8 @@ export function useETA() {
 
     // Helper: convierte minutos desde medianoche a "HH:mm"
     function minutosAHora(minutos: number): string {
-        const m = ((minutos % 1440) + 1440) % 1440; // normalizar 0-1439
+        const totalMinutes = Math.round(minutos);
+        const m = ((totalMinutes % 1440) + 1440) % 1440; // normalizar 0-1439
         const h = Math.floor(m / 60);
         const min = m % 60;
         return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
