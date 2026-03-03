@@ -6,6 +6,7 @@ import { analyticsService } from '@/services/analyticsService'
 import type { Taxi } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import { getImageUrl } from '@/utils/imageUrl'
+import AuthGuard from '@/components/common/AuthGuard.vue'
 
 const { t } = useI18n()
 const taxiStore = useTaxiStore()
@@ -117,8 +118,12 @@ function getShiftLabel(shift: string) {
         </button>
       </div>
       
-      <div v-else class="taxis-grid">
-        <div v-for="taxi in filteredTaxis" :key="taxi.id" v-memo="[taxi.id]" class="taxi-card-new glass-effect">
+      <AuthGuard
+        :title="t('discover.auth.title')"
+        :message="t('shuttle.auth.message')"
+      >
+        <div class="taxis-grid">
+          <div v-for="taxi in filteredTaxis" :key="taxi.id" v-memo="[taxi.id]" class="taxi-card-new glass-effect">
           <div class="card-top">
             <div class="driver-avatar-wrap">
               <div class="driver-avatar">
@@ -186,7 +191,8 @@ function getShiftLabel(shift: string) {
           <span class="material-icons">no_accounts</span>
           <p>{{ t('taxi.noTaxisAvailable') }}</p>
         </div>
-      </div>
+        </div>
+      </AuthGuard>
     
   </div>
 </template>

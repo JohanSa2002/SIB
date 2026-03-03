@@ -80,6 +80,11 @@ export const useRouteStore = defineStore('route', () => {
         selectedRouteStops.value = [] // Limpia para forzar recarga atómica en la vista
     }
 
+    // Watcher manual para wasSelectedFromMap ya que se cambia en varios sitios
+    function setWasSelectedFromMap(val: boolean) {
+        wasSelectedFromMap.value = val
+    }
+
     function clearSelection() {
         selectedRouteId.value = null
         selectedRouteName.value = null
@@ -100,7 +105,12 @@ export const useRouteStore = defineStore('route', () => {
         loadRoutes,
         loadRouteStops,
         selectRoute,
+        setWasSelectedFromMap,
         clearSelection,
+    }
+}, {
+    persist: {
+        pick: ['selectedRouteId', 'selectedRouteName', 'wasSelectedFromMap', 'allRoutes']
     }
 })
 

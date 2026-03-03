@@ -33,4 +33,8 @@ export const useShuttleStore = defineStore('shuttle', () => {
         filters,
         loadShuttles,
     }
+}, {
+    persist: {
+        pick: ['shuttles']
+    }
 })

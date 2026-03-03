@@ -39,5 +39,9 @@ export const useTaxiStore = defineStore('taxi', () => {
         loadTaxis,
         setFilters,
     }
+}, {
+    persist: {
+        pick: ['taxis']
+    }
 })
 

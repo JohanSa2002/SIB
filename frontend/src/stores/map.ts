@@ -35,5 +35,9 @@ export const useMapStore = defineStore('map', () => {
         setCenter,
         setZoom,
     }
+}, {
+    persist: {
+        pick: ['center', 'zoom']
+    }
 })
 

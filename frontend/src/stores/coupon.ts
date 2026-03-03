@@ -63,4 +63,8 @@ export const useCouponStore = defineStore('coupon', () => {
         claimCoupon,
         setFilters,
     }
+}, {
+    persist: {
+        pick: ['coupons', 'filters']
+    }
 })
