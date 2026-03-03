@@ -417,7 +417,8 @@ onMounted(async () => {
 }
 
 .empty-state {
-  grid-column: 1 / -1;
+  grid-column-start: 1;
+  grid-column-end: -1;
   text-align: center;
   padding: 4rem 2rem;
   color: var(--text-secondary);
