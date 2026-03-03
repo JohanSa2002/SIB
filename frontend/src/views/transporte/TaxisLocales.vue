@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import { useTaxiStore } from '@/stores/taxi'
 import { analyticsService } from '@/services/analyticsService'
 import type { Taxi } from '@/types'
@@ -10,7 +9,6 @@ import { getImageUrl } from '@/utils/imageUrl'
 
 const { t } = useI18n()
 const taxiStore = useTaxiStore()
-const router = useRouter()
 
 const selectedZone = ref('all')
 const selectedShift = ref('all')
@@ -58,29 +56,38 @@ function getShiftLabel(shift: string) {
 <template>
   <div class="taxis-locales">
 <div class="filters-container">
-        <div class="filter-card">
+        <div class="filter-card glass-effect">
           <div class="selectors-side">
-            <div class="select-group">
-              <span class="material-icons">location_on</span>
-              <select v-model="selectedZone">
-                <option value="all">{{ t('taxi.allZones') }}</option>
-                <option v-for="zone in corregimientos.filter(z => z !== 'all')" :key="zone" :value="zone">{{ zone }}</option>
-              </select>
+            <div class="select-group-premium">
+              <div class="group-icon">
+                <span class="material-icons">location_on</span>
+              </div>
+              <div class="group-content">
+                <label>{{ t('taxi.allZones') }}</label>
+                <select v-model="selectedZone">
+                  <option value="all">{{ t('taxi.allZones') }}</option>
+                  <option v-for="zone in corregimientos.filter(z => z !== 'all')" :key="zone" :value="zone">{{ zone }}</option>
+                </select>
+              </div>
             </div>
-            <div class="select-group">
-              <span class="material-icons">schedule</span>
-              <select v-model="selectedShift">
-                <option value="all">{{ t('taxi.shift') }}</option>
-                <option v-for="s in shifts.filter(x => x !== 'all')" :key="s" :value="s">{{ getShiftLabel(s) }}</option>
-              </select>
+            <div class="select-group-premium">
+              <div class="group-icon">
+                <span class="material-icons">schedule</span>
+              </div>
+              <div class="group-content">
+                <label>{{ t('taxi.shift') }}</label>
+                <select v-model="selectedShift">
+                  <option value="all">{{ t('taxi.shift') }}</option>
+                  <option v-for="s in shifts.filter(x => x !== 'all')" :key="s" :value="s">{{ getShiftLabel(s) }}</option>
+                </select>
+              </div>
             </div>
           </div>
           <div class="lang-toggle-side">
-            <span class="lang-text">{{ t('taxi.englishLabel') }}</span>
-            <label class="checkbox-container">
-              <input type="checkbox" v-model="onlyEnglish">
-              <span class="checkmark"></span>
-            </label>
+            <div class="lang-pill" :class="{ 'lang-pill--active': onlyEnglish }" @click="onlyEnglish = !onlyEnglish">
+              <span class="material-icons">{{ onlyEnglish ? 'check_circle' : 'language' }}</span>
+              <span>English</span>
+            </div>
           </div>
         </div>
       </div>
@@ -100,23 +107,29 @@ function getShiftLabel(shift: string) {
       </div>
       
       <div v-else class="taxis-grid">
-        <div v-for="taxi in filteredTaxis" :key="taxi.id" v-memo="[taxi.id]" class="taxi-card-new">
+        <div v-for="taxi in filteredTaxis" :key="taxi.id" v-memo="[taxi.id]" class="taxi-card-new glass-effect">
           <div class="card-top">
-            <div class="driver-avatar">
-              <img 
-                :src="getImageUrl(taxi.image_url, 'taxi')" 
-                loading="lazy" 
-                decoding="async"
-                alt="Driver"
-                @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'taxi')"
-              >
+            <div class="driver-avatar-wrap">
+              <div class="driver-avatar">
+                <img 
+                  :src="getImageUrl(taxi.image_url, 'taxi')" 
+                  loading="lazy" 
+                  decoding="async"
+                  alt="Driver"
+                  @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'taxi')"
+                >
+              </div>
+              <div class="driver-status" :class="{ 'status-online': taxi.shift === 'dia' || taxi.shift === 'tarde' }"></div>
             </div>
             <div class="driver-info">
-              <h3>{{ taxi.owner_name }}</h3>
-              <div class="rating-stars">
-                <span v-for="i in 5" :key="i" class="material-icons">
-                  {{ i <= (taxi.rating || 5) ? 'star' : 'star_border' }}
-                </span>
+              <h3 class="driver-name">{{ taxi.owner_name }}</h3>
+              <div class="driver-meta">
+                <div class="rating-stars">
+                  <span class="material-icons star-filled">star</span>
+                  <span class="rating-value">{{ (taxi.rating || 5).toFixed(1) }}</span>
+                </div>
+                <span class="meta-dot">·</span>
+                <span class="shift-badge">{{ getShiftLabel(taxi.shift || '') }}</span>
               </div>
             </div>
             <div class="fav-icon-wrapper">
@@ -129,18 +142,25 @@ function getShiftLabel(shift: string) {
             </div>
           </div>
 
-          <div class="card-mid">
-            <div class="contact-info">
-              <span class="material-icons ph-icon">phone</span>
-              <span class="phone-num"> {{ taxi.phone_number }} </span>
+          <div class="card-details">
+            <div class="detail-item" v-if="taxi.corregimiento">
+              <span class="material-icons detail-icon">location_on</span>
+              <span class="detail-text">{{ taxi.corregimiento }}</span>
+            </div>
+            <div class="detail-item" v-if="taxi.english_speaking">
+              <span class="material-icons detail-icon">g_translate</span>
+              <span class="detail-text">{{ t('taxi.englishLabel') }}</span>
             </div>
           </div>
 
-          <div class="card-bottom">
-            <button class="call-btn-main" @click="handleCall(taxi)">
+          <div class="card-actions">
+            <a :href="`tel:${taxi.phone_number}`" class="call-btn-premium" @click="handleCall(taxi)">
               <span class="material-icons">phone_in_talk</span>
-              {{ t('taxi.callNow') }}
-            </button>
+              <div class="btn-content">
+                <span class="btn-label">{{ t('taxi.callNow') }}</span>
+                <span class="btn-subtext">{{ taxi.phone_number }}</span>
+              </div>
+            </a>
           </div>
         </div>
 
@@ -154,764 +174,366 @@ function getShiftLabel(shift: string) {
 </template>
 
 <style scoped>
-
-/* Transport Hub Tabs */
-.hub-tabs {
-  margin-top: 24px;
-  display: flex;
-  justify-content: center;
-}
-
-.tabs-background {
-  background: var(--bg-secondary);
-  padding: 4px;
-  border-radius: 16px;
-  display: flex;
-  position: relative;
-  border: 1px solid var(--border-color);
-  width: 100%;
-  max-width: 400px;
-}
-
-.hub-tab {
-  flex: 1;
-  padding: 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  z-index: 2;
-  transition: color 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.hub-tab.active {
-  color: #101820 !important;
-}
-
-.hub-tab .material-icons {
-  font-size: 18px;
-}
-
-.tab-slider {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  width: calc(50% - 6px);
-  background: #FEE715;
-  border-radius: 12px;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1;
-  box-shadow: 0 4px 15px rgba(254, 231, 21, 0.4);
-}
-.retry-btn {
-  margin-top: 1rem;
-  padding: 10px 20px;
-  background: var(--active-color);
-  color: #101820;
-  border: none;
-  border-radius: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: transform 0.2s;
-}
-.retry-btn:active {
-  transform: scale(0.95);
-}
-.retry-btn .material-icons {
-  font-size: 18px;
-}
-
-/* =============================================
-   SHUTTLE CARDS — DISEÑO PREMIUM CON FOTO
-   ============================================= */
-
-/* Backdrop modal al expandir */
-.shuttle-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 50;
-  animation: fadeIn 0.25s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* Grid de cards */
-.shuttles-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
-  padding: 20px 16px;
-  position: relative;
-}
-
-/* ---- La tarjeta base ---- */
-.shuttle-card {
-  border-radius: 20px;
-  border: 1px solid rgba(255,255,255,0.12);
-  position: relative;
-  min-height: 170px;
-  display: flex;
-  flex-direction: column;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  overflow: hidden;
-  background: linear-gradient(135deg, #0d1b2a 0%, #1a2a40 50%, #101820 100%);
-}
-
-.shuttle-card-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 0;
-}
-
-/* Overlay oscuro base (compacto) */
-.shuttle-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.93) 0%,
-    rgba(0, 0, 0, 0.65) 55%,
-    rgba(0, 0, 0, 0.30) 100%
-  );
-  z-index: 1;
-  transition: background 0.4s ease;
-}
-
-/* Cuando está expandida, reforzar el overlay inferior */
-.shuttle-card.expanded {
-  border-color: #FEE715;
-  box-shadow: 0 0 0 2px #FEE715, 0 24px 50px rgba(0, 0, 0, 0.7);
-  z-index: 60;
-  position: relative;
-}
-
-.shuttle-card.expanded::before {
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.97) 0%,
-    rgba(0, 0, 0, 0.80) 45%,
-    rgba(0, 0, 0, 0.40) 100%
-  );
-}
-
-/* Todos los hijos van sobre el overlay */
-.shuttle-main-info,
-.shuttle-details {
-  position: relative;
-  z-index: 2;
-  padding: 18px 20px;
-}
-
-.shuttle-main-info {
-  padding-bottom: 14px;
-}
-
-/* Fila superior: badge empresa + precio */
-.shuttle-header-mini {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.company-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(0, 0, 0, 0.60);
-  color: #FEE715;
-  padding: 5px 11px;
-  border-radius: 10px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  border: 1px solid rgba(254, 231, 21, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-  letter-spacing: 0.02em;
-}
-
-.company-badge .material-icons {
-  font-size: 14px;
-}
-
-.price-pill {
-  background: #FEE715;
-  color: #101820;
-  padding: 5px 11px;
-  border-radius: 10px;
-  font-weight: 900;
-  font-size: 1rem;
-  display: flex;
-  align-items: baseline;
-  gap: 1px;
-  box-shadow: 0 4px 12px rgba(254, 231, 21, 0.35);
-}
-
-.price-pill .currency {
-  font-size: 0.8rem;
-  font-weight: 900;
-}
-
-.price-pill .amount {
-  font-size: 1rem;
-  font-weight: 900;
-}
-
-.price-pill-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  margin-left: 1px;
-  opacity: 0.75;
-}
-
-/* Ruta origen → destino */
-.shuttle-route-compact {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: #ffffff;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.6);
-  margin-bottom: 14px;
-  letter-spacing: -0.01em;
-}
-
-.route-text {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.route-arrow {
-  color: #FEE715;
-  font-size: 20px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 4px rgba(254,231,21,0.6));
-}
-
-/* Fila inferior: tipo vehículo + expand arrow */
-.shuttle-tags {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.vehicle-tag-mini {
-  padding: 5px 10px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border-radius: 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #ffffff;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-}
-
-.vehicle-tag-mini .material-icons {
-  font-size: 15px;
-  color: #FEE715;
-}
-
-.expand-indicator {
-  color: #FEE715;
-  display: flex;
-  align-items: center;
-  filter: drop-shadow(0 0 4px rgba(254,231,21,0.5));
-}
-
-/* =============================================
-   CONTENIDO EXPANDIDO
-   ============================================= */
-.shuttle-details {
-  padding-top: 0;
-  animation: slideDown 0.3s ease-out;
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Separador dashed */
-.shuttle-separator {
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent);
-  margin: 0 20px 16px;
-}
-
-.shuttle-body {
-  padding: 0 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.info-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.info-row .material-icons {
-  color: #FEE715;
-  font-size: 22px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 4px rgba(254,231,21,0.4));
-}
-
-.info-row .label {
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.55);
-  margin: 0;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-.info-row .value {
-  font-size: 0.95rem;
-  color: #ffffff;
-  margin: 2px 0 0;
-  font-weight: 700;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
-}
-
-/* ---- Bloque de precios ---- */
-.price-block {
-  padding: 14px 20px;
-  background: rgba(0, 0, 0, 0.40);
-  border-top: 1px solid rgba(255,255,255,0.08);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  margin-bottom: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.price-row-main {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.price-amount-big {
-  font-size: 2rem;
-  font-weight: 900;
-  color: #FEE715;
-  text-shadow: 0 0 20px rgba(254,231,21,0.4), 0 2px 8px rgba(0,0,0,0.9);
-  line-height: 1;
-}
-
-.price-label-big {
-  font-size: 0.85rem;
-  color: rgba(255,255,255,0.75);
-  font-weight: 600;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-}
-
-.price-row-secondary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.price-icon-secondary {
-  font-size: 16px;
-  color: rgba(255,255,255,0.55);
-}
-
-.price-amount-secondary {
-  font-size: 1rem;
-  font-weight: 800;
-  color: rgba(255,255,255,0.85);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-}
-
-.price-label-secondary {
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.55);
-  font-weight: 600;
-}
-
-/* ---- Botones de contacto ---- */
-.contact-buttons {
-  display: flex;
-  gap: 10px;
-  padding: 0 20px 20px;
-}
-
-.contact-btn {
-  flex: 1;
-  height: 52px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  text-decoration: none;
-  border: none;
-  letter-spacing: 0.01em;
-}
-
-.btn-call {
-  background: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.30);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-}
-
-.btn-call:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.50);
-  transform: translateY(-2px);
-}
-
-.btn-call .material-icons { font-size: 20px; }
-
-.btn-whatsapp {
-  background: #25d366;
-  color: #ffffff;
-  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
-}
-
-.btn-whatsapp:hover {
-  background: #1ebe5a;
-  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.50);
-  transform: translateY(-2px);
-}
-
-.btn-whatsapp .material-icons { font-size: 20px; }
-
-/* Original Styles */
-.taxi-view {
-  min-height: 100vh;
-  position: relative;
-  padding: 0 0 150px;
-}
-
-/* Tarjetas claras y elegantes */
-.filter-card,
-.taxi-card-new {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-}
-
-.header-main {
-    padding: 24px 16px;
-    text-align: center;
-}
-
-.brand-title {
-    color: var(--header-text);
-    font-size: 1.5rem;
-    font-weight: 800;
-    margin: 0;
-}
-
+   FILTROS PREMIUM
+ ═══════════════════════════════════════════ */
 .filters-container {
-    padding: 0 16px 24px;
+  padding: 0 1rem 1.5rem;
 }
 
 .filter-card {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 16px;
-    display: flex;
-    justify-content: space-between;
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  background: var(--card-bg);
+}
+
+@media (min-width: 640px) {
+  .filter-card {
+    flex-direction: row;
     align-items: center;
-    border: 1px solid var(--border-color);
-    box-shadow: 0 2px 8px var(--shadow);
+    justify-content: space-between;
+  }
 }
 
 .selectors-side {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
-.select-group {
-    background: var(--bg-secondary);
-    border: 1.5px solid #fee715;
-    border-radius: 12px;
-    padding: 8px 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+@media (min-width: 480px) {
+  .selectors-side {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
-.select-group .material-icons {
-    color: #fee715;
-    font-size: 20px;
+.select-group-premium {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 0.625rem 0.875rem;
+  transition: all 0.3s ease;
 }
 
-.select-group select {
-    background: transparent;
-    border: none;
-    color: var(--text-primary);
-    width: 100%;
-    font-size: 0.9rem;
-    outline: none;
+.select-group-premium:focus-within {
+  border-color: var(--active-color);
+  box-shadow: 0 0 0 3px rgba(254, 231, 21, 0.1);
 }
 
-.select-group select option {
-    background: var(--card-bg);
-    color: var(--text-primary);
+.group-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--bg-secondary);
+  border-radius: 0.75rem;
+  color: var(--active-color);
 }
 
-.lang-toggle-side {
-    padding-left: 20px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+.group-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.lang-text {
-    color: var(--text-primary);
-    font-weight: 700;
-    font-size: 0.9rem;
+.group-content label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  line-height: 1;
+  margin-bottom: 0.25rem;
 }
 
-/* Custom Checkbox */
-.checkbox-container {
-    display: block;
-    position: relative;
-    width: 28px;
-    height: 28px;
-    cursor: pointer;
+.group-content select {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  outline: none;
+  cursor: pointer;
+  padding: 0;
+  width: 100%;
 }
 
-.checkbox-container input {
-    visibility: hidden;
-    width: 0;
-    height: 0;
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.checkmark {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 28px;
-    width: 28px;
-    background-color: transparent;
-    border: 2px solid #fee715;
-    border-radius: 4px;
-    transition: all 0.2s ease;
+.lang-pill--active {
+  background: rgba(254, 231, 21, 0.1);
+  border-color: var(--active-color);
+  color: var(--active-color);
 }
 
-.checkbox-container input:checked ~ .checkmark {
-    background-color: #fee715;
-}
-
-.checkmark:after {
-    content: "";
-    position: absolute;
-    display: none;
-}
-
-.checkbox-container input:checked ~ .checkmark:after {
-    display: block;
-}
-
-.checkbox-container .checkmark:after {
-    left: 9px;
-    top: 5px;
-    width: 6px;
-    height: 12px;
-    border: solid #101820;
-    border-width: 0 3px 3px 0;
-    transform: rotate(45deg);
-}
-
-/* Grid & Cards */
+/* ═══════════════════════════════════════════
+   GRID Y TARJETAS PREMIUM
+ ═══════════════════════════════════════════ */
 .taxis-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 24px;
-    padding: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  padding: 1.5rem 1rem;
 }
 
 .taxi-card-new {
-    background: var(--card-bg);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-radius: 20px;
-    padding: 16px;
-    border: 1px solid var(--border-color);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: var(--card-bg);
 }
 
 .taxi-card-new:hover {
-    transform: translateY(-8px);
-    border-color: var(--active-color);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  transform: translateY(-8px);
+  border-color: var(--active-color);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
 .card-top {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.driver-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
 }
 
 .driver-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--bg-secondary);
-    border: 2px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-color);
 }
 
 .driver-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.driver-info h3 {
-    margin: 0 0 2px;
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
+.driver-status {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #94a3b8;
+  border: 3px solid var(--card-bg);
+}
+
+.status-online {
+  background: #22c55e;
+}
+
+.driver-info {
+  flex: 1;
+}
+
+.driver-name {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.driver-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .rating-stars {
-    display: flex;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
-.rating-stars .material-icons {
-    color: var(--active-color);
-    font-size: 18px;
-    filter: drop-shadow(0 0 5px rgba(254, 231, 21, 0.5));
+.star-filled {
+  color: var(--active-color);
+  font-size: 1rem;
 }
 
-.fav-icon-wrapper {
-    position: absolute;
-    top: -4px;
-    right: -4px;
+.rating-value {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
-.card-mid {
-    padding: 12px 16px;
-    background: var(--bg-secondary);
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
+.meta-dot {
+  color: var(--text-secondary);
+  opacity: 0.5;
 }
 
-.contact-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.shift-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: capitalize;
 }
 
-.ph-icon {
-    color: var(--active-color);
-    font-size: 20px;
+.card-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-.phone-num {
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 700;
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  background: var(--bg-secondary);
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
-.call-btn-main {
-    width: 100%;
-    padding: 18px;
-    background: linear-gradient(135deg, #fee715 0%, #facc15 100%);
-    color: #101820;
-    border: none;
-    border-radius: 16px;
-    font-size: 1rem;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 10px 20px rgba(254, 231, 21, 0.15);
+.detail-icon {
+  font-size: 1rem;
+  color: var(--active-color);
 }
 
-.call-btn-main:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 15px 30px rgba(254, 231, 21, 0.25);
+.card-actions {
+  margin-top: auto;
 }
 
-.state-container, .empty-state {
-    padding: 100px 24px;
-    text-align: center;
-    background: var(--header-bg);
-    border-radius: 32px;
-    border: 2px dashed var(--border-color);
+.call-btn-premium {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  background: var(--active-color);
+  color: #101820;
+  border-radius: 1.125rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(254, 231, 21, 0.2);
 }
 
-.state-container .material-icons, .empty-state .material-icons {
-    font-size: 64px;
-    margin-bottom: 24px;
-    color: var(--active-color);
-    opacity: 0.5;
+.call-btn-premium:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(254, 231, 21, 0.35);
+}
+
+.call-btn-premium:active {
+  transform: scale(0.98);
+}
+
+.call-btn-premium .material-icons {
+  font-size: 1.5rem;
+}
+
+.btn-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.btn-label {
+  font-size: 0.9375rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.btn-subtext {
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text-secondary);
+}
+
+.empty-state .material-icons {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.empty-state p {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  gap: 1rem;
 }
 
 .spin {
-    animation: spin 1s linear infinite;
+  animation: spin 1s infinite linear;
+  font-size: 3rem;
+  color: var(--active-color);
 }
 
 @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--active-color);
+  color: #101820;
+  border: none;
+  border-radius: 99px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.retry-btn:hover {
+  transform: scale(1.05);
 }
 
 @media (max-width: 600px) {
-    .taxis-grid, .shuttles-grid {
+    .taxis-grid {
         grid-template-columns: 1fr;
     }
 }
-
 </style>

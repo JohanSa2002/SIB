@@ -10,29 +10,18 @@ const { t } = useI18n()
 const shuttleStore = useShuttleStore()
 const router = useRouter()
 
-const shuttleRouteFilter = ref('all')
+const shuttleCategoryFilter = ref('all')
 const shuttleTypeFilter = ref('all')
-const shuttleRefs = ref<Record<string, any>>({})
-
-const setShuttleRef = (el: any, id: string) => {
-  if (el) shuttleRefs.value[id] = el
-}
-
-const shuttleRoutes = computed(() => {
-  const routes = shuttleStore.shuttles.map(s => `${s.origin} - ${s.destination}`)
-  return [...new Set(routes)].sort()
-})
 
 const filteredShuttles = computed(() => {
   return shuttleStore.shuttles.filter(shuttle => {
-    const routeName = `${shuttle.origin} - ${shuttle.destination}`
-    const matchesRoute = shuttleRouteFilter.value === 'all' || routeName === shuttleRouteFilter.value
+    const matchesCategory = shuttleCategoryFilter.value === 'all' || shuttle.category === shuttleCategoryFilter.value
     const matchesType = shuttleTypeFilter.value === 'all' || shuttle.trip_type === shuttleTypeFilter.value
-    return matchesRoute && matchesType
+    return matchesCategory && matchesType
   })
 })
 
-const verDetalle = (shuttleId: number) => {
+const verDetalle = (shuttleId: string) => {
     router.push({
         name: 'ShuttleDetalle',
         params: { id: shuttleId }
@@ -46,20 +35,35 @@ onMounted(async () => {
     }
 })
 </script>
+
 <template>
   <div class="viajes-turisticos">
-<div class="filters-container">
-        <div class="filter-card">
-          <div class="selectors-side">
-            <div class="select-group">
+    <!-- FILTROS PREMIUM -->
+    <div class="filters-container">
+      <div class="filter-card glass-effect">
+        <div class="selectors-side">
+          <!-- Ruta Select -->
+          <div class="select-group-premium">
+            <div class="group-icon">
               <span class="material-icons">route</span>
-              <select v-model="shuttleRouteFilter">
-                <option value="all">{{ t('shuttle.allRoutes') }}</option>
-                <option v-for="route in shuttleRoutes" :key="route" :value="route">{{ route }}</option>
+            </div>
+            <div class="group-content">
+              <label>{{ t('shuttle.category') || 'Categoría' }}</label>
+              <select v-model="shuttleCategoryFilter">
+                <option value="all">{{ t('shuttle.allRoutes') || 'Todas las rutas' }}</option>
+                <option value="local">Local</option>
+                <option value="interprovincial">Interprovincial</option>
               </select>
             </div>
-            <div class="select-group">
+          </div>
+
+          <!-- Tipo de Viaje Select -->
+          <div class="select-group-premium">
+            <div class="group-icon">
               <span class="material-icons">sync_alt</span>
+            </div>
+            <div class="group-content">
+              <label>{{ t('shuttle.tripType') }}</label>
               <select v-model="shuttleTypeFilter">
                 <option value="all">{{ t('shuttle.tripType') }}</option>
                 <option value="one_way">{{ t('shuttle.oneWay') }}</option>
@@ -70,832 +74,359 @@ onMounted(async () => {
           </div>
         </div>
       </div>
+    </div>
 
-      <div v-if="shuttleStore.isLoading" class="state-container">
-        <span class="material-icons spin">refresh</span>
-        <p>{{ t('taxi.loadingTaxis') }}</p>
-      </div>
+    <!-- ESTADOS -->
+    <div v-if="shuttleStore.isLoading" class="state-container">
+      <span class="material-icons spin">refresh</span>
+      <p>{{ t('taxi.loadingTaxis') }}</p>
+    </div>
 
-      <div v-else-if="shuttleStore.error" class="state-container">
-        <span class="material-icons">error_outline</span>
-        <p>{{ shuttleStore.error }}</p>
-      </div>
+    <div v-else-if="shuttleStore.error" class="state-container">
+      <span class="material-icons">error_outline</span>
+      <p>{{ shuttleStore.error }}</p>
+      <button class="retry-btn" @click="shuttleStore.loadShuttles()">
+        <span class="material-icons">refresh</span>
+        {{ t('common.retry') || 'Reintentar' }}
+      </button>
+    </div>
 
-      <div v-else class="shuttles-grid">
-        <!-- OVERLAY BACKDROP when a card is expanded -->
-        <div 
-          v-for="shuttle in filteredShuttles" 
-          :key="shuttle.id" 
-          v-memo="[shuttle.id]"
-          :ref="el => setShuttleRef(el, shuttle.id)"
-          class="shuttle-card"
-          @click="() => { 
-            analyticsService.logEvent({ event_name: 'shuttle_view_detailed', item_id: shuttle.id });
-            verDetalle(shuttle.id);
-          }"
-        >
+    <!-- GRID PREMIUM -->
+    <div v-else class="shuttles-grid">
+      <div 
+        v-for="shuttle in filteredShuttles" 
+        :key="shuttle.id" 
+        v-memo="[shuttle.id]"
+        class="shuttle-card-premium glass-effect"
+        @click="verDetalle(shuttle.id)"
+      >
+        <div class="card-image-wrap">
           <img 
             :src="getImageUrl(shuttle.image_url, 'shuttle')" 
             loading="lazy" 
             decoding="async"
-            class="shuttle-card-bg"
+            class="shuttle-img"
+            alt="Shuttle"
             @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'shuttle')"
           />
-          <!-- Collapsed info (always visible) -->
-          <div class="shuttle-main-info">
-            <div class="shuttle-header-mini">
-              <div class="company-badge" v-if="shuttle.company_name">
-                <span class="material-icons">business</span>
-                {{ shuttle.company_name }}
-              </div>
-            </div> <!-- Close shuttle-header-mini -->
-
-            <div class="shuttle-route-compact" v-if="shuttle.origin && shuttle.destination">
-              <span class="route-text">{{ shuttle.origin }}</span>
-              <span class="material-icons route-arrow">east</span>
-              <span class="route-text">{{ shuttle.destination }}</span>
-            </div>
-
-            <div class="shuttle-tags">
-              <div class="vehicle-tag-mini">
-                <span class="material-icons">directions_bus</span>
-                {{ shuttle.vehicle_type }}
-              </div>
-              <div class="expand-indicator">
-                <span class="material-icons">chevron_right</span>
-              </div>
-            </div>
-          </div> <!-- Close shuttle-main-info -->
+          <div class="company-tag" v-if="shuttle.company_name">
+            <span class="material-icons">business</span>
+            {{ shuttle.company_name }}
+          </div>
         </div>
 
-        <div v-if="filteredShuttles.length === 0" class="empty-state">
-          <span class="material-icons">directions_bus_filled</span>
-          <p>{{ t('shuttle.noShuttles') }}</p>
+        <div class="card-body-premium">
+          <div class="route-header">
+            <div class="route-main">
+              <span class="location-name">{{ shuttle.origin }}</span>
+              <span class="material-icons separator-icon">east</span>
+              <span class="location-name">{{ shuttle.destination }}</span>
+            </div>
+          </div>
+
+          <div class="card-meta">
+            <div class="meta-tag">
+              <span class="material-icons">directions_bus</span>
+              <span>{{ shuttle.vehicle_type }}</span>
+            </div>
+            <div class="meta-tag" v-if="shuttle.estimated_duration">
+              <span class="material-icons">schedule</span>
+              <span>{{ shuttle.estimated_duration }}</span>
+            </div>
+          </div>
+
+          <div class="card-footer-premium">
+            <div class="price-container">
+              <span class="price-label">{{ t('shuttle.from') || 'Desde' }}</span>
+              <span class="price-val">${{ shuttle.price_per_person }}</span>
+            </div>
+            <button class="view-details-btn">
+              <span class="material-icons">chevron_right</span>
+            </button>
+          </div>
         </div>
       </div>
-    
+
+      <!-- EMPTY STATE -->
+      <div v-if="filteredShuttles.length === 0" class="empty-state">
+        <span class="material-icons">directions_bus_filled</span>
+        <p>{{ t('shuttle.noShuttles') }}</p>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-
-/* Transport Hub Tabs */
-.hub-tabs {
-  margin-top: 24px;
-  display: flex;
-  justify-content: center;
+.viajes-turisticos {
+  padding-bottom: 2rem;
 }
 
-.tabs-background {
-  background: var(--bg-secondary);
-  padding: 4px;
-  border-radius: 16px;
-  display: flex;
-  position: relative;
-  border: 1px solid var(--border-color);
-  width: 100%;
-  max-width: 400px;
-}
-
-.hub-tab {
-  flex: 1;
-  padding: 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  z-index: 2;
-  transition: color 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.hub-tab.active {
-  color: #101820 !important;
-}
-
-.hub-tab .material-icons {
-  font-size: 18px;
-}
-
-.tab-slider {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  width: calc(50% - 6px);
-  background: #FEE715;
-  border-radius: 12px;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1;
-  box-shadow: 0 4px 15px rgba(254, 231, 21, 0.4);
-}
-.retry-btn {
-  margin-top: 1rem;
-  padding: 10px 20px;
-  background: var(--active-color);
-  color: #101820;
-  border: none;
-  border-radius: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: transform 0.2s;
-}
-.retry-btn:active {
-  transform: scale(0.95);
-}
-.retry-btn .material-icons {
-  font-size: 18px;
-}
-
-/* =============================================
-   SHUTTLE CARDS — DISEÑO PREMIUM CON FOTO
-   ============================================= */
-
-/* Backdrop modal al expandir */
-.shuttle-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 50;
-  animation: fadeIn 0.25s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* Grid de cards */
-.shuttles-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
-  padding: 20px 16px;
-  position: relative;
-}
-
-/* ---- La tarjeta base ---- */
-.shuttle-card {
-  border-radius: 20px;
-  border: 1px solid rgba(255,255,255,0.12);
-  position: relative;
-  min-height: 170px;
-  display: flex;
-  flex-direction: column;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  overflow: hidden;
-  background: linear-gradient(135deg, #0d1b2a 0%, #1a2a40 50%, #101820 100%);
-}
-
-.shuttle-card-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 0;
-}
-
-/* Overlay oscuro base (compacto) */
-.shuttle-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.93) 0%,
-    rgba(0, 0, 0, 0.65) 55%,
-    rgba(0, 0, 0, 0.30) 100%
-  );
-  z-index: 1;
-  transition: background 0.4s ease;
-}
-
-/* Cuando está expandida, reforzar el overlay inferior */
-.shuttle-card.expanded {
-  border-color: #FEE715;
-  box-shadow: 0 0 0 2px #FEE715, 0 24px 50px rgba(0, 0, 0, 0.7);
-  z-index: 60;
-  position: relative;
-}
-
-.shuttle-card.expanded::before {
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.97) 0%,
-    rgba(0, 0, 0, 0.80) 45%,
-    rgba(0, 0, 0, 0.40) 100%
-  );
-}
-
-/* Todos los hijos van sobre el overlay */
-.shuttle-main-info,
-.shuttle-details {
-  position: relative;
-  z-index: 2;
-  padding: 18px 20px;
-}
-
-.shuttle-main-info {
-  padding-bottom: 14px;
-}
-
-/* Fila superior: badge empresa + precio */
-.shuttle-header-mini {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.company-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(0, 0, 0, 0.60);
-  color: #FEE715;
-  padding: 5px 11px;
-  border-radius: 10px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  border: 1px solid rgba(254, 231, 21, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-  letter-spacing: 0.02em;
-}
-
-.company-badge .material-icons {
-  font-size: 14px;
-}
-
-.price-pill {
-  background: #FEE715;
-  color: #101820;
-  padding: 5px 11px;
-  border-radius: 10px;
-  font-weight: 900;
-  font-size: 1rem;
-  display: flex;
-  align-items: baseline;
-  gap: 1px;
-  box-shadow: 0 4px 12px rgba(254, 231, 21, 0.35);
-}
-
-.price-pill .currency {
-  font-size: 0.8rem;
-  font-weight: 900;
-}
-
-.price-pill .amount {
-  font-size: 1rem;
-  font-weight: 900;
-}
-
-.price-pill-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  margin-left: 1px;
-  opacity: 0.75;
-}
-
-/* Ruta origen → destino */
-.shuttle-route-compact {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: #ffffff;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.6);
-  margin-bottom: 14px;
-  letter-spacing: -0.01em;
-}
-
-.route-text {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.route-arrow {
-  color: #FEE715;
-  font-size: 20px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 4px rgba(254,231,21,0.6));
-}
-
-/* Fila inferior: tipo vehículo + expand arrow */
-.shuttle-tags {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.vehicle-tag-mini {
-  padding: 5px 10px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border-radius: 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #ffffff;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-}
-
-.vehicle-tag-mini .material-icons {
-  font-size: 15px;
-  color: #FEE715;
-}
-
-.expand-indicator {
-  color: #FEE715;
-  display: flex;
-  align-items: center;
-  filter: drop-shadow(0 0 4px rgba(254,231,21,0.5));
-}
-
-/* =============================================
-   CONTENIDO EXPANDIDO
-   ============================================= */
-.shuttle-details {
-  padding-top: 0;
-  animation: slideDown 0.3s ease-out;
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Separador dashed */
-.shuttle-separator {
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent);
-  margin: 0 20px 16px;
-}
-
-.shuttle-body {
-  padding: 0 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.info-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.info-row .material-icons {
-  color: #FEE715;
-  font-size: 22px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 4px rgba(254,231,21,0.4));
-}
-
-.info-row .label {
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.55);
-  margin: 0;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-.info-row .value {
-  font-size: 0.95rem;
-  color: #ffffff;
-  margin: 2px 0 0;
-  font-weight: 700;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
-}
-
-/* ---- Bloque de precios ---- */
-.price-block {
-  padding: 14px 20px;
-  background: rgba(0, 0, 0, 0.40);
-  border-top: 1px solid rgba(255,255,255,0.08);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  margin-bottom: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.price-row-main {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.price-amount-big {
-  font-size: 2rem;
-  font-weight: 900;
-  color: #FEE715;
-  text-shadow: 0 0 20px rgba(254,231,21,0.4), 0 2px 8px rgba(0,0,0,0.9);
-  line-height: 1;
-}
-
-.price-label-big {
-  font-size: 0.85rem;
-  color: rgba(255,255,255,0.75);
-  font-weight: 600;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-}
-
-.price-row-secondary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.price-icon-secondary {
-  font-size: 16px;
-  color: rgba(255,255,255,0.55);
-}
-
-.price-amount-secondary {
-  font-size: 1rem;
-  font-weight: 800;
-  color: rgba(255,255,255,0.85);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-}
-
-.price-label-secondary {
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.55);
-  font-weight: 600;
-}
-
-/* ---- Botones de contacto ---- */
-.contact-buttons {
-  display: flex;
-  gap: 10px;
-  padding: 0 20px 20px;
-}
-
-.contact-btn {
-  flex: 1;
-  height: 52px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  text-decoration: none;
-  border: none;
-  letter-spacing: 0.01em;
-}
-
-.btn-call {
-  background: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.30);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-}
-
-.btn-call:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.50);
-  transform: translateY(-2px);
-}
-
-.btn-call .material-icons { font-size: 20px; }
-
-.btn-whatsapp {
-  background: #25d366;
-  color: #ffffff;
-  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
-}
-
-.btn-whatsapp:hover {
-  background: #1ebe5a;
-  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.50);
-  transform: translateY(-2px);
-}
-
-.btn-whatsapp .material-icons { font-size: 20px; }
-
-/* Original Styles */
-.taxi-view {
-  min-height: 100vh;
-  position: relative;
-  padding: 0 0 150px;
-}
-
-/* Tarjetas claras y elegantes */
-.filter-card,
-.taxi-card-new {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-}
-
-.header-main {
-    padding: 24px 16px;
-    text-align: center;
-}
-
-.brand-title {
-    color: var(--header-text);
-    font-size: 1.5rem;
-    font-weight: 800;
-    margin: 0;
-}
-
+/* FILTROS CONSISTENTES */
 .filters-container {
-    padding: 0 16px 24px;
+  padding: 0 1rem 1.5rem;
 }
 
 .filter-card {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 1px solid var(--border-color);
-    box-shadow: 0 2px 8px var(--shadow);
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
 .selectors-side {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
-.select-group {
-    background: var(--bg-secondary);
-    border: 1.5px solid #fee715;
-    border-radius: 12px;
-    padding: 8px 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+@media (min-width: 640px) {
+  .selectors-side {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
-.select-group .material-icons {
-    color: #fee715;
-    font-size: 20px;
+.select-group-premium {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 0.625rem 0.875rem;
+  transition: all 0.3s ease;
 }
 
-.select-group select {
-    background: transparent;
-    border: none;
-    color: var(--text-primary);
-    width: 100%;
-    font-size: 0.9rem;
-    outline: none;
+.select-group-premium:focus-within {
+  border-color: var(--active-color);
 }
 
-.select-group select option {
-    background: var(--card-bg);
-    color: var(--text-primary);
+.group-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--bg-secondary);
+  border-radius: 0.75rem;
+  color: var(--active-color);
 }
 
-.lang-toggle-side {
-    padding-left: 20px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+.group-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.lang-text {
-    color: var(--text-primary);
-    font-weight: 700;
-    font-size: 0.9rem;
+.group-content label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.125rem;
 }
 
-/* Custom Checkbox */
-.checkbox-container {
-    display: block;
-    position: relative;
-    width: 28px;
-    height: 28px;
-    cursor: pointer;
+.group-content select {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  outline: none;
+  width: 100%;
 }
 
-.checkbox-container input {
-    visibility: hidden;
-    width: 0;
-    height: 0;
+/* GRID Y CARDS PREMIUM */
+.shuttles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding: 0 1rem;
 }
 
-.checkmark {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 28px;
-    width: 28px;
-    background-color: transparent;
-    border: 2px solid #fee715;
-    border-radius: 4px;
-    transition: all 0.2s ease;
+.shuttle-card-premium {
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
 }
 
-.checkbox-container input:checked ~ .checkmark {
-    background-color: #fee715;
+.shuttle-card-premium:hover {
+  transform: translateY(-8px);
+  border-color: var(--active-color);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
-.checkmark:after {
-    content: "";
-    position: absolute;
-    display: none;
+.card-image-wrap {
+  position: relative;
+  height: 180px;
+  width: 100%;
 }
 
-.checkbox-container input:checked ~ .checkmark:after {
-    display: block;
+.shuttle-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.checkbox-container .checkmark:after {
-    left: 9px;
-    top: 5px;
-    width: 6px;
-    height: 12px;
-    border: solid #101820;
-    border-width: 0 3px 3px 0;
-    transform: rotate(45deg);
+.company-tag {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Grid & Cards */
-.taxis-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 24px;
-    padding: 24px 0;
+.card-body-premium {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.taxi-card-new {
-    background: var(--card-bg);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-radius: 20px;
-    padding: 16px;
-    border: 1px solid var(--border-color);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.route-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
-.taxi-card-new:hover {
-    transform: translateY(-8px);
-    border-color: var(--active-color);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+.location-name {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
-.card-top {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    position: relative;
+.separator-icon {
+  color: var(--active-color);
+  font-size: 1.25rem;
 }
 
-.driver-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--bg-secondary);
-    border: 2px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.card-meta {
+  display: flex;
+  gap: 1rem;
 }
 
-.driver-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.meta-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-.driver-info h3 {
-    margin: 0 0 2px;
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
+.meta-tag .material-icons {
+  font-size: 1.125rem;
+  color: var(--active-color);
 }
 
-.rating-stars {
-    display: flex;
-    gap: 4px;
+.card-footer-premium {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
 }
 
-.rating-stars .material-icons {
-    color: var(--active-color);
-    font-size: 18px;
-    filter: drop-shadow(0 0 5px rgba(254, 231, 21, 0.5));
+.price-container {
+  display: flex;
+  flex-direction: column;
 }
 
-.fav-icon-wrapper {
-    position: absolute;
-    top: -4px;
-    right: -4px;
+.price-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
-.card-mid {
-    padding: 12px 16px;
-    background: var(--bg-secondary);
-    border-radius: 16px;
-    border: 1px solid var(--border-color);
+.price-val {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--active-color);
 }
 
-.contact-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.view-details-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
 }
 
-.ph-icon {
-    color: var(--active-color);
-    font-size: 20px;
+.shuttle-card-premium:hover .view-details-btn {
+  background: var(--active-color);
+  color: #101820;
+  border-color: var(--active-color);
+  transform: rotate(-45deg);
 }
 
-.phone-num {
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 700;
-}
-
-.call-btn-main {
-    width: 100%;
-    padding: 18px;
-    background: linear-gradient(135deg, #fee715 0%, #facc15 100%);
-    color: #101820;
-    border: none;
-    border-radius: 16px;
-    font-size: 1rem;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 10px 20px rgba(254, 231, 21, 0.15);
-}
-
-.call-btn-main:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 15px 30px rgba(254, 231, 21, 0.25);
-}
-
-.state-container, .empty-state {
-    padding: 100px 24px;
-    text-align: center;
-    background: var(--header-bg);
-    border-radius: 32px;
-    border: 2px dashed var(--border-color);
-}
-
-.state-container .material-icons, .empty-state .material-icons {
-    font-size: 64px;
-    margin-bottom: 24px;
-    color: var(--active-color);
-    opacity: 0.5;
+/* ESTADOS */
+.state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4rem 2rem;
+  gap: 1rem;
+  text-align: center;
 }
 
 .spin {
-    animation: spin 1s linear infinite;
+  animation: spin 1s infinite linear;
+  font-size: 3rem;
+  color: var(--active-color);
 }
 
 @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-@media (max-width: 600px) {
-    .taxis-grid, .shuttles-grid {
-        grid-template-columns: 1fr;
-    }
+.retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--active-color);
+  color: #101820;
+  border: none;
+  border-radius: 99px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text-secondary);
+}
+
+.empty-state .material-icons {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
 }
 
 </style>

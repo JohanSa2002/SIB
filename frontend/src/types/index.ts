@@ -175,6 +175,7 @@ export interface Shuttle {
     phone_number?: string
     english_speaking?: boolean
     image_url?: string
+    category?: 'local' | 'interprovincial' | 'all'
     is_active: boolean
     created_at?: string
     updated_at?: string
