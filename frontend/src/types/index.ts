@@ -95,6 +95,8 @@ export interface Business {
     latitude?: number | null
     longitude?: number | null
     area?: string | null
+    description?: string | null
+    website?: string | null
     updated_at?: string
 }
 

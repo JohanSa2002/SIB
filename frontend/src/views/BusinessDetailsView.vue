@@ -47,6 +47,14 @@ function getImageUrl(path: string | null | undefined) {
 
 const goBack = () => router.back()
 
+function openDirections() {
+  if (business.value?.latitude && business.value?.longitude) {
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${business.value.latitude},${business.value.longitude}`, '_blank')
+  } else if (business.value?.address) {
+    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.value.address + ' ' + (business.value.area || ''))}`, '_blank')
+  }
+}
+
 </script>
 
 <template>
@@ -82,8 +90,8 @@ const goBack = () => router.back()
     <!-- Details Content -->
     <div class="details-container">
       <div class="premium-story">
-        <h2 class="premium-font">{{ t('business.detailsTitle') }}</h2>
-        <p>"{{ t('business.detailsDescription') }}"</p>
+        <h2 class="premium-font">{{ business.description ? t('business.aboutUs') : t('business.detailsTitle') }}</h2>
+        <p>"{{ business.description || t('business.detailsDescription') }}"</p>
       </div>
 
       <!-- Highlights Grid (Inspired by the frame) -->
@@ -128,6 +136,10 @@ const goBack = () => router.back()
           <div class="info-text">
             <h4>{{ t('business.address') }}</h4>
             <p>{{ business.address }}</p>
+            <button v-if="business.latitude || business.address" class="track-directions-btn" @click="openDirections">
+              <span class="material-icons">directions</span>
+              {{ t('business.getDirections') || 'Cómo llegar' }}
+            </button>
           </div>
         </div>
         
@@ -136,6 +148,14 @@ const goBack = () => router.back()
           <div class="info-text">
             <h4>{{ t('business.contact') }}</h4>
             <p>{{ business.phone || t('common.notAvailable') }}</p>
+          </div>
+        </div>
+
+        <div v-if="business.website" class="info-card">
+          <span class="material-icons">public</span>
+          <div class="info-text">
+            <h4>Página Web</h4>
+            <a :href="business.website" target="_blank" class="website-link">{{ business.website }}</a>
           </div>
         </div>
 
@@ -386,13 +406,36 @@ const goBack = () => router.back()
 
 .track-directions-btn {
   background: var(--active-color);
-  color: white;
+  color: #101820;
   border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
-  margin-top: 4px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.track-directions-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(254, 231, 21, 0.3);
+  filter: brightness(1.1);
+}
+
+.website-link {
+  color: var(--active-color);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.1rem;
+  transition: opacity 0.2s;
+}
+
+.website-link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
 }
 
 /* Offers Section */

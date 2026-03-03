@@ -242,6 +242,7 @@
     }
   },
   "business": {
+    "aboutUs": "Sobre Nosotros",
     "detailsTitle": "Explora Nuestra Historia Para Una Cocina Refinada Y Un Ambiente Atemporal",
     "detailsDescription": "Nuestra historia es una de crecimiento, exploración y recuerdos culinarios inflamables, donde cada capítulo se sirve con elegancia.",
     "timelessHeritage": "Herencia Atemporal",
@@ -257,6 +258,7 @@
     "socialMedia": "Redes Sociales",
     "availableOffers": "Ofertas Disponibles",
     "viewBusiness": "Ver Negocio",
+    "getDirections": "Cómo llegar",
     "loadingPremium": "Cargando experiencia premium..."
   },
   "profile": {
