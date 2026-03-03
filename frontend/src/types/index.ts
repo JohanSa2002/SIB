@@ -118,9 +118,11 @@ export interface Taxi {
     license_plate: string
     cooperative?: string
     corregimiento: string
-    shift: string
+    vehicle_type?: string
+    shifts: string[] // Cambiado de 'shift: string' a 'shifts: string[]' para múltiples jornadas
     rating?: number
     english_speaking?: boolean
+    is_accessible?: boolean // Facilidad para personas con discapacidad
     image_url?: string
     is_active: boolean
     created_at?: string

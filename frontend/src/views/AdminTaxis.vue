@@ -42,8 +42,19 @@
               <span>{{ taxi.corregimiento }}</span>
             </div>
             <div class="info-row">
-              <span class="label">Horario:</span>
-              <span>{{ getShiftLabel(taxi.shift) }}</span>
+              <span class="label">Horarios:</span>
+              <span>{{ getShiftsLabel(taxi.shifts) }}</span>
+            </div>
+            <div class="info-row" v-if="taxi.vehicle_type">
+              <span class="label">Vehículo:</span>
+              <span>{{ taxi.vehicle_type }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Accesible:</span>
+              <span class="flex items-center gap-1">
+                {{ taxi.is_accessible ? 'Sí' : 'No' }}
+                <span v-if="taxi.is_accessible" class="material-icons text-blue-500 text-sm">accessible</span>
+              </span>
             </div>
             <div class="info-row" v-if="taxi.cooperative">
               <span class="label">Cooperativa:</span>
@@ -109,14 +120,27 @@
                 </select>
               </div>
               
-              <div class="form-group">
-                <label>Horario *</label>
-                <select v-model="taxiForm.shift" required>
-                  <option value="">Seleccionar...</option>
-                  <option value="dia">Día</option>
-                  <option value="tarde">Tarde</option>
-                  <option value="noche">Noche</option>
-                </select>
+              <div class="form-group full-width">
+                <label>Tipo de Vehículo</label>
+                <input v-model="taxiForm.vehicle_type" type="text" placeholder="Toyota Corolla / SUV / Van">
+              </div>
+
+              <div class="form-group full-width">
+                <label>Horarios de Servicio *</label>
+                <div class="checkbox-list">
+                  <label class="checkbox-item">
+                    <input type="checkbox" value="dia" v-model="taxiForm.shifts">
+                    <span>Día</span>
+                  </label>
+                  <label class="checkbox-item">
+                    <input type="checkbox" value="tarde" v-model="taxiForm.shifts">
+                    <span>Tarde</span>
+                  </label>
+                  <label class="checkbox-item">
+                    <input type="checkbox" value="noche" v-model="taxiForm.shifts">
+                    <span>Noche</span>
+                  </label>
+                </div>
               </div>
               
               <div class="form-group">
@@ -133,6 +157,13 @@
                 <label>
                   <input v-model="taxiForm.english_speaking" type="checkbox">
                   <span>Habla Inglés</span>
+                </label>
+              </div>
+
+              <div class="form-group checkbox-group">
+                <label>
+                  <input v-model="taxiForm.is_accessible" type="checkbox">
+                  <span class="flex items-center gap-1">Accesible <span class="material-icons text-sm">accessible</span></span>
                 </label>
               </div>
               
@@ -184,10 +215,12 @@ const taxiForm = reactive({
   phone_number: '',
   license_plate: '',
   corregimiento: '',
-  shift: '',
+  vehicle_type: '',
+  shifts: [] as string[],
   cooperative: '',
   rating: 5.0,
   english_speaking: false,
+  is_accessible: false,
   is_active: true
 })
 
@@ -217,10 +250,12 @@ function openModal(taxi?: any) {
       phone_number: taxi.phone_number,
       license_plate: taxi.license_plate,
       corregimiento: taxi.corregimiento,
-      shift: taxi.shift,
+      vehicle_type: taxi.vehicle_type || '',
+      shifts: taxi.shifts || [],
       cooperative: taxi.cooperative || '',
       rating: taxi.rating || 5.0,
       english_speaking: taxi.english_speaking || false,
+      is_accessible: taxi.is_accessible || false,
       is_active: taxi.is_active
     })
   } else {
@@ -230,10 +265,12 @@ function openModal(taxi?: any) {
       phone_number: '',
       license_plate: '',
       corregimiento: '',
-      shift: '',
+      vehicle_type: '',
+      shifts: [],
       cooperative: '',
       rating: 5.0,
       english_speaking: false,
+      is_accessible: false,
       is_active: true
     })
   }
@@ -305,13 +342,14 @@ async function deleteTaxi(taxi: any) {
   }
 }
 
-function getShiftLabel(shift: string) {
+function getShiftsLabel(shifts: string[]) {
+  if (!shifts || shifts.length === 0) return 'No definido'
   const labels: Record<string, string> = {
     'dia': 'Día',
     'tarde': 'Tarde',
     'noche': 'Noche'
   }
-  return labels[shift] || shift
+  return shifts.map(s => labels[s] || s).join(', ')
 }
 
 function getImageUrl(path: string) {
@@ -672,6 +710,24 @@ h1 {
 .form-group small {
   color: var(--text-secondary);
   font-size: 0.85rem;
+}
+
+.checkbox-list {
+  display: flex;
+  gap: 20px;
+  background: var(--bg-secondary);
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .error-text {
