@@ -108,6 +108,14 @@ export function useGoogleMaps() {
             clearAllOverlaysForMap(map.value)
         }
 
+        // 🚀 OPTIMIZACIÓN DE CUOTA: Si el mapa ya existe, no crearlo de nuevo (ahorra cargos de Map Load)
+        if (map.value && container.contains(map.value.getDiv())) {
+            console.log('SIBU | Mapa ya inicializado, reutilizando instancia...');
+            map.value.setCenter(center);
+            map.value.setZoom(zoom);
+            return;
+        }
+
         try {
             map.value = new google.maps.Map(container, {
                 center,
