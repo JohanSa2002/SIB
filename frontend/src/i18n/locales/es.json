@@ -150,7 +150,11 @@
     "active": "Activo",
     "offersCount": "{count} oferta | {count} ofertas",
     "viewDetails": "Ver detalles",
-    "restaurant": "Restaurante"
+    "restaurant": "Restaurante",
+    "auth": {
+      "title": "Ofertas Exclusivas",
+      "message": "Para ver los detalles de esta promoción, obtener tu código de descuento y ahorrar en tus compras, regístrate o accede ahora."
+    }
   },
   "taxi": {
     "title": "Centro de Transporte",
@@ -198,7 +202,11 @@
     "contactOperator": "Contacta directamente al operador para confirmar disponibilidad.",
     "bookWhatsapp": "Reservar por WhatsApp",
     "callOperator": "Llamar al Operador",
-    "errorLoading": "No se pudo cargar la información del viaje"
+    "errorLoading": "No se pudo cargar la información del viaje",
+    "auth": {
+      "title": "Explora Chiriquí sin límites",
+      "message": "Regístrate para reservar tus viajes, ver horarios detallados y acceder a tarifas grupales exclusivas."
+    }
   },
   "busStop": {
     "loadingDetails": "Cargando detalles de la parada...",
@@ -239,6 +247,10 @@
       "commerce": "Comercio",
       "tourism": "Turismo",
       "drinks": "Bebidas"
+    },
+    "auth": {
+      "title": "¡Locales exclusivos!",
+      "message": "Para descubrir Chiriquí regístrate o accede. Encuentra los mejores rincones y ofertas directas."
     }
   },
   "business": {
@@ -318,7 +330,8 @@
     "passMin8": "Mínimo 8 caracteres",
     "smartLocation": "Permitir detectar mi ubicación automáticamente (Smart Location)",
     "emailRegistered": "El correo ya está registrado.",
-    "invalidCreds": "Correo o contraseña incorrectos."
+    "invalidCreds": "Correo o contraseña incorrectos.",
+    "loginLink": "Ya tengo cuenta, iniciar sesión"
   },
   "routesView": {
     "title": "Transporte",

@@ -22,7 +22,7 @@ const router = useRouter()
 const { t } = useI18n()
 
 function goToRegister() {
-  router.push('/register')
+  router.push({ path: '/login', query: { mode: 'register' } })
 }
 
 function goToLogin() {

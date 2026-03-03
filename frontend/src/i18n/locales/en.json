@@ -148,7 +148,11 @@
     "active": "Active",
     "offersCount": "{count} offer | {count} offers",
     "viewDetails": "View details",
-    "restaurant": "Restaurant"
+    "restaurant": "Restaurant",
+    "auth": {
+      "title": "Exclusive Offers",
+      "message": "To view the details of this promotion, get your discount code and save on your purchases, register or log in now."
+    }
   },
   "taxi": {
     "title": "Transport Hub",
@@ -196,7 +200,11 @@
     "contactOperator": "Contact the operator directly to confirm availability.",
     "bookWhatsapp": "Book via WhatsApp",
     "callOperator": "Call Operator",
-    "errorLoading": "Could not load trip information"
+    "errorLoading": "Could not load trip information",
+    "auth": {
+      "title": "Explore Chiriquí without limits",
+      "message": "Register to book your trips, see detailed schedules and access exclusive group rates."
+    }
   },
   "busStop": {
     "loadingDetails": "Loading bus stop details...",
@@ -237,6 +245,10 @@
       "commerce": "Commerce",
       "tourism": "Tourism",
       "drinks": "Drinks"
+    },
+    "auth": {
+      "title": "Exclusive places!",
+      "message": "To discover Chiriquí register or log in. Find the best hidden gems and direct offers."
     }
   },
   "business": {
@@ -314,7 +326,8 @@
     "passMin8": "Minimum 8 characters",
     "smartLocation": "Allow to detect my location automatically (Smart Location)",
     "emailRegistered": "Email is already registered.",
-    "invalidCreds": "Incorrect email or password."
+    "invalidCreds": "Incorrect email or password.",
+    "loginLink": "Already have an account, log in"
   },
   "routesView": {
     "title": "Transport",
