@@ -140,8 +140,10 @@ export interface Taxi {
 export interface Favorite {
     id: string
     user_id: string
-    item_type: 'route' | 'stop' | 'taxi'
+    item_type: 'coupon' | 'business' | 'taxi' | 'route' | 'stop' | 'shuttle'
     item_id: string
+    item_name?: string
+    item_image?: string
     created_at?: string
 }
 

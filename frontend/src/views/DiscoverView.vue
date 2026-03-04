@@ -4,7 +4,6 @@ import { businessService } from '@/services/businessService'
 import type { Business } from '@/types'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import FavoriteButton from '@/components/FavoriteButton.vue'
 import { analyticsService } from '@/services/analyticsService'
 import { getImageUrl } from '@/utils/imageUrl'
 import AuthGuard from '@/components/common/AuthGuard.vue'
@@ -242,9 +241,6 @@ function resetFilters() {
                 class="biz-img" 
                 @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')"
               />
-              <div class="biz-fav">
-                <FavoriteButton item-type="business" :item-id="biz.id" :item-name="biz.name" :item-image="biz.image_url || undefined" />
-              </div>
               <span class="biz-cat-badge">
                 <span class="material-icons" style="font-size:0.875rem">{{ catIcon(biz.category || '') }}</span>
                 {{ catName(biz.category || '') }}
@@ -320,9 +316,6 @@ function resetFilters() {
                   @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')"
                 />
                 <div class="featured-gradient"></div>
-                <div class="featured-fav">
-                  <FavoriteButton item-type="business" :item-id="biz.id" :item-name="biz.name" :item-image="biz.image_url || undefined" />
-                </div>
                 <div class="featured-info">
                   <span class="featured-cat">
                     <span class="material-icons" style="font-size:0.8rem">{{ catIcon(biz.category || '') }}</span>
@@ -358,9 +351,6 @@ function resetFilters() {
                     class="biz-img" 
                     @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')"
                   />
-                  <div class="biz-fav">
-                    <FavoriteButton item-type="business" :item-id="biz.id" :item-name="biz.name" :item-image="biz.image_url || undefined" />
-                  </div>
                   <span class="biz-cat-badge">
                     <span class="material-icons" style="font-size:0.875rem">{{ catIcon(biz.category || '') }}</span>
                     {{ catName(biz.category || '') }}
@@ -648,13 +638,6 @@ function resetFilters() {
   background: linear-gradient(to top, rgba(0,0,0,0.75) 40%, transparent 70%);
 }
 
-.featured-fav {
-  position: absolute;
-  top: 0.625rem;
-  right: 0.625rem;
-  z-index: 2;
-}
-
 .featured-info {
   position: absolute;
   bottom: 0;
@@ -736,12 +719,6 @@ function resetFilters() {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.biz-fav {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
 }
 
 .biz-cat-badge {
