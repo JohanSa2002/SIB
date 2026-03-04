@@ -7,6 +7,7 @@ import type { Taxi } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import { getImageUrl } from '@/utils/imageUrl'
 import AuthGuard from '@/components/common/AuthGuard.vue'
+import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 const { t } = useI18n()
 const taxiStore = useTaxiStore()
@@ -119,8 +120,7 @@ function getShiftLabel(shift: string) {
       </div>
       
       <div v-if="taxiStore.isLoading" class="state-container">
-        <span class="material-icons spin">refresh</span>
-        <p>{{ t('taxi.loadingTaxis') }}</p>
+        <LoadingBranded :message="t('taxi.loadingTaxis') || 'Cargando taxis...'" icon="local_taxi" />
       </div>
       
       <div v-else-if="taxiStore.error" class="state-container">

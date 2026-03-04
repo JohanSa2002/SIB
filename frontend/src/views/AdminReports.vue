@@ -8,8 +8,7 @@
     </div>
 
     <div v-if="isLoading" class="loading">
-      <div class="spinner"></div>
-      <p>Cargando reportes...</p>
+      <LoadingBranded message="Cargando reportes..." icon="assignment" />
     </div>
 
     <div v-else-if="reports.length > 0" class="reports-container">
@@ -73,6 +72,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { reportsService, type Report } from '@/services/reportsService'
+import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 const reports = ref<Report[]>([])
 const isLoading = ref(true)

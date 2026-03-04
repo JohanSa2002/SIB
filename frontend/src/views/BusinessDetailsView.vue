@@ -7,6 +7,7 @@ import type { Business, Coupon } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import { getImageUrl as utilGetImageUrl } from '@/utils/imageUrl'
 import { analyticsService } from '@/services/analyticsService'
+import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -131,8 +132,7 @@ const hasSocials = computed(() =>
 <template>
   <!-- ── LOADING ── -->
   <div v-if="isLoading" class="state-full">
-    <div class="spinner"></div>
-    <p class="state-msg">Cargando negocio...</p>
+    <LoadingBranded :message="'Cargando negocio...'" icon="storefront" />
   </div>
 
   <!-- ── ERROR ── -->

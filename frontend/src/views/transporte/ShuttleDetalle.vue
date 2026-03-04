@@ -6,6 +6,7 @@ import type { Shuttle } from '@/types'
 import { getImageUrl } from '@/utils/imageUrl'
 import { analyticsService } from '@/services/analyticsService'
 import { useI18n } from 'vue-i18n'
+import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -75,9 +76,8 @@ const getTripTypeLabel = (type: string) => {
     </div>
 
     <!-- Loading -->
-    <div v-if="cargando" class="flex flex-col justify-center items-center h-64 gap-3">
-       <span class="material-icons spin text-4xl" style="color: var(--active-color)">refresh</span>
-       <p class="text-text-secondary font-medium animate-pulse">{{ t('common.loading') }}</p>
+    <div v-if="cargando" class="flex flex-col justify-center items-center h-64 gap-3 w-full">
+       <LoadingBranded :message="t('common.loading') || 'Cargando detalle...'" icon="airport_shuttle" />
     </div>
 
     <!-- Error -->
