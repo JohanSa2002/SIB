@@ -18,21 +18,39 @@ export const useAuthStore = defineStore('auth', () => {
     const isPassenger = computed(() => !role.value || role.value?.toUpperCase() === 'PASSENGER')
 
     /** Listens for Supabase Auth state changes */
-    supabase.auth.onAuthStateChange(async (_event, session) => {
+    supabase.auth.onAuthStateChange(async (event, session) => {
         userSession.value = session
 
-        if (session?.user) {
-            // Immediately fetch their role from standard Public table if present
-            const { data } = await supabase
-                .from('users')
-                .select('*')
-                .eq('id', session.user.id)
-                .single()
+        // Cargar perfil solo en inicio de sesión real, NO en cada token refresh.
+        // Cuando la pantalla se apaga y vuelve, Supabase re-emite TOKEN_REFRESHED.
+        // Si se re-fetchea el perfil en ese momento, la red puede estar inestable
+        // y el fetch queda colgado, dejando userProfile = null y re-disparando
+        // todos los watchers de auto_location y autenticación.
+        const profileLoadEvents = ['SIGNED_IN', 'INITIAL_SESSION']
 
+        if (session?.user && profileLoadEvents.includes(event)) {
+            // Timeout de seguridad: si la red está inestable al despertar,
+            // no bloquear indefinidamente
+            const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 10000))
+            const profileFetch = (async () => {
+                try {
+                    const { data } = await supabase
+                        .from('users')
+                        .select('*')
+                        .eq('id', session.user!.id)
+                        .single()
+                    return data ?? null
+                } catch {
+                    return null
+                }
+            })()
+
+            const data = await Promise.race([profileFetch, timeout])
             if (data) userProfile.value = data
-        } else {
+        } else if (!session?.user) {
             userProfile.value = null
         }
+        // TOKEN_REFRESHED: no se re-fetchea el perfil, userSession ya se actualizó arriba
     })
 
     async function login(email: string, pass: string, keepSession: boolean = false) {

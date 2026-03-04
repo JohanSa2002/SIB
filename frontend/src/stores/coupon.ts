@@ -11,9 +11,9 @@ export const useCouponStore = defineStore('coupon', () => {
     const myCoupons = ref<any[]>([])
     const filters = ref<CouponFilters>({})
 
-    async function loadCoupons(newFilters?: CouponFilters) {
-        if (isLoading.value) return;
-        isLoading.value = true
+    async function loadCoupons(newFilters?: CouponFilters, isBackground = false) {
+        if (isLoading.value && !isBackground) return;
+        if (!isBackground) isLoading.value = true
         error.value = null
         if (newFilters) {
             filters.value = newFilters
@@ -24,7 +24,7 @@ export const useCouponStore = defineStore('coupon', () => {
             error.value = e instanceof Error ? e.message : 'Failed to load coupons'
             console.error('Error loading coupons:', e)
         } finally {
-            isLoading.value = false
+            if (!isBackground) isLoading.value = false
         }
     }
 

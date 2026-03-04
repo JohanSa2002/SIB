@@ -10,19 +10,38 @@ export const useTaxiStore = defineStore('taxi', () => {
     const error = ref<string | null>(null)
     const filters = ref<TaxiFilters>({})
 
-    async function loadTaxis(newFilters?: TaxiFilters) {
-        isLoading.value = true
+    // Safety: nunca más de 12s cargando (protección contra thread congelado por OS al apagar pantalla)
+    let _safetyTimer: ReturnType<typeof setTimeout> | null = null
+    function _startSafetyTimer() {
+        _clearSafetyTimer()
+        _safetyTimer = setTimeout(() => {
+            if (isLoading.value) {
+                console.warn('SIBU | taxiStore: safety timeout — reseteando isLoading')
+                isLoading.value = false
+            }
+        }, 12000)
+    }
+    function _clearSafetyTimer() {
+        if (_safetyTimer) { clearTimeout(_safetyTimer); _safetyTimer = null }
+    }
+
+    async function loadTaxis(newFilters?: TaxiFilters, isBackground = false) {
+        if (!isBackground) isLoading.value = true
         error.value = null
         if (newFilters) {
             filters.value = newFilters
         }
+        if (!isBackground) _startSafetyTimer()
         try {
             taxis.value = await taxisService.getAllTaxis(filters.value)
         } catch (e) {
             error.value = e instanceof Error ? e.message : 'Failed to load taxis'
             console.error('Error loading taxis:', e)
         } finally {
-            isLoading.value = false
+            if (!isBackground) {
+                _clearSafetyTimer()
+                isLoading.value = false
+            }
         }
     }
 
