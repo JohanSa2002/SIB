@@ -154,6 +154,12 @@ const router = createRouter({
             component: () => import('@/views/AdminShuttles.vue'),
             meta: { requiresAuth: true, role: 'ADMIN' }
         },
+        {
+            path: '/admin/business-edit/:id?',
+            name: 'admin-business-editor',
+            component: () => import('@/views/AdminBusinessEditor.vue'),
+            meta: { requiresAuth: true } // available for promoters too
+        },
 
         // ─── Vistas de Roles Especiales ──────────────────────────────────────
         {
