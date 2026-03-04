@@ -143,12 +143,6 @@ const router = createRouter({
             meta: { requiresAuth: true, role: 'ADMIN' }
         },
         {
-            path: '/admin/taxis',
-            name: 'admin-taxis',
-            component: () => import('@/views/AdminTaxis.vue'),
-            meta: { requiresAuth: true, role: 'ADMIN' }
-        },
-        {
             path: '/admin/shuttles',
             name: 'admin-shuttles',
             component: () => import('@/views/AdminShuttles.vue'),
