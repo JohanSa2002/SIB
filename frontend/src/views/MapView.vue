@@ -221,7 +221,6 @@ function handleVisibilityChange() {
 
 async function initializeMap() {
   await nextTick();
-  await new Promise(resolve => setTimeout(resolve, 100));
   
   initMap("map", mapStore.center, mapStore.zoom);
   
