@@ -631,8 +631,8 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
         >
           <template #extra-triggers>
             <ArrivalBanner 
-              :is-visible="routePhase === 'navigating' && !!(paradaCercana && routeStore.selectedRouteId && !isBannerClosing)"
-              :stop-name="paradaCercana?.name || ''"
+              :is-visible="(routePhase === 'navigating' || routePhase === 'eta') && !!(routeStore.selectedRouteId && !isBannerClosing)"
+              :stop-name="paradaCercana?.name || routeStore.selectedRouteName || ''"
               :is-loading="etaCargando"
               :has-active-buses="busesActivos.length > 0"
               :eta-value="busesActivos[0]?.etaMinutos ?? 0"
@@ -688,6 +688,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
       :buses="busesActivos"
       :is-loading="etaCargando"
       @close="handleETACardDismiss"
+      @close-route="animateAndReload"
       @refresh="paradaCercana && routeStore.selectedRouteId ? calcularETA(routeStore.selectedRouteId, paradaCercana) : null"
     />
   </div>
