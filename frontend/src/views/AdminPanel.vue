@@ -76,13 +76,7 @@
               <p>Viajes turísticos.</p>
             </div>
           </div>
-          <div class="action-card" @click="router.push('/admin/taxis')">
-            <div class="card-icon"><span class="material-icons">local_taxi</span></div>
-            <div class="card-content">
-              <h3>Taxis</h3>
-              <p>Directorio de apoyo.</p>
-            </div>
-          </div>
+
           <div class="action-card" @click="router.push('/admin/drivers')">
             <div class="card-icon"><span class="material-icons">badge</span></div>
             <div class="card-content">
