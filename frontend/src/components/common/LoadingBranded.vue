@@ -141,14 +141,5 @@ defineProps({
   100% { opacity: 0; }
 }
 
-/* Dark mode overrides automatically adapt using CSS variables, but just in case */
-@media (prefers-color-scheme: dark) {
-  .loading-icon-wrap {
-    background-color: var(--bg-secondary, #1e293b);
-    border-color: rgba(255,255,255, 0.1);
-  }
-  .loading-icon, .loading-message, .loading-dots {
-    color: var(--text-default, #f1f5f9);
-  }
-}
+/* Dark/Light modes automatically adapt using CSS variables from App.vue */
 </style>

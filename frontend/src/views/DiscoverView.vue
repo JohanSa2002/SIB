@@ -388,6 +388,16 @@ function resetFilters() {
   padding-bottom: 100px;
 }
 
+.state-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.25rem;
+  gap: 1rem;
+  color: var(--text-secondary);
+}
+
 /* ═══════════════════════════════════════════
    HEADER
  ═══════════════════════════════════════════ */
