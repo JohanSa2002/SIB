@@ -34,7 +34,8 @@ function fetchData() {
 }
 
 function handleRefocus() {
-    fetchData()
+    // Recarga silenciosa: no congela la UI si ya hay datos
+    shuttleStore.silentReload()
 }
 
 onMounted(async () => {

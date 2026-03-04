@@ -31,6 +31,18 @@ export const useTaxiStore = defineStore('taxi', () => {
         loadTaxis()
     }
 
+    // Recarga silenciosa: no activa el spinner (para refocus desde background)
+    async function silentReload() {
+        if (taxis.value.length === 0) { return loadTaxis() }
+        error.value = null
+        try {
+            taxis.value = await taxisService.getAllTaxis(filters.value)
+        } catch (e) {
+            console.error('Error silent-reloading taxis:', e)
+            // No mostrar error si ya hay datos
+        }
+    }
+
     return {
         taxis,
         isLoading,
@@ -38,6 +50,7 @@ export const useTaxiStore = defineStore('taxi', () => {
         filters,
         loadTaxis,
         setFilters,
+        silentReload,
     }
 }, {
     persist: {

@@ -23,7 +23,8 @@ function fetchData() {
 }
 
 function handleRefocus() {
-  fetchData()
+  // Recarga silenciosa: no congela la UI si ya hay datos
+  taxiStore.silentReload()
 }
 
 onMounted(async () => {
