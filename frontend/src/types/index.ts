@@ -97,6 +97,12 @@ export interface Business {
     area?: string | null
     description?: string | null
     website?: string | null
+    // Template/Mold fields
+    schedule?: string | null       // "Lun-Sáb 8am-10pm"
+    whatsapp?: string | null       // WhatsApp number
+    instagram?: string | null      // @handle
+    facebook?: string | null       // page URL or username
+    gallery_images?: string[]      // carousel photo URLs
     updated_at?: string
 }
 
