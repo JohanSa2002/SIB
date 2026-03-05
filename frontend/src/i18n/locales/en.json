@@ -267,7 +267,19 @@
     "socialMedia": "Social Media",
     "availableOffers": "Available Offers",
     "viewBusiness": "View Business",
-    "loadingPremium": "Loading premium experience..."
+    "loadingPremium": "Loading premium experience...",
+    "loading": "Loading business...",
+    "offlineTitle": "Offline",
+    "offlineDesc": "We couldn't load the data. Check your internet connection and try again.",
+    "website": "Website",
+    "gallery": "📸 Gallery",
+    "about": "About the place",
+    "contactUs": "Contact us",
+    "offers": "🎁 Available Offers",
+    "viewMap": "View on Map",
+    "call": "Call",
+    "previous": "Previous",
+    "next": "Next"
   },
   "profile": {
     "title": "Profile",

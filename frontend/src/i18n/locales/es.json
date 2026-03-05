@@ -271,7 +271,19 @@
     "availableOffers": "Ofertas Disponibles",
     "viewBusiness": "Ver Negocio",
     "getDirections": "Cómo llegar",
-    "loadingPremium": "Cargando experiencia premium..."
+    "loadingPremium": "Cargando experiencia premium...",
+    "loading": "Cargando negocio...",
+    "offlineTitle": "Sin conexión",
+    "offlineDesc": "No pudimos cargar los datos. Revisa tu internet e intenta de nuevo.",
+    "website": "Sitio Web",
+    "gallery": "📸 Galería",
+    "about": "Sobre el lugar",
+    "contactUs": "Contáctanos",
+    "offers": "🎁 Ofertas Disponibles",
+    "viewMap": "Ver en el Mapa",
+    "call": "Llamar",
+    "previous": "Anterior",
+    "next": "Siguiente"
   },
   "profile": {
     "title": "Perfil",
