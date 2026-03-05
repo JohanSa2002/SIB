@@ -48,9 +48,10 @@ async function fetchData() {
     business.value = bizData
     coupons.value = allCoupons.filter(c => c.business_id === id)
     analyticsService.logEvent({
-      event_name: 'screen_view',
-      screen_name: 'BusinessDetails',
-      item_id: bizData.name,
+      event_name: 'view_details',
+      entity_type: 'business',
+      entity_id: bizData.id,
+      entity_name: bizData.name,
       properties: { business_id: id }
     })
   } catch (e) {
@@ -71,6 +72,7 @@ const goBack = () => router.back()
 
 function openMaps() {
   if (!business.value) return
+  analyticsService.logEvent({ event_name: 'location_click', entity_type: 'business', entity_id: business.value.id, entity_name: business.value.name })
   if (business.value.latitude && business.value.longitude) {
     window.open(`https://www.google.com/maps/dir/?api=1&destination=${business.value.latitude},${business.value.longitude}`, '_blank')
   } else if (business.value.address) {
@@ -80,6 +82,7 @@ function openMaps() {
 
 function callPhone() {
   if (business.value?.phone) {
+    analyticsService.logEvent({ event_name: 'contact_click', entity_type: 'business', entity_id: business.value.id, entity_name: business.value.name, properties: { channel: 'phone' } })
     window.location.href = `tel:${business.value.phone}`
   }
 }
@@ -87,20 +90,20 @@ function callPhone() {
 function openWhatsApp() {
   if (!business.value?.whatsapp) return
   const num = business.value.whatsapp.replace(/\D/g, '')
-  analyticsService.logEvent({ event_name: 'business_whatsapp_click', item_id: business.value.name })
+  analyticsService.logEvent({ event_name: 'social_click', entity_type: 'business', entity_id: business.value.id, entity_name: business.value.name, properties: { platform: 'whatsapp' } })
   window.open(`https://wa.me/${num}`, '_blank')
 }
 
 function openInstagram() {
   if (!business.value?.instagram) return
   const handle = business.value.instagram.replace('@', '')
-  analyticsService.logEvent({ event_name: 'business_instagram_click', item_id: business.value.name })
+  analyticsService.logEvent({ event_name: 'social_click', entity_type: 'business', entity_id: business.value.id, entity_name: business.value.name, properties: { platform: 'instagram' } })
   window.open(`https://instagram.com/${handle}`, '_blank')
 }
 
 function openFacebook() {
   if (!business.value?.facebook) return
-  analyticsService.logEvent({ event_name: 'business_facebook_click', item_id: business.value.name })
+  analyticsService.logEvent({ event_name: 'social_click', entity_type: 'business', entity_id: business.value.id, entity_name: business.value.name, properties: { platform: 'facebook' } })
   const fb = business.value.facebook
   window.open(fb.startsWith('http') ? fb : `https://facebook.com/${fb}`, '_blank')
 }

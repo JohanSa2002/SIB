@@ -126,7 +126,9 @@ function pickRoute(id: string, name: string) {
   dropdownOpen.value = false
   analyticsService.logEvent({
     event_name: 'schedule_viewed',
-    item_id: name,
+    entity_type: 'route',
+    entity_id: id,
+    entity_name: name,
     properties: { route_id: id }
   })
   

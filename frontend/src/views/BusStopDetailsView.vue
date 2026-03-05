@@ -17,8 +17,9 @@ onMounted(async () => {
     if (busStopStore.selectedStop) {
       analyticsService.logEvent({ 
         event_name: 'stop_selected', 
-        item_id: busStopStore.selectedStop.name,
-        properties: { stop_id: stopId }
+        entity_type: 'stop',
+        entity_id: stopId,
+        entity_name: busStopStore.selectedStop.name,
       })
     }
   }
