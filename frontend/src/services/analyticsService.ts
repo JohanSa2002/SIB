@@ -19,8 +19,8 @@ export const analyticsService = {
 
             const payload = {
                 event_name: event.event_name,
-                entity_type: event.entity_type,
-                entity_id: event.entity_id,
+                entity_type: event.entity_type || 'system',
+                entity_id: event.entity_id || 'none',
                 entity_name: event.entity_name,
                 properties: event.properties || {},
                 user_id: userData?.user ? userData.user.id : null
