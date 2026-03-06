@@ -12,6 +12,8 @@ export interface Route {
     direction: string
     origin_city?: string
     destination_city?: string
+    origin_stop_id?: string | null      // ID de la parada donde inicia la ruta
+    destination_stop_id?: string | null  // ID de la parada donde finaliza la ruta
     distance_km?: number
     estimated_duration_minutes?: number
     average_speed_kmh?: number
