@@ -23,7 +23,7 @@
           <div class="eta-loader"></div>
         </template>
         <template v-else-if="hasActiveBuses">
-          <span class="eta-value">{{ etaValue }}</span>
+          <span class="eta-value">{{ typeof etaValue === 'number' ? formatDurationMinutes(etaValue) : etaValue }}</span>
           <span class="eta-unit">min</span>
         </template>
       </div>
@@ -41,6 +41,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { formatDurationMinutes } from '@/utils/durationFormatter'
 
 const props = defineProps<{
   isVisible: boolean
