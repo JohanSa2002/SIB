@@ -90,7 +90,7 @@
                 <div class="flex flex-col mt-0.5 gap-0.5">
                   <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1">
                     <span class="material-icons" style="font-size: 14px">schedule</span>
-                    {{ bus.estado === 'pasó' ? 'Salió a las' : 'Sale a las' }} {{ bus.hora_salida }}
+                    {{ (bus.estado === 'en_camino' || bus.estado === 'pasó') ? 'Salió a las' : 'Sale a las' }} {{ bus.hora_salida }}
                   </span>
                   <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400 pl-4">
                     <span v-if="bus.estado === 'pasó'">Pasó por tu parada a las</span>
