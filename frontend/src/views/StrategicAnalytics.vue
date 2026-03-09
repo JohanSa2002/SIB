@@ -8,8 +8,11 @@
         </button>
         <div class="badge">INTELIGENCIA ESTRATÉGICA</div>
       </div>
-      <h1>Centro de Operaciones</h1>
-      <p class="subtitle">Análisis segmentado de rendimiento SIB</p>
+      <div class="analytics-header-branding">
+        <img src="/titulosib.png" alt="SIB Logo" class="analytics-logo" />
+        <h1>Centro de Operaciones</h1>
+      </div>
+      <p class="subtitle">Análisis estratégico y rendimiento de red</p>
     </div>
 
     <!-- TACTICAL TAB SELECTOR -->
@@ -631,8 +634,29 @@ onMounted(async () => {
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(254, 231, 21, 0.3);
 }
-h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
-.subtitle { color: var(--text-secondary); margin-top: 6px; }
+.analytics-header-branding {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 2px;
+}
+
+.analytics-logo {
+  height: 44px;
+  object-fit: contain;
+}
+
+h1 { font-size: 2.2rem; font-weight: 900; margin: 0; letter-spacing: -0.04em; }
+
+.subtitle { 
+  color: var(--text-secondary); 
+  margin-top: 4px; 
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
 
 /* TABS */
 .tabs-control { display: flex; gap: 12px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
