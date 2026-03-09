@@ -4,7 +4,7 @@ export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    const errorMsg = 'SIBU | ERROR: Credenciales de Supabase no encontradas en las variables de entorno (.env).'
+    const errorMsg = 'SIB | ERROR: Credenciales de Supabase no encontradas en las variables de entorno (.env).'
     console.error(errorMsg, {
         url: !!SUPABASE_URL,
         key: !!SUPABASE_ANON_KEY
@@ -15,7 +15,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     }
 }
 
-// SIBU | Hybrid Storage: Maneja persistencia según la voluntad del usuario
+// SIB | Hybrid Storage: Maneja persistencia según la voluntad del usuario
 const authStorage = {
     getItem: (key: string) => localStorage.getItem(key) || sessionStorage.getItem(key),
     setItem: (key: string, val: string) => {

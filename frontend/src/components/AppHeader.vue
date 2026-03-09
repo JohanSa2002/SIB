@@ -21,8 +21,8 @@
       </Transition>
 
       <Transition name="menu-slide">
-        <div v-if="showMenu" class="menu-dropdown sibu-sidebar">
-          <div class="sibu-header-plain">
+        <div v-if="showMenu" class="menu-dropdown sib-sidebar">
+          <div class="sib-header-plain">
             <div class="user-profile-optimized">
               <div class="user-avatar-main">
                 <span class="material-icons user-icon-accent">person</span>
@@ -81,7 +81,7 @@
             <button v-else class="session-btn logout-solid" @click="handleLogout">
                 <span class="material-icons">logout</span> {{ t('menu.logout') }}
             </button>
-            <div class="sibu-tag-footer">SIBU SYSTEM v1.2.0</div>
+            <div class="sib-tag-footer">SIB SYSTEM v1.2.0</div>
           </div>
         </div>
       </Transition>
@@ -229,10 +229,10 @@ const handleLogout = () => {
 }
 
 
-/* SIBU SIDEBAR STYLES (SOLID) */
+/* SIB SIDEBAR STYLES (SOLID) */
 
-/* SIBU SIDEBAR OPTIMIZED */
-.sibu-sidebar {
+/* SIB SIDEBAR OPTIMIZED */
+.sib-sidebar {
     position: fixed;
     top: 0;
     left: 0;
@@ -251,7 +251,7 @@ const handleLogout = () => {
     overflow: hidden;
 }
 
-.sibu-header-plain {
+.sib-header-plain {
     padding: 50px 24px 20px;
     background: var(--bg-primary);
     border-bottom: 2px solid var(--active-color);
@@ -420,7 +420,7 @@ const handleLogout = () => {
     transform: scale(0.98);
 }
 
-.sibu-tag-footer {
+.sib-tag-footer {
     margin-top: 15px;
     text-align: center;
     font-size: 10px;

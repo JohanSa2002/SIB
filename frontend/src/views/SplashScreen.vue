@@ -4,7 +4,7 @@
       <!-- Logo with animation -->
       <div class="logo-container" :class="{ 'logo-visible': logoVisible }">
         <div class="logo-box">
-          <img src="/icon-192.png" alt="SIBU" class="logo-icon" />
+          <img src="/icon-192.png" alt="SIB" class="logo-icon" />
         </div>
       </div>
 

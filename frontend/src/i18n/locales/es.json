@@ -77,7 +77,7 @@
     "details": "Ver detalles →"
   },
   "header": {
-    "title": "SIBU",
+    "title": "SIB",
     "switchToLightMode": "Cambiar a modo claro",
     "switchToDarkMode": "Cambiar a modo oscuro"
   },
@@ -289,7 +289,7 @@
     "title": "Perfil",
     "myCoupons": "Mis Cupones",
     "emptyCoupons": "No tienes cupones",
-    "exploreOffers": "Explora los beneficios que tenemos para ti por usar SIBU.",
+    "exploreOffers": "Explora los beneficios que tenemos para ti por usar SIB.",
     "viewOffers": "Ver Ofertas",
     "viewCode": "Ver Código",
     "usedAt": "Usado el:",
@@ -322,7 +322,7 @@
     "loginTab": "Iniciar Sesión",
     "registerTab": "Crear Cuenta",
     "sessionExpired": "Tu sesión ha expirado. Por favor, inicia sesión nuevamente.",
-    "footer": "SIBU © 2026 • Sistema de Transporte de Chiriquí",
+    "footer": "SIB © 2026 • Sistema de Transporte de Chiriquí",
     "googleLogin": "Continuar con Google",
     "googleRegister": "Registrarse con Google",
     "orEmail": "o con correo",
@@ -366,7 +366,7 @@
   },
   "splash": {
     "subtitle": "Transporte Público Boquete",
-    "starting": "Iniciando SIBU...",
+    "starting": "Iniciando SIB...",
     "offline": "Iniciando modo sin conexión...",
     "verifying": "Verificando datos...",
     "ready": "Listo para usar"

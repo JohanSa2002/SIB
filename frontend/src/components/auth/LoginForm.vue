@@ -32,7 +32,7 @@ const handleLogin = async () => {
     else router.push('/map')
 
   } catch (error: any) {
-    console.error('SIBU | Error Login:', error)
+    console.error('SIB | Error Login:', error)
     if (error.message?.includes('Invalid login credentials')) {
       errorMessage.value = t('auth.invalidCreds')
     } else {
@@ -50,7 +50,7 @@ const handleLogin = async () => {
       <!-- Welcome Text (Mobile-ish) -->
       <div class="welcome-header">
         <h2>{{ t('auth.loginTab') }}</h2>
-        <p>Bienvenido de vuelta a SIBU</p>
+        <p>Bienvenido de vuelta a SIB</p>
       </div>
 
       <!-- Input Group -->

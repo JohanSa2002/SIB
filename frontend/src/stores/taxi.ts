@@ -16,7 +16,7 @@ export const useTaxiStore = defineStore('taxi', () => {
         _clearSafetyTimer()
         _safetyTimer = setTimeout(() => {
             if (isLoading.value) {
-                console.warn('SIBU | taxiStore: safety timeout — reseteando isLoading')
+                console.warn('SIB | taxiStore: safety timeout — reseteando isLoading')
                 isLoading.value = false
             }
         }, 12000)

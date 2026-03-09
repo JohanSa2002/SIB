@@ -85,7 +85,7 @@ const correlimientos = computed(() => {
       <button @click="router.back()" class="size-10 flex items-center justify-center rounded-full bg-slate-100 dark:bg-card-dark text-slate-600 dark:text-gray-300 active:scale-95 transition-transform">
         <span class="material-icons text-[20px]">arrow_back</span>
       </button>
-      <h1 class="text-xl font-extrabold tracking-tight text-primary uppercase italic">SIBU</h1>
+      <h1 class="text-xl font-extrabold tracking-tight text-primary uppercase italic">SIB</h1>
       <div class="size-10"></div>
     </div>
 

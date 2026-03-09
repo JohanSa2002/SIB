@@ -3,7 +3,7 @@
     <div class="header-section">
       <div class="badge">SISTEMA CENTRAL</div>
       <h1>Panel de Control</h1>
-      <p class="subtitle">Ecosistema Administrativo SIBU</p>
+      <p class="subtitle">Ecosistema Administrativo SIB</p>
     </div>
 
     <div class="dashboard-sections">

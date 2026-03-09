@@ -140,7 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
         if (!error) {
             userProfile.value = { ...userProfile.value, ...updates }
         } else {
-            console.error('SIBU | Error al actualizar perfil:', error)
+            console.error('SIB | Error al actualizar perfil:', error)
         }
     }
 

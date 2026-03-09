@@ -9,7 +9,7 @@
         <div class="badge">INTELIGENCIA ESTRATÉGICA</div>
       </div>
       <h1>Centro de Operaciones</h1>
-      <p class="subtitle">Análisis segmentado de rendimiento SIBU</p>
+      <p class="subtitle">Análisis segmentado de rendimiento SIB</p>
     </div>
 
     <!-- TACTICAL TAB SELECTOR -->
@@ -299,7 +299,7 @@
             <div class="info-box">
               <span class="material-icons">shopping_bag</span>
               <h4>Retorno Comercial</h4>
-              <p>Analice qué negocios están monetizando mejor el tráfico de SIBU. Use estos datos para ofrecer espacios publicitarios premium a los negocios con salud 'Baja'.</p>
+              <p>Analice qué negocios están monetizando mejor el tráfico de SIB. Use estos datos para ofrecer espacios publicitarios premium a los negocios con salud 'Baja'.</p>
             </div>
           </aside>
         </div>
@@ -354,7 +354,7 @@ const generateReport = async () => {
   doc.setTextColor(254, 231, 21); // Amarillo Activo
   doc.setFontSize(22);
   doc.setFont('helvetica', 'bold');
-  doc.text('SIBU COMMAND CENTER', 15, 20);
+  doc.text('SIB COMMAND CENTER', 15, 20);
   
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(10);
@@ -432,10 +432,10 @@ const generateReport = async () => {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(150);
-    doc.text(`SIBU Command Center - Página ${i} de ${totalPages} - Confidencial Admin`, pageWidth / 2, 285, { align: 'center' });
+    doc.text(`SIB Command Center - Página ${i} de ${totalPages} - Confidencial Admin`, pageWidth / 2, 285, { align: 'center' });
   }
 
-  doc.save(`Informe_Estrategico_SIBU_${date.replace(/ /g, '_')}.pdf`);
+  doc.save(`Informe_Estrategico_SIB_${date.replace(/ /g, '_')}.pdf`);
 };
 
 // CHARTS CONFIGURATION (MISMOS DATOS QUE ANTES)

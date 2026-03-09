@@ -16,7 +16,7 @@ const routeStore = useRouteStore()
 const dropdownOpen = ref(false)
 const dayFilter = ref<'all' | 'today' | 'tomorrow'>('today')
 
-// SIBU | Estado local para independizar el selector de horarios del mapa
+// SIB | Estado local para independizar el selector de horarios del mapa
 const localSelectedRouteId = ref<string | null>(null)
 const localSelectedRouteName = ref<string | null>(null)
 const hasLocalSelection = computed(() => localSelectedRouteId.value !== null)
@@ -132,7 +132,7 @@ function pickRoute(id: string, name: string) {
     properties: { route_id: id }
   })
   
-  // SIBU | Solo actualizamos estado local (Independiente del mapa)
+  // SIB | Solo actualizamos estado local (Independiente del mapa)
   localSelectedRouteId.value = id
   localSelectedRouteName.value = name
   scheduleStore.loadRouteSchedules(id)
@@ -170,7 +170,7 @@ onMounted(async () => {
     const found = routeStore.allRoutes.find(r => r.id === queryRouteId)
     if (found) pickRoute(found.id, found.name)
   } else if (routeStore.selectedRouteId) {
-    // SIBU | Inicializamos con la ruta del mapa, pero a partir de aquí son independientes
+    // SIB | Inicializamos con la ruta del mapa, pero a partir de aquí son independientes
     const mapRoute = routeStore.allRoutes.find(r => r.id === routeStore.selectedRouteId)
     if (mapRoute) {
        localSelectedRouteId.value = mapRoute.id

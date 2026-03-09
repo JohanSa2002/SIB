@@ -14,7 +14,7 @@ export function getImageUrl(path?: string | null, type: 'taxi' | 'shuttle' | 'bu
             business: 'Negocio',
             coupon: 'Oferta'
         }
-        const name = defaultNames[type] || 'SIBU'
+        const name = defaultNames[type] || 'SIB'
         return `https://ui-avatars.com/api/?name=${name}&background=fee715&color=101820&size=256&bold=true`
     }
 

@@ -1,4 +1,4 @@
-/** Type definitions for the SIBU transportation app */
+/** Type definitions for the SIB transportation app */
 
 export type RouteStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE'
 export type StopType = 'TERMINAL' | 'REGULAR' | 'EXPRESS_ONLY'

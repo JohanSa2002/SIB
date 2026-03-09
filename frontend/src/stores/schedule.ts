@@ -15,7 +15,7 @@ export const useScheduleStore = defineStore('schedule', () => {
         _clearSafetyTimer()
         _safetyTimer = setTimeout(() => {
             if (isLoading.value) {
-                console.warn('SIBU | scheduleStore: safety timeout — reseteando isLoading')
+                console.warn('SIB | scheduleStore: safety timeout — reseteando isLoading')
                 isLoading.value = false
             }
         }, 12000)

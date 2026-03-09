@@ -44,7 +44,7 @@ export const useFlujoPrincipal = () => {
 
             // ── PASO 2: Sincronización (Promise.all) ──
             // Disparamos Supabase (paradas) y GPS al mismo tiempo
-            console.log('SIBU | Iniciando carga síncrona de Datos + GPS...');
+            console.log('SIB | Iniciando carga síncrona de Datos + GPS...');
 
             const [ubicacionRes, paradasRes] = await Promise.allSettled([
                 obtenerUbicacion(),
@@ -53,7 +53,7 @@ export const useFlujoPrincipal = () => {
 
             // Guard: abandono si el token fue cancelado o la ruta ya no está activa
             if (cancelToken?.cancelled || routeStore.selectedRouteId !== _ruta.id) {
-                console.log('SIBU | procesarSeleccionDeRuta abortado tras Promise.allSettled (ruta ya no activa o cancelada)');
+                console.log('SIB | procesarSeleccionDeRuta abortado tras Promise.allSettled (ruta ya no activa o cancelada)');
                 limpiarMapa(); // limpiar cualquier polyline ya dibujada
                 return;
             }
@@ -63,7 +63,7 @@ export const useFlujoPrincipal = () => {
             if (ubicacionRes.status === 'fulfilled') {
                 ubicacion = ubicacionRes.value;
             } else {
-                console.warn('SIBU | GPS falló o fue denegado');
+                console.warn('SIB | GPS falló o fue denegado');
             }
 
             let paradas: BusStop[] = [];
@@ -81,7 +81,7 @@ export const useFlujoPrincipal = () => {
             }));
 
             if (paradasFormateadas.length < 2) {
-                console.warn('SIBU | No hay suficientes paradas para trazar ruta');
+                console.warn('SIB | No hay suficientes paradas para trazar ruta');
                 return;
             }
 
@@ -165,7 +165,7 @@ export const useFlujoPrincipal = () => {
             hacerZoomAlTramoRelevante(ubicacion, paradaCercanaFound, map)
 
         } catch (error) {
-            console.error('SIBU | Error procesando ruta:', error)
+            console.error('SIB | Error procesando ruta:', error)
             errorMsg.value = 'No se pudo cargar la ruta'
         } finally {
             // Apagar estado de carga

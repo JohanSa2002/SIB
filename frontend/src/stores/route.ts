@@ -25,7 +25,7 @@ export const useRouteStore = defineStore('route', () => {
         if (_routesSafetyTimer) clearTimeout(_routesSafetyTimer)
         _routesSafetyTimer = setTimeout(() => {
             if (isLoadingRoutes.value) {
-                console.warn('SIBU | routeStore: routes safety timeout — reseteando isLoadingRoutes')
+                console.warn('SIB | routeStore: routes safety timeout — reseteando isLoadingRoutes')
                 isLoadingRoutes.value = false
             }
         }, 12000)
@@ -34,7 +34,7 @@ export const useRouteStore = defineStore('route', () => {
         if (_stopsSafetyTimer) clearTimeout(_stopsSafetyTimer)
         _stopsSafetyTimer = setTimeout(() => {
             if (isLoadingStops.value) {
-                console.warn('SIBU | routeStore: stops safety timeout — reseteando isLoadingStops')
+                console.warn('SIB | routeStore: stops safety timeout — reseteando isLoadingStops')
                 isLoadingStops.value = false
             }
         }, 12000)
