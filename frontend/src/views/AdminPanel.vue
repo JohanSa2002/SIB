@@ -3,8 +3,7 @@
     <div class="header-section">
       <div class="badge">SISTEMA CENTRAL</div>
       <h1>Panel de Control</h1>
-      <img src="/titulosib.png" alt="SIB Logo" class="admin-brand-header" />
-      <p class="subtitle">Ecosistema Administrativo Central</p>
+      <p class="subtitle">Ecosistema Administrativo SIB</p>
     </div>
 
     <div class="dashboard-sections">
@@ -147,20 +146,12 @@ h1 {
   margin: 0;
 }
 
-.admin-brand-header {
-  height: 50px;
-  max-width: 200px;
-  margin: 0 auto 10px;
-  object-fit: contain;
-}
-
 .subtitle {
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
-  margin-top: 2px;
+  margin-top: 6px;
   letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .dashboard-sections {

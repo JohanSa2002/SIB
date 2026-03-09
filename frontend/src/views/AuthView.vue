@@ -46,7 +46,7 @@ const toggleAuth = () => {
         <!-- Branding Side (Desktop only) -->
         <div class="branding-section">
 
-          <img src="/titulosib.png" alt="SIB Logo" class="brand-title-img" />
+          <h1 class="brand-title">SIB</h1>
           <p class="brand-tagline">{{ t('auth.brandingSubtitle') }}</p>
           <div class="brand-features">
             <div class="feature-item">
@@ -69,7 +69,7 @@ const toggleAuth = () => {
           <div class="glass-card auth-card">
             <!-- Mobile Logo -->
             <div class="mobile-header">
-              <img src="/titulosib.png" alt="SIB Logo" class="mobile-logo" />
+              <h2 class="text-3xl font-black text-primary uppercase italic mb-2 tracking-tighter">SIB</h2>
             </div>
 
             <!-- Tab Selector -->
@@ -192,9 +192,15 @@ const toggleAuth = () => {
   filter: drop-shadow(0 0 20px rgba(254, 231, 21, 0.4));
 }
 
-.brand-title-img {
-  width: 280px;
-  filter: drop-shadow(0 0 15px rgba(254, 231, 21, 0.3));
+.brand-title {
+  font-size: 5rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.04em;
+  background: linear-gradient(to right, #fff, var(--active-color));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .brand-tagline {
