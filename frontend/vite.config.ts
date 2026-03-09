@@ -20,7 +20,7 @@ export default defineConfig(() => {
       VitePWA({
         selfDestroying: true,
         registerType: 'autoUpdate',
-        includeAssets: ['icon-192.png', 'icon-512.png', 'icon-1024.png', 'favicon.ico'],
+        includeAssets: ['icono.png', 'icon-192.png', 'icon-512.png', 'icon-1024.png', 'favicon.ico'],
         manifest: {
           name: 'SIB - Sistema de Transporte',
           short_name: 'SIB',
@@ -33,17 +33,18 @@ export default defineConfig(() => {
           start_url: '/',
           icons: [
             {
-              src: 'icon-192.png',
+              src: 'icono.png',
               sizes: '192x192',
               type: 'image/png',
+              purpose: 'any maskable'
             },
             {
-              src: 'icon-512.png',
+              src: 'icono.png',
               sizes: '512x512',
               type: 'image/png',
             },
             {
-              src: 'icon-1024.png',
+              src: 'icono.png',
               sizes: '1024x1024',
               type: 'image/png',
             },
