@@ -379,5 +379,36 @@
     "error": "Hubo un error al enviar el reporte. Por favor, intenta de nuevo.",
     "cancel": "Cancelar",
     "send": "Enviar Reporte"
+  },
+  "landing": {
+    "hero": {
+      "title": "La ciudad en tus manos",
+      "tagline": "Toda la red de transporte y ofertas locales en un solo lugar.",
+      "launchApp": "Lanzar Aplicación",
+      "howToInstall": "¿Cómo instalar?"
+    },
+    "features": {
+      "realtime": "Tiempo Real",
+      "realtimeDesc": "Rastrea buses y consulta horarios exactos.",
+      "localOffers": "Ofertas Locales",
+      "localOffersDesc": "Ahorra con descuentos exclusivos en comercios.",
+      "noDownload": "Sin Descargas",
+      "noDownloadDesc": "Instálalo al instante sin ocupar espacio."
+    },
+    "install": {
+      "title": "Instala SIB en tu móvil",
+      "ios": "Para iPhone (Safari)",
+      "iosStep1": "Toca el icono de 'Compartir' en Safari.",
+      "iosStep2": "Selecciona 'Agregar a la pantalla de inicio'.",
+      "iosStep3": "Confirma tocando 'Agregar'.",
+      "android": "Para Android (Chrome)",
+      "androidStep1": "Toca los 3 puntos en la esquina superior.",
+      "androidStep2": "Selecciona 'Instalar aplicación'.",
+      "androidStep3": "Confirma la instalación."
+    },
+    "footer": {
+      "rights": "© 2026 SIB System. Todos los derechos reservados.",
+      "dev": "Desarrollado para la movilidad inteligente."
+    }
   }
 }
