@@ -472,7 +472,7 @@ async function highlightOptimalStopForRoute() {
   if (!userCoords.value || routeStore.selectedRouteStops.length === 0) return;
   
   try {
-    await encontrarParadaCercana(userCoords.value, routeStore.selectedRouteStops as BusStop[], map.value || undefined);
+    await encontrarParadaCercana(userCoords.value, routeStore.selectedRouteStops as BusStop[], map.value || undefined, currentCancelToken);
   } catch (e) {
     console.error('Error calculating optimal stop:', e);
   }

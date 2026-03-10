@@ -15,7 +15,7 @@ export function useETA() {
     const cargando = ref<boolean>(false);
 
     // Configuración para el cálculo del ETA mejorado
-    const VELOCIDAD_PROMEDIO_KMH = 35; // km/h (promedio ciudad/carretera)
+    const VELOCIDAD_PROMEDIO_KMH = 30; // km/h (promedio ciudad/carretera)
     const TIEMPO_PARADA_SEGUNDOS = 45; // segundos detenido por parada
 
     // Fórmula Haversine para distancia en línea recta (km)
@@ -111,7 +111,8 @@ export function useETA() {
                         // Si la ruta tiene una duración estimada en BD, la usamos como base para el trayecto total
                         // y calculamos la proporción según la parada.
                         if (routeData.estimated_duration_minutes && routeData.distance_km) {
-                            const proporcionDistancia = distanciaAcumuladaKm / (routeData.distance_km * 1.2);
+                            // Bug fix: No multiplicar el denominador por 1.2 si distance_km ya es la distancia real
+                            const proporcionDistancia = Math.min(distanciaAcumuladaKm / routeData.distance_km, 1.0);
                             minutosHastaParada = routeData.estimated_duration_minutes * proporcionDistancia;
                         } else {
                             const tiempoViajeMinutos = (distanciaAcumuladaKm / velocidad) * 60;

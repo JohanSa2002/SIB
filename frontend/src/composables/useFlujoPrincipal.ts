@@ -116,7 +116,7 @@ export const useFlujoPrincipal = () => {
                 return;
             }
 
-            await encontrarParadaCercana(ubicacion, paradas, map)
+            await encontrarParadaCercana(ubicacion, paradas, map, cancelToken)
             const paradaCercanaFound = paradaCercana.value
 
             if (cancelToken?.cancelled || routeStore.selectedRouteId !== _ruta.id) {

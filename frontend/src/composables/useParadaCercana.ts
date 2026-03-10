@@ -35,7 +35,8 @@ export function useParadaCercana() {
     const encontrarParadaCercana = async (
         ubicacionUsuario: { lat: number; lng: number },
         paradas: BusStop[],
-        map: google.maps.Map | undefined
+        map: google.maps.Map | undefined,
+        cancelToken?: { cancelled: boolean }
     ) => {
         if (!paradas || paradas.length === 0 || !ubicacionUsuario) return;
         limpiarCaminata();
@@ -105,6 +106,12 @@ export function useParadaCercana() {
             console.error('Error cargando Directions API en useParadaCercana', e);
         }
 
+        // GUARD: Si se canceló durante las peticiones HTTP, abortar antes de dibujar y asignar
+        if (cancelToken?.cancelled) {
+            console.log('SIB | Operación encontrarParadaCercana cancelada');
+            return;
+        }
+
         // 3. Fallback a la más cercana lineal si falla API
         if (!mejorParada) {
             mejorParada = top5[0] || null;
@@ -117,7 +124,7 @@ export function useParadaCercana() {
         duracionCaminata.value = mejorDuracion; // en segundos
 
         // 4. Dibujar polilínea de caminata punteada azul
-        if (map && mejorRutaPuntos.length > 0) {
+        if (map && mejorRutaPuntos.length > 0 && !cancelToken?.cancelled) {
             caminandoPolyline.value = new google.maps.Polyline({
                 path: mejorRutaPuntos,
                 strokeColor: '#F59E0B',
