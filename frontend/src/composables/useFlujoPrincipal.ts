@@ -87,7 +87,7 @@ export const useFlujoPrincipal = () => {
 
             // Si no detectamos GPS, trazamos la ruta completa sin zoom guiado
             if (!ubicacion) {
-                await trazarRuta(paradasFormateadas, map, false);
+                await trazarRuta(paradasFormateadas, map, false, cancelToken);
                 if (cancelToken?.cancelled) { limpiarMapa(); return; }
                 const bounds = new google.maps.LatLngBounds()
                 paradasFormateadas.forEach(p => bounds.extend(new google.maps.LatLng(p.latitud, p.longitud)))
@@ -102,7 +102,7 @@ export const useFlujoPrincipal = () => {
             }
 
             // Dibujar ruta completa (fondo)
-            await trazarRuta(paradasFormateadas, map, true);
+            await trazarRuta(paradasFormateadas, map, true, cancelToken);
 
             if (cancelToken?.cancelled || routeStore.selectedRouteId !== _ruta.id) {
                 limpiarMapa(); // limpiar polylines ya dibujadas
@@ -135,7 +135,7 @@ export const useFlujoPrincipal = () => {
             if (idx !== -1) {
                 const tramoRelevante = paradasFormateadas.slice(idx)
                 if (tramoRelevante.length > 1) {
-                    await trazarRuta(tramoRelevante, map, false)
+                    await trazarRuta(tramoRelevante, map, false, cancelToken)
                 }
             }
 
