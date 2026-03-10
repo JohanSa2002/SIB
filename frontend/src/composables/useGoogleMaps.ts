@@ -424,9 +424,8 @@ export function useGoogleMaps() {
         const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
         try {
-            // Cargar ruta
-            const { RoutesService } = await google.maps.importLibrary("routes") as any;
-            const routeService = new RoutesService();
+            const { DirectionsService } = await google.maps.importLibrary("routes") as any;
+            const directionsService = new DirectionsService();
 
             const tamañoChunk = 25;
 
@@ -434,49 +433,34 @@ export function useGoogleMaps() {
                 const chunk = paradas.slice(i, i + tamañoChunk);
                 if (chunk.length < 2) break;
 
-                const origin = {
-                    location: {
-                        latLng: {
-                            latitude: chunk[0]!.lat,
-                            longitude: chunk[0]!.lng
-                        }
-                    }
-                };
-                const destination = {
-                    location: {
-                        latLng: {
-                            latitude: chunk[chunk.length - 1]!.lat,
-                            longitude: chunk[chunk.length - 1]!.lng
-                        }
-                    }
-                };
-                const intermediates = chunk.slice(1, -1).map(p => ({
-                    location: {
-                        latLng: {
-                            latitude: p.lat,
-                            longitude: p.lng
-                        }
-                    }
+                const origin = { lat: chunk[0]!.lat, lng: chunk[0]!.lng };
+                const destination = { lat: chunk[chunk.length - 1]!.lat, lng: chunk[chunk.length - 1]!.lng };
+                const waypoints = chunk.slice(1, -1).map(p => ({
+                    location: new google.maps.LatLng(p.lat, p.lng),
+                    stopover: true
                 }));
 
                 try {
-                    const response = await routeService.computeRoutes({
-                        origin,
-                        destination,
-                        intermediates,
-                        travelMode: 'DRIVE',
-                        routingPreference: 'TRAFFIC_UNAWARE',
-                        polylineQuality: 'HIGH_QUALITY',
-                        polylineEncoding: 'ENCODED_POLYLINE',
+                    const result = await new Promise<google.maps.DirectionsResult>((resolve, reject) => {
+                        directionsService.route({
+                            origin,
+                            destination,
+                            waypoints,
+                            travelMode: google.maps.TravelMode.DRIVING
+                        }, (response: google.maps.DirectionsResult | null, status: google.maps.DirectionsStatus) => {
+                            if (status === google.maps.DirectionsStatus.OK && response) {
+                                resolve(response);
+                            } else {
+                                reject(new Error(`Directions API failed: ${status}`));
+                            }
+                        });
                     });
 
-                    if (response.routes && response.routes.length > 0) {
-                        const route = response.routes[0];
-                        if (route.polyline && route.polyline.encodedPolyline) {
-                            const path = google.maps.geometry.encoding.decodePath(route.polyline.encodedPolyline);
-
+                    if (result.routes && result.routes.length > 0) {
+                        const route = result.routes[0];
+                        if (route?.overview_path) {
                             const polyline = new google.maps.Polyline({
-                                path: path,
+                                path: route.overview_path,
                                 map: map.value,
                                 strokeColor: '#FBBF24',
                                 strokeWeight: 5,
@@ -487,11 +471,10 @@ export function useGoogleMaps() {
                             polylinesCreadas.push(polyline);
                             registrarPolyline(polyline);
 
-                            // Registrar en global overlays
-                            if (!globalOverlays.has(map.value)) {
-                                globalOverlays.set(map.value, new Set());
+                            if (!globalOverlays.has(map.value!)) {
+                                globalOverlays.set(map.value!, new Set());
                             }
-                            globalOverlays.get(map.value)!.add(polyline);
+                            globalOverlays.get(map.value!)!.add(polyline);
                         }
                     }
                 } catch (error) {
@@ -501,7 +484,7 @@ export function useGoogleMaps() {
                 await delay(200);
             }
         } catch (e) {
-            console.error('Error cargando Routes API:', e);
+            console.error('Error cargando Directions API:', e);
         }
 
         return polylinesCreadas;

@@ -56,31 +56,33 @@ export function useParadaCercana() {
         let mejorRutaPuntos: google.maps.LatLng[] = [];
 
         try {
-            const { RoutesService } = await google.maps.importLibrary("routes") as any;
-            const routeService = new RoutesService();
+            const { DirectionsService } = await google.maps.importLibrary("routes") as any;
+            const directionsService = new DirectionsService();
 
             const routePromises = top5.map(async (stop) => {
                 try {
-                    const response = await routeService.computeRoutes({
-                        origin: {
-                            location: { latLng: { latitude: ubicacionUsuario.lat, longitude: ubicacionUsuario.lng } }
-                        },
-                        destination: {
-                            location: { latLng: { latitude: stop.latitude, longitude: stop.longitude } }
-                        },
-                        travelMode: 'DRIVE',
-                        routingPreference: 'TRAFFIC_UNAWARE',
-                        polylineQuality: 'HIGH_QUALITY',
-                        polylineEncoding: 'ENCODED_POLYLINE',
+                    const response = await new Promise<google.maps.DirectionsResult>((resolve, reject) => {
+                        directionsService.route({
+                            origin: { lat: ubicacionUsuario.lat, lng: ubicacionUsuario.lng },
+                            destination: { lat: stop.latitude, lng: stop.longitude },
+                            travelMode: google.maps.TravelMode.WALKING
+                        }, (result: google.maps.DirectionsResult | null, status: google.maps.DirectionsStatus) => {
+                            if (status === google.maps.DirectionsStatus.OK && result) {
+                                resolve(result);
+                            } else {
+                                reject(new Error(`Directions failed: ${status}`));
+                            }
+                        });
                     });
 
                     if (response.routes && response.routes.length > 0) {
                         const route = response.routes[0];
+                        const leg = route?.legs[0];
                         return {
                             stop,
-                            distance: route.distanceMeters || Infinity,
-                            duration: parseInt(route.duration || "0"),
-                            points: route.polyline?.encodedPolyline ? google.maps.geometry.encoding.decodePath(route.polyline.encodedPolyline) : []
+                            distance: leg?.distance?.value || Infinity,
+                            duration: leg?.duration?.value || 0,
+                            points: route?.overview_path || []
                         };
                     }
                 } catch (e) {
@@ -100,7 +102,7 @@ export function useParadaCercana() {
                 }
             }
         } catch (e) {
-            console.error('Error cargando Routes API en useParadaCercana', e);
+            console.error('Error cargando Directions API en useParadaCercana', e);
         }
 
         // 3. Fallback a la más cercana lineal si falla API
