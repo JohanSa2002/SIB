@@ -117,7 +117,7 @@
                                 </label>
                                 <select v-model="selectedRoute.origin_stop_id" @change="updateRouteDetails">
                                     <option :value="null">— Sin definir —</option>
-                                    <option v-for="stop in allStops" :key="stop.id" :value="stop.id">
+                                    <option v-for="stop in routeStops" :key="stop.id" :value="stop.id">
                                         {{ stop.name }}
                                     </option>
                                 </select>
@@ -129,7 +129,7 @@
                                 </label>
                                 <select v-model="selectedRoute.destination_stop_id" @change="updateRouteDetails">
                                     <option :value="null">— Sin definir —</option>
-                                    <option v-for="stop in allStops" :key="stop.id" :value="stop.id">
+                                    <option v-for="stop in routeStops" :key="stop.id" :value="stop.id">
                                         {{ stop.name }}
                                     </option>
                                 </select>
