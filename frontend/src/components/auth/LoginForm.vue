@@ -11,7 +11,7 @@ const authStore = useAuthStore()
 
 const email = ref('')
 const password = ref('')
-const keepSession = ref(false)
+const keepSession = ref(true)
 const isLoading = ref(false)
 const errorMessage = ref('')
 const showPassword = ref(false)
