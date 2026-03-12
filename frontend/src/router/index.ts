@@ -6,11 +6,15 @@ import { useAuthStore } from '@/stores/auth'
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     scrollBehavior(_to, _from, savedPosition) {
-        if (savedPosition) {
-            return savedPosition;
-        } else {
-            return { top: 0 };
-        }
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                if (savedPosition) {
+                    resolve(savedPosition);
+                } else {
+                    resolve({ top: 0, left: 0, behavior: 'smooth' });
+                }
+            }, 300); // Wait for the page transition to finish (0.3s)
+        });
     },
     routes: [
         // ─── Vistas Públicas Core ───────────────────────────────────────────
