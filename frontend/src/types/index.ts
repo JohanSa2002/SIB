@@ -63,6 +63,7 @@ export interface BusSchedule {
     schedule_type: ScheduleType
     is_active: boolean
     is_published: boolean
+    dias_operacion?: string[] | null
     notes?: string
     created_at?: string
 }
