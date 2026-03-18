@@ -100,6 +100,8 @@ export interface Business {
     area?: string | null
     description?: string | null
     website?: string | null
+    supplier_name?: string | null  // Name of the business/operator
+    supplier_description?: string | null // Info about the business/operator
     // Template/Mold fields
     schedule?: string | null       // "Lun-Sáb 8am-10pm"
     whatsapp?: string | null       // WhatsApp number

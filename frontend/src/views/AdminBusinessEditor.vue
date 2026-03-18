@@ -34,6 +34,8 @@ const businessForm = ref<Partial<Business>>({
   whatsapp: '',
   instagram: '',
   facebook: '',
+  supplier_name: '',
+  supplier_description: '',
   gallery_images: []
 });
 
@@ -118,6 +120,8 @@ async function saveBusiness() {
     formData.append('whatsapp', businessForm.value.whatsapp || '');
     formData.append('instagram', businessForm.value.instagram || '');
     formData.append('facebook', businessForm.value.facebook || '');
+    formData.append('supplier_name', businessForm.value.supplier_name || '');
+    formData.append('supplier_description', businessForm.value.supplier_description || '');
     
     if (businessForm.value.gallery_images?.length) {
       formData.append('gallery_images', JSON.stringify(businessForm.value.gallery_images));
@@ -170,7 +174,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
       <button class="back-btn" @click="router.back()">
         <span class="material-icons">arrow_back</span>
       </button>
-      <h1>{{ isEditing ? 'Editar Negocio' : 'Nuevo Negocio' }}</h1>
+      <h1>{{ isEditing ? 'Editar Actividad' : 'Nueva Actividad' }}</h1>
     </div>
 
     <div class="admin-grid-layout">
@@ -178,14 +182,14 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
       <section class="form-panel nexus-glass">
         <div class="section-title">
           <span class="material-icons">storefront</span>
-          <h2>Datos del Negocio</h2>
+          <h2>Datos de la Actividad</h2>
         </div>
 
         <div class="nexus-form">
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>Nombre del Negocio *</label>
-              <input v-model="businessForm.name" type="text" placeholder="Ej: Restaurante La Casona" required>
+              <label>Nombre de la Actividad *</label>
+              <input v-model="businessForm.name" type="text" placeholder="Ej: Tour Gastronómico / Restaurante La Casona" required>
             </div>
             <div class="input-box">
               <label>Imagen de Portada</label>
@@ -225,7 +229,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
           </div>
 
           <div class="form-group">
-            <label>Descripción del Lugar</label>
+            <label>Descripción de la Actividad</label>
             <textarea 
               v-model="businessForm.description" 
               placeholder="Describe el ambiente, la especialidad, qué lo hace único..."
@@ -250,8 +254,28 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
             <input v-model="businessForm.address" type="text" placeholder="Ej: Calle Principal #123">
           </div>
 
-          <div class="form-section-label mt-4">Redes y Contacto Directo</div>
+          <div class="form-section-label mt-4">Detalles del Proveedor / Operador</div>
           
+          <div class="form-group grid-row" style="margin-top: 12px;">
+            <div class="input-box">
+              <label>Nombre del Operador / Empresa</label>
+              <input v-model="businessForm.supplier_name" type="text" placeholder="Ej: Panama Tours S.A.">
+            </div>
+            <div class="input-box">
+              <label>Página Web</label>
+              <input v-model="businessForm.website" type="text" placeholder="https://">
+            </div>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Quiénes Somos (Información del Proveedor)</label>
+            <textarea 
+              v-model="businessForm.supplier_description" 
+              placeholder="Habla sobre la experiencia de la empresa que ofrece el servicio..."
+              rows="2"
+              class="nexus-textarea"
+            ></textarea>
+          </div>
           <div class="form-group grid-row">
             <div class="input-box">
               <label>WhatsApp (Sin +)</label>
@@ -264,11 +288,6 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               <label>Instagram / Facebook</label>
               <input v-model="businessForm.instagram" type="text" placeholder="@usuario">
             </div>
-          </div>
-
-          <div class="form-group">
-            <label>Página Web</label>
-            <input v-model="businessForm.website" type="text" placeholder="https://">
           </div>
 
           <!-- GALERIA DE IMAGENES -->
@@ -309,7 +328,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
 
           <button class="deploy-btn" :disabled="isLoading" @click="saveBusiness">
             <span class="material-icons">{{ isLoading ? 'sync' : 'save' }}</span>
-            {{ isLoading ? 'GUARDANDO...' : 'GUARDAR NEGOCIO' }}
+            {{ isLoading ? 'GUARDANDO...' : 'GUARDAR ACTIVIDAD' }}
           </button>
           
           <p v-if="showMessage.text" :class="['message', showMessage.type]">{{ showMessage.text }}</p>
@@ -334,7 +353,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                 
                 <div class="hero-body">
                   <span class="hero-cat">{{ catEmoji }} {{ businessForm.category }}</span>
-                  <h1 class="hero-name">{{ businessForm.name || 'Nombre del Negocio' }}</h1>
+                  <h1 class="hero-name">{{ businessForm.name || 'Nombre de la Actividad' }}</h1>
                 </div>
                 <div class="hero-rule"></div>
               </section>
@@ -348,22 +367,12 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               <section class="biz-section">
                 <div class="section-header">
                   <span class="section-accent"></span>
-                  <h2 class="section-title">Sobre Nosotros</h2>
+                  <h2 class="section-title">Acerca de la Actividad</h2>
                 </div>
-                <p class="biz-desc">{{ businessForm.description || 'Aquí aparecerá la descripción del negocio. Un lugar espectacular para disfrutar de lo mejor en compañía de amigos y familiares.' }}</p>
-                
-                <!-- Social links -->
-                <div class="social-links mt-4">
-                  <button class="social-btn social-wa" v-if="businessForm.whatsapp">
-                     <span class="material-icons">chat</span> WhatsApp
-                  </button>
-                  <button class="social-btn social-ig" v-if="businessForm.instagram">
-                     <span class="material-icons">photo_camera</span> Instagram
-                  </button>
-                </div>
+                <p class="biz-desc">{{ businessForm.description || 'Aquí aparecerá la descripción de la actividad. Un lugar espectacular o una experiencia inolvidable.' }}</p>
               </section>
 
-              <!-- Gallery carousel preview -->
+              <!-- Gallery carousel preview (now second) -->
               <section v-if="galleryPreviews.length > 0" class="biz-section">
                 <div class="section-header">
                   <span class="section-accent"></span>
@@ -377,6 +386,24 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                     class="gallery-mini-img"
                     alt="Foto"
                   />
+                </div>
+              </section>
+
+              <section class="biz-section">
+                <div class="section-header">
+                  <span class="section-accent"></span>
+                  <h2 class="section-title">{{ businessForm.supplier_name || 'Proveedor / Operador' }}</h2>
+                </div>
+                <p class="biz-desc mb-4" v-if="businessForm.supplier_description">{{ businessForm.supplier_description }}</p>
+                
+                <!-- Social links -->
+                <div class="social-links mt-4">
+                  <button class="social-btn social-wa" v-if="businessForm.whatsapp">
+                     <span class="material-icons">chat</span> WhatsApp
+                  </button>
+                  <button class="social-btn social-ig" v-if="businessForm.instagram">
+                     <span class="material-icons">photo_camera</span> Instagram
+                  </button>
                 </div>
               </section>
 

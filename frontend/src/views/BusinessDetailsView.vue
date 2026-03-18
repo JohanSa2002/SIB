@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { businessService } from '@/services/businessService'
@@ -24,7 +24,6 @@ const carouselIndex = ref(0)
 const galleryImages = computed(() => {
   if (!business.value) return []
   const imgs: string[] = []
-  if (business.value.image_url) imgs.push(business.value.image_url)
   if (business.value.gallery_images?.length) imgs.push(...business.value.gallery_images)
   return imgs
 })
@@ -131,7 +130,7 @@ const quickInfoPills = computed(() => {
 
 // Social networks available
 const hasSocials = computed(() =>
-  !!(business.value?.whatsapp || business.value?.instagram || business.value?.facebook || business.value?.latitude)
+  !!(business.value?.whatsapp || business.value?.instagram || business.value?.facebook || business.value?.latitude || business.value?.supplier_name || business.value?.supplier_description)
 )
 </script>
 
@@ -191,23 +190,32 @@ const hasSocials = computed(() =>
     </section>
 
     <!-- ══════════════════════════════════════════ -->
-    <!-- SECTION 2 · QUICK INFO PILLS              -->
+    <!-- SECTION 2 · ACTIVITY DETAILS (ABOUT)      -->
     <!-- ══════════════════════════════════════════ -->
-    <div class="pills-scroll-wrap">
-      <div class="pills-row">
-        <a
-          v-for="(pill, i) in quickInfoPills"
-          :key="i"
-          class="pill"
-          :href="pill.href || undefined"
-          :target="pill.href ? '_blank' : undefined"
-          :rel="pill.href ? 'noopener noreferrer' : undefined"
-        >
-          <span class="material-icons pill-icon">{{ pill.icon }}</span>
-          <span class="pill-text">{{ pill.text }}</span>
-        </a>
+    <section v-if="business.description || quickInfoPills.length" class="biz-section">
+      <div v-if="business.description" class="section-header" style="margin-bottom: 12px;">
+        <span class="section-accent"></span>
+        <h2 class="section-title">{{ t('business.about') }}</h2>
       </div>
-    </div>
+      <p v-if="business.description" class="about-text" style="font-size: 1rem; margin-bottom: 24px;">{{ business.description }}</p>
+
+      <!-- QUICK INFO PILLS -->
+      <div v-if="quickInfoPills.length" class="pills-scroll-wrap" style="padding: 0;">
+        <div class="pills-row" style="flex-wrap: wrap; white-space: normal;">
+          <a
+            v-for="(pill, i) in quickInfoPills"
+            :key="i"
+            class="pill"
+            :href="pill.href || undefined"
+            :target="pill.href ? '_blank' : undefined"
+            :rel="pill.href ? 'noopener noreferrer' : undefined"
+          >
+            <span class="material-icons pill-icon">{{ pill.icon }}</span>
+            <span class="pill-text">{{ pill.text }}</span>
+          </a>
+        </div>
+      </div>
+    </section>
 
     <!-- ══════════════════════════════════════════ -->
     <!-- SECTION 3 · IMAGE CAROUSEL                -->
@@ -260,24 +268,19 @@ const hasSocials = computed(() =>
     </section>
 
     <!-- ══════════════════════════════════════════ -->
-    <!-- SECTION 4 · ABOUT                         -->
-    <!-- ══════════════════════════════════════════ -->
-    <section v-if="business.description" class="biz-section">
-      <div class="section-header">
-        <span class="section-accent"></span>
-        <h2 class="section-title">{{ t('business.about') }}</h2>
-      </div>
-      <p class="about-text">{{ business.description }}</p>
-    </section>
-
-    <!-- ══════════════════════════════════════════ -->
     <!-- SECTION 5 · SOCIALS & CONTACT             -->
     <!-- ══════════════════════════════════════════ -->
     <section v-if="hasSocials" class="biz-section">
       <div class="section-header">
         <span class="section-accent"></span>
-        <h2 class="section-title">{{ t('business.contactUs') }}</h2>
+        <h2 class="section-title">{{ business.supplier_name || t('business.contactUs') }}</h2>
       </div>
+      
+      <!-- QUIÉNES SOMOS DEL PROVEEDOR -->
+      <p v-if="business.supplier_description" class="about-text" style="font-size: 0.95rem; margin-bottom: 24px;">
+        {{ business.supplier_description }}
+      </p>
+
       <div class="socials-grid">
 
         <!-- WhatsApp -->

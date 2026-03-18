@@ -212,14 +212,14 @@ function resetFilters() {
             :title="t('discover.auth.title')"
             :message="t('discover.auth.message')"
           >
-            <TransitionGroup v-if="filteredBusinesses.length > 0" name="fade" tag="div" class="biz-grid">
-              <div v-for="biz in filteredBusinesses" :key="biz.id" class="biz-card" @click="handleExplore(biz)">
-                <div class="biz-img-wrap">
-                  <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="biz-img" 
+            <TransitionGroup v-if="filteredBusinesses.length > 0" name="fade" tag="div" class="activity-grid">
+              <div v-for="biz in filteredBusinesses" :key="biz.id" class="activity-card" @click="handleExplore(biz)">
+                <div class="card-img-wrap">
+                  <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="card-img" 
                     @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')" />
                 </div>
-                <div class="biz-body">
-                  <p class="biz-name">{{ biz.name }}</p>
+                <div class="card-info">
+                  <p class="card-title">{{ biz.name }}</p>
                 </div>
               </div>
             </TransitionGroup>
@@ -241,13 +241,14 @@ function resetFilters() {
             <!-- Destacados -->
             <div v-if="featuredBusinesses.length > 0" class="featured-section">
               <p class="section-label">{{ t('discover.sections.featured') }}</p>
-              <div class="featured-grid">
-                <div v-for="biz in featuredBusinesses" :key="biz.id" class="featured-card" @click="handleExplore(biz)">
-                  <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="featured-img" 
-                    @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')" />
-                  <div class="featured-gradient"></div>
-                  <div class="featured-info">
-                    <p class="featured-name">{{ biz.name }}</p>
+              <div class="activity-grid">
+                <div v-for="biz in featuredBusinesses" :key="biz.id" class="activity-card" @click="handleExplore(biz)">
+                  <div class="card-img-wrap">
+                    <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="card-img" 
+                      @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')" />
+                  </div>
+                  <div class="card-info">
+                    <p class="card-title">{{ biz.name }}</p>
                   </div>
                 </div>
               </div>
@@ -256,14 +257,14 @@ function resetFilters() {
             <!-- Todos los lugares -->
             <div v-if="gridBusinesses.length > 0" class="all-section">
               <p class="section-label">{{ t('discover.sections.allPlaces') }}</p>
-              <TransitionGroup name="fade" tag="div" class="biz-grid">
-                <div v-for="biz in gridBusinesses" :key="biz.id" class="biz-card" @click="handleExplore(biz)">
-                  <div class="biz-img-wrap">
-                    <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="biz-img" 
+              <TransitionGroup name="fade" tag="div" class="activity-grid">
+                <div v-for="biz in gridBusinesses" :key="biz.id" class="activity-card" @click="handleExplore(biz)">
+                  <div class="card-img-wrap">
+                    <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="card-img" 
                       @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')" />
                   </div>
-                  <div class="biz-body">
-                    <p class="biz-name">{{ biz.name }}</p>
+                  <div class="card-info">
+                    <p class="card-title">{{ biz.name }}</p>
                   </div>
                 </div>
               </TransitionGroup>
@@ -403,19 +404,62 @@ function resetFilters() {
 
 /* CARDS */
 .featured-section { margin-bottom: 1.5rem; }
-.featured-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-.featured-card { position: relative; border-radius: 1.125rem; overflow: hidden; cursor: pointer; aspect-ratio: 16/9; background: var(--bg-secondary); }
-.featured-img { width: 100%; height: 100%; object-fit: cover; }
-.featured-gradient { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%); }
-.featured-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 0.75rem; z-index: 2; text-align: center; }
-.featured-name { margin: 0; font-size: 0.9375rem; font-weight: 900; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
 
-.biz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-.biz-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 1rem; overflow: hidden; cursor: pointer; }
-.biz-img-wrap { position: relative; aspect-ratio: 4/3; }
-.biz-img { width: 100%; height: 100%; object-fit: cover; }
-.biz-body { padding: 0.75rem; text-align: center; }
-.biz-name { margin: 0; font-size: 0.875rem; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+.activity-grid { 
+  display: grid; 
+  grid-template-columns: repeat(2, 1fr); 
+  gap: 0.875rem; 
+}
+
+.activity-card { 
+  background: #0B132B; 
+  border-radius: 1.25rem; 
+  overflow: hidden; 
+  cursor: pointer; 
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.activity-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+}
+
+.card-img-wrap { 
+  position: relative; 
+  aspect-ratio: 4/3; 
+  width: 100%; 
+}
+
+.card-img { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+}
+
+.card-info { 
+  padding: 0.875rem; 
+  text-align: left; 
+  flex-grow: 1;
+  display: flex;
+  align-items: flex-start;
+}
+
+.card-title { 
+  margin: 0; 
+  font-size: 0.9375rem; 
+  font-weight: 800; 
+  color: #ffffff; 
+  line-height: 1.3; 
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* UTILS */
 .results-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
@@ -437,6 +481,6 @@ function resetFilters() {
 .fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(10px); }
 
 @media (max-width: 480px) {
-  .biz-grid, .featured-grid { grid-template-columns: repeat(2, 1fr); }
+  .activity-grid { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
