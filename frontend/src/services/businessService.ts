@@ -2,7 +2,7 @@
 import { supabase } from '@/supabase'
 import type { Business } from '@/types'
 
-const SELECT_FIELDS = 'id, name, address, phone, image_url, social_media, category, latitude, longitude, area, description, website, supplier_name, supplier_description, schedule, whatsapp, instagram, facebook, gallery_images, updated_at'
+const SELECT_FIELDS = 'id, name, address, phone, image_url, social_media, category, latitude, longitude, area, description, website, supplier_name, supplier_description, schedule, whatsapp, instagram, facebook, gallery_images, updated_at, is_featured'
 
 export const businessService = {
     /** Helper to upload file to supabase storage */
@@ -44,7 +44,13 @@ export const businessService = {
                 // Comes as JSON string from the form
                 try { payload[key] = JSON.parse(value) } catch { /* ignore */ }
             } else if (value !== 'null' && value !== '' && key !== 'file' && key !== 'image') {
-                payload[key] = value
+                if (value === 'true') {
+                    payload[key] = true
+                } else if (value === 'false') {
+                    payload[key] = false
+                } else {
+                    payload[key] = value
+                }
             }
         })
 

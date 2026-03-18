@@ -36,6 +36,7 @@ const businessForm = ref<Partial<Business>>({
   facebook: '',
   supplier_name: '',
   supplier_description: '',
+  is_featured: false,
   gallery_images: []
 });
 
@@ -122,6 +123,8 @@ async function saveBusiness() {
     formData.append('facebook', businessForm.value.facebook || '');
     formData.append('supplier_name', businessForm.value.supplier_name || '');
     formData.append('supplier_description', businessForm.value.supplier_description || '');
+    formData.append('is_featured', String(businessForm.value.is_featured === true));
+
     
     if (businessForm.value.gallery_images?.length) {
       formData.append('gallery_images', JSON.stringify(businessForm.value.gallery_images));
@@ -229,6 +232,16 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                 <option value="Chiriquí">Chiriquí</option>
               </select>
             </div>
+          </div>
+          
+          <div class="form-group checkbox-box" style="margin-top:-8px; margin-bottom:16px;">
+             <label style="display:flex; align-items:center; cursor:pointer;" class="text-white">
+               <input type="checkbox" v-model="businessForm.is_featured" style="margin-right: 8px; width: 18px; height: 18px;">
+               ⭐ Destacar en el Mapa principal
+             </label>
+             <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; margin-left: 26px;">
+               Aparecerá en el recuadro flotante del mapa principal como una actividad recomendada.
+             </p>
           </div>
 
           <div class="form-group">

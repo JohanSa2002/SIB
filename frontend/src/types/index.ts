@@ -102,6 +102,7 @@ export interface Business {
     website?: string | null
     supplier_name?: string | null  // Name of the business/operator
     supplier_description?: string | null // Info about the business/operator
+    is_featured?: boolean          // To show on Map
     // Template/Mold fields
     schedule?: string | null       // "Lun-Sáb 8am-10pm"
     whatsapp?: string | null       // WhatsApp number

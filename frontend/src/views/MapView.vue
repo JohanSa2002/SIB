@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useRouteStore } from "@/stores/route";
 import { useMapStore } from "@/stores/map";
-import { useCouponStore } from "@/stores/coupon";
+import { businessService } from "@/services/businessService";
 import { useAuthStore } from "@/stores/auth";
 import { useGoogleMaps } from "@/composables/useGoogleMaps";
 import { analyticsService } from "@/services/analyticsService";
@@ -29,8 +29,8 @@ const { t } = useI18n();
 
 const routeStore = useRouteStore();
 const mapStore = useMapStore();
-const couponStore = useCouponStore();
 const authStore = useAuthStore();
+const featuredActivities = ref<any[]>([]);
 
 const { map, isLoaded, error: mapsError, initMap, addHtmlMarker, setCenter, setZoom, addMarker, addCleanMarker } = useGoogleMaps();
 const { estasCargando: estasCargandoRuta, errorRuta } = useDirectionsRoute();
@@ -139,9 +139,8 @@ async function animateAndReload() {
   }, 500);
 }
 
-function handlePromoClick(promo: any) {
-  selectedPromo.value = promo;
-  showPromoModal.value = true;
+function handlePromoClick(act: any) {
+  router.push('/business/' + act.id);
 }
 
 function closePromoModal() {
@@ -150,10 +149,12 @@ function closePromoModal() {
 }
 
 async function fetchData(isBackground = false) {
-  // Estas son actualizaciones asíncronas no urgentes para render principal
   Promise.all([
     routeStore.loadRoutes(undefined, false, isBackground),
-    couponStore.loadCoupons({ active_only: true }, isBackground)
+    businessService.getAllBusinesses().then(b => {
+      featuredActivities.value = b.filter(biz => biz.is_featured && biz.latitude && biz.longitude);
+      if (showPromos.value) updatePromoMarkers();
+    })
   ]);
   
   // Update super-urgente, dibuja los buses actuales en el mapa al instante
@@ -381,18 +382,16 @@ async function updatePromoMarkers() {
   promoMarkers.value.forEach(m => m.setMap(null));
   const newMarkers: any[] = [];
 
-  const promosWithCoords = couponStore.coupons.filter(c => 
-    c.is_active && c.business && c.business.latitude && c.business.longitude
-  );
+  const promosWithCoords = featuredActivities.value;
 
   promosWithCoords.forEach(promo => {
     const marker = addMarker(
-      { lat: promo.business!.latitude!, lng: promo.business!.longitude! },
+      { lat: promo.latitude!, lng: promo.longitude! },
       {
-        title: promo.title,
+        title: promo.name,
         icon: {
-          path: "M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.65-.5-.65C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z",
-          fillColor: '#FF4081',
+          path: "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+          fillColor: '#FFD700',
           fillOpacity: 1,
           strokeColor: '#FFFFFF',
           strokeWeight: 2,
@@ -414,8 +413,8 @@ async function updatePromoMarkers() {
 function startCarousel() {
   if (carouselTimer.value) clearInterval(carouselTimer.value);
   carouselTimer.value = setInterval(() => {
-    if (couponStore.coupons.length > 0) {
-      currentCarouselIndex.value = (currentCarouselIndex.value + 1) % couponStore.coupons.length;
+    if (featuredActivities.value.length > 0) {
+      currentCarouselIndex.value = (currentCarouselIndex.value + 1) % featuredActivities.value.length;
     }
   }, 5000);
 }
@@ -610,9 +609,9 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
           <div id="map" class="map" :style="{ display: isLoaded ? 'block' : 'none' }"></div>
           
           <div class="map-floating-controls">
-            <button v-if="isLoaded && !showPromos && couponStore.coupons.length > 0" class="offers-fab pulse" @click="showPromos = true">
-              <span class="material-icons">local_offer</span>
-              <span v-if="couponStore.coupons.length > 0" class="offers-badge">{{ couponStore.coupons.length }}</span>
+            <button v-if="isLoaded && !showPromos && featuredActivities.length > 0" class="offers-fab pulse" @click="showPromos = true">
+              <span class="material-icons">star</span>
+              <span v-if="featuredActivities.length > 0" class="offers-badge">{{ featuredActivities.length }}</span>
             </button>
 
             <!-- SMART LOCATION BUTTON: Hidden by default if auto-location is active, shows up with text when map moved -->
@@ -662,12 +661,12 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
     <!-- COMPONENTIZED PROMOS -->
     <PromoCarousel 
       :is-open="showPromos"
-      :coupons="couponStore.coupons"
+      :coupons="featuredActivities"
       :current-index="currentCarouselIndex"
       @update:index="currentCarouselIndex = $event"
       @close="showPromos = false"
-      @prev="currentCarouselIndex = (currentCarouselIndex - 1 + couponStore.coupons.length) % couponStore.coupons.length"
-      @next="currentCarouselIndex = (currentCarouselIndex + 1) % couponStore.coupons.length"
+      @prev="currentCarouselIndex = (currentCarouselIndex - 1 + featuredActivities.length) % featuredActivities.length"
+      @next="currentCarouselIndex = (currentCarouselIndex + 1) % featuredActivities.length"
       @pause="stopCarousel"
       @resume="startCarousel"
       @promo-click="handlePromoClick"
