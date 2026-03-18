@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
@@ -49,6 +49,7 @@ async function fetchData() {
     ])
     business.value = bizData
     coupons.value = allCoupons.filter(c => c.business_id === id)
+    startCarouselTimer()
     analyticsService.logEvent({
       event_name: 'view_details',
       entity_type: 'business',
@@ -110,12 +111,42 @@ function openFacebook() {
   window.open(fb.startsWith('http') ? fb : `https://facebook.com/${fb}`, '_blank')
 }
 
+let carouselTimer: number | ReturnType<typeof setInterval> | null = null
+
+function startCarouselTimer() {
+  stopCarouselTimer()
+  if (galleryImages.value.length > 1) {
+    carouselTimer = setInterval(() => {
+      carouselIndex.value = (carouselIndex.value + 1) % galleryImages.value.length
+    }, 4000)
+  }
+}
+
+function stopCarouselTimer() {
+  if (carouselTimer !== null) {
+    clearInterval(carouselTimer as any)
+    carouselTimer = null
+  }
+}
+
 function prevSlide() {
   carouselIndex.value = (carouselIndex.value - 1 + galleryImages.value.length) % galleryImages.value.length
+  startCarouselTimer()
 }
+
 function nextSlide() {
   carouselIndex.value = (carouselIndex.value + 1) % galleryImages.value.length
+  startCarouselTimer()
 }
+
+function setSlide(idx: number) {
+  carouselIndex.value = idx
+  startCarouselTimer()
+}
+
+onUnmounted(() => {
+  stopCarouselTimer()
+})
 
 // Quick info pills computed
 const quickInfoPills = computed(() => {
@@ -260,7 +291,7 @@ const hasSocials = computed(() =>
               :key="dotIdx"
               class="car-dot"
               :class="{ 'car-dot-active': dotIdx === carouselIndex }"
-              @click="carouselIndex = dotIdx"
+              @click="setSlide(dotIdx)"
             ></span>
           </div>
         </template>

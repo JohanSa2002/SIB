@@ -200,6 +200,9 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                   {{ selectedFileName || 'SELECCIONAR FOTO' }}
                 </label>
               </div>
+              <p style="font-size: 0.7rem; color: #94a3b8; margin-top: 8px;">
+                💡 <strong>Recomendación:</strong> Resolución de 800x600px (4:3) o similar para que encaje perfecto en las tarjetas principales. Peso máximo sugerido: 5MB.
+              </p>
             </div>
           </div>
 
@@ -306,7 +309,10 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               <label for="gallery-input" class="gallery-upload-label">
                 <span class="material-icons" style="font-size:36px">add_photo_alternate</span>
                 <span>Agregar fotos a la galería</span>
-                <span style="font-size:0.7rem;opacity:0.6">PNG, JPG hasta 5 MB cada una</span>
+                <span style="font-size:0.75rem; color: #fee715; margin-top: 4px;">
+                  💡 <strong>Mejor visual:</strong> Usa formato horizontal / apaisado (16:9) como <strong>1200x675px</strong>.
+                </span>
+                <span style="font-size:0.7rem;opacity:0.6; margin-top: 4px;">PNG, JPG hasta 5 MB cada una</span>
               </label>
             </div>
 
