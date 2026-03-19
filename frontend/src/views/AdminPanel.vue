@@ -101,6 +101,13 @@
               <p>Promos y locales.</p>
             </div>
           </div>
+          <div class="action-card promoter-card" @click="router.push('/promoter')">
+            <div class="card-icon"><span class="material-icons">local_activity</span></div>
+            <div class="card-content">
+              <h3>Actividades</h3>
+              <p>Experiencias y tours.</p>
+            </div>
+          </div>
         </div>
       </section>
     </div>

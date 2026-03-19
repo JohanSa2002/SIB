@@ -609,9 +609,9 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
           <div id="map" class="map" :style="{ display: isLoaded ? 'block' : 'none' }"></div>
           
           <div class="map-floating-controls">
-            <button v-if="isLoaded && !showPromos && featuredActivities.length > 0" class="offers-fab pulse" @click="showPromos = true">
-              <span class="material-icons">star</span>
-              <span v-if="featuredActivities.length > 0" class="offers-badge">{{ featuredActivities.length }}</span>
+            <button v-if="isLoaded && !showPromos && featuredActivities.length > 0" class="activities-fab pulse" @click="showPromos = true">
+              <span class="material-icons">local_activity</span>
+              <span v-if="featuredActivities.length > 0" class="activities-badge">{{ featuredActivities.length }}</span>
             </button>
 
             <!-- SMART LOCATION BUTTON: Hidden by default if auto-location is active, shows up with text when map moved -->
@@ -759,7 +759,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   align-items: flex-end; /* Alinea botones a la derecha */
 }
 
-.offers-fab {
+.activities-fab {
   width: 56px;
   height: 56px;
   border-radius: 50%;
@@ -770,7 +770,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   position: relative;
 }
 
-.offers-badge {
+.activities-badge {
   position: absolute;
   top: -5px; right: -5px;
   background: #f44336;
