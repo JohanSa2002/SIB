@@ -10,7 +10,8 @@ const route = useRoute();
 const authStore = useAuthStore();
 const isLoading = ref(false);
 const isEditing = ref(false);
-const showMessage = ref({ text: '', type: '' });
+const showMessage = ref({ text: '', type: '' as 'success' | 'error' | '' });
+const parentOptions = ref<any[]>([]);
 
 const selectedFile = ref<File | null>(null);
 const selectedFileName = ref('');
@@ -32,17 +33,23 @@ const businessForm = ref<Partial<Business>>({
   website: '',
   schedule: '',
   whatsapp: '',
-  instagram: '',
   facebook: '',
   supplier_name: '',
   supplier_description: '',
   is_featured: false,
+  parent_business_id: null,
   gallery_images: []
 });
 
 const previewImageUrl = ref('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=2074&auto=format&fit=crop');
 
 onMounted(async () => {
+    try {
+        const allBiz = await businessService.getAllBusinesses();
+        const routeId = route.params.id as string;
+        parentOptions.value = allBiz.filter(b => b.id !== routeId);
+    } catch (e) {}
+
     const id = route.params.id as string;
     if (id && id !== 'new') {
         isEditing.value = true;
@@ -120,12 +127,16 @@ async function saveBusiness() {
     formData.append('schedule', businessForm.value.schedule || '');
     formData.append('whatsapp', businessForm.value.whatsapp || '');
     formData.append('instagram', businessForm.value.instagram || '');
-    formData.append('facebook', businessForm.value.facebook || '');
     formData.append('supplier_name', businessForm.value.supplier_name || '');
     formData.append('supplier_description', businessForm.value.supplier_description || '');
     formData.append('is_featured', String(businessForm.value.is_featured === true));
-
     
+    if (businessForm.value.parent_business_id) {
+        formData.append('parent_business_id', businessForm.value.parent_business_id);
+    } else {
+        formData.append('parent_business_id', 'null');
+    }
+
     if (businessForm.value.gallery_images?.length) {
       formData.append('gallery_images', JSON.stringify(businessForm.value.gallery_images));
     }
@@ -272,6 +283,17 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
 
           <div class="form-section-label mt-4">Detalles del Proveedor / Operador</div>
           
+          <div class="form-group" style="margin-top: 12px;">
+             <label>Empresa Matriz / Local Asociado (Opcional)</label>
+             <select v-model="businessForm.parent_business_id" class="nexus-select">
+                <option :value="null">-- Ninguna (Es un registro independiente o es una Empresa Matriz) --</option>
+                <option v-for="biz in parentOptions" :key="biz.id" :value="biz.id">
+                   {{ biz.name }} ({{ biz.category }})
+                </option>
+             </select>
+             <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Útil si estás creando una 'Actividad' que pertenece a un 'Restaurante' o 'Local' existente en SIBU.</p>
+          </div>
+
           <div class="form-group grid-row" style="margin-top: 12px;">
             <div class="input-box">
               <label>Nombre del Operador / Empresa</label>
