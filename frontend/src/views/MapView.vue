@@ -16,12 +16,14 @@ import { useETA } from "@/composables/useETA";
 import { useFlujoPrincipal } from "@/composables/useFlujoPrincipal";
 import { useMapState } from "@/composables/useMapState";
 
-// Optimized Components (Extracted)
-import SearchOverlay from "@/components/map/SearchOverlay.vue";
-import PromoCarousel from "@/components/map/PromoCarousel.vue";
-import ArrivalBanner from "@/components/map/ArrivalBanner.vue";
+// Optimized Components (Extracted) - Lazy Loaded
+import { defineAsyncComponent } from 'vue';
 
-import ETACard from "@/components/map/ETACard.vue";
+const SearchOverlay = defineAsyncComponent(() => import("@/components/map/SearchOverlay.vue"));
+const PromoCarousel = defineAsyncComponent(() => import("@/components/map/PromoCarousel.vue"));
+const ArrivalBanner = defineAsyncComponent(() => import("@/components/map/ArrivalBanner.vue"));
+const ETACard = defineAsyncComponent(() => import("@/components/map/ETACard.vue"));
+
 import type { BusStop } from '@/types'
 
 const router = useRouter();

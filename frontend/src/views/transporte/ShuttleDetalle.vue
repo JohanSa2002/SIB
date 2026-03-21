@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { supabase } from '@/supabase'
 import type { Shuttle } from '@/types'
-import { getImageUrl } from '@/utils/imageUrl'
+import AppImage from '@/components/AppImage.vue'
 import { analyticsService } from '@/services/analyticsService'
 import { useI18n } from 'vue-i18n'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
@@ -101,11 +101,11 @@ const getTripTypeLabel = (type: string) => {
     <div v-else-if="shuttle" class="px-4 py-4 space-y-4 max-w-lg mx-auto animate-fade-in">
       <!-- Imagen -->
       <div v-if="shuttle.image_url" class="relative w-full h-56 md:h-64 rounded-2xl overflow-hidden shadow-sm">
-        <img 
-          :src="getImageUrl(shuttle.image_url, 'shuttle')"
+        <AppImage 
+          :src="shuttle.image_url"
+          type="shuttle"
           :alt="shuttle.company_name"
-          class="w-full h-full object-cover" 
-          @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'shuttle')"
+          imgClass="w-full h-full object-cover" 
         />
         <div class="absolute bottom-3 left-3 bg-[var(--bg-primary)]/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold shadow-sm flex items-center gap-1">
            <span class="material-icons text-sm" style="color: var(--active-color)">directions_bus</span>

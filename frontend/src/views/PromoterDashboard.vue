@@ -7,6 +7,7 @@ import { shuttlesService } from '@/services/shuttlesService'
 import { useAuthStore } from '@/stores/auth'
 import { supabase } from '@/supabase'
 import type { Coupon, Business, Shuttle } from '@/types'
+import AppImage from '@/components/AppImage.vue'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -203,11 +204,6 @@ function openEditModal(coupon: Coupon) {
   showModal.value = true
 }
 
-function getImageUrl(path: string | null | undefined) {
-  if (!path) return '/default-coupon.png'
-  return path
-}
-
 async function saveCoupon() {
   try {
     if (!currentCoupon.value.title?.trim()) {
@@ -378,7 +374,7 @@ async function toggleCouponStatus(coupon: Coupon) {
                 <td>
                   <div class="title-cell">
                     <div class="coupon-header-cell">
-                      <img :src="getImageUrl(coupon.image_url)" class="coupon-mini-img" />
+                      <AppImage :src="coupon.image_url" type="coupon" imgClass="coupon-mini-img" />
                       <div>
                         <strong>{{ coupon.title }}</strong>
                         <div class="business-tag">
@@ -443,7 +439,7 @@ async function toggleCouponStatus(coupon: Coupon) {
               <td>
                 <div class="title-cell">
                   <div class="coupon-header-cell">
-                    <img :src="getImageUrl(biz.image_url)" class="coupon-mini-img" />
+                    <AppImage :src="biz.image_url" type="business" imgClass="coupon-mini-img" />
                     <strong>{{ biz.name }}</strong>
                   </div>
                 </div>
@@ -495,7 +491,7 @@ async function toggleCouponStatus(coupon: Coupon) {
               <td>
                 <div class="title-cell">
                   <div class="coupon-header-cell">
-                    <img :src="getImageUrl(shuttle.image_url)" class="coupon-mini-img" />
+                    <AppImage :src="shuttle.image_url" type="shuttle" imgClass="coupon-mini-img" />
                     <div>
                       <strong>{{ shuttle.route_name }}</strong>
                       <div class="business-tag">

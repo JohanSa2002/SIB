@@ -5,7 +5,7 @@ import type { Business } from '@/types'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { analyticsService } from '@/services/analyticsService'
-import { getImageUrl } from '@/utils/imageUrl'
+import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
@@ -215,8 +215,7 @@ function resetFilters() {
             <TransitionGroup v-if="filteredBusinesses.length > 0" name="fade" tag="div" class="activity-grid">
               <div v-for="biz in filteredBusinesses" :key="biz.id" class="activity-card" @click="handleExplore(biz)">
                 <div class="card-img-wrap">
-                  <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="card-img" 
-                    @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')" />
+                  <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="card-img" />
                 </div>
                 <div class="card-info">
                   <p class="card-title">{{ biz.name }}</p>
@@ -244,8 +243,7 @@ function resetFilters() {
               <div class="activity-grid">
                 <div v-for="biz in featuredBusinesses" :key="biz.id" class="activity-card" @click="handleExplore(biz)">
                   <div class="card-img-wrap">
-                    <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="card-img" 
-                      @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')" />
+                    <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="card-img" />
                   </div>
                   <div class="card-info">
                     <p class="card-title">{{ biz.name }}</p>
@@ -260,8 +258,7 @@ function resetFilters() {
               <TransitionGroup name="fade" tag="div" class="activity-grid">
                 <div v-for="biz in gridBusinesses" :key="biz.id" class="activity-card" @click="handleExplore(biz)">
                   <div class="card-img-wrap">
-                    <img :src="getImageUrl(biz.image_url, 'business')" :alt="biz.name" loading="lazy" class="card-img" 
-                      @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'business')" />
+                    <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="card-img" />
                   </div>
                   <div class="card-info">
                     <p class="card-title">{{ biz.name }}</p>

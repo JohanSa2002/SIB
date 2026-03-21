@@ -5,7 +5,7 @@ import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
 import type { Business, Coupon } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
-import { getImageUrl as utilGetImageUrl } from '@/utils/imageUrl'
+import AppImage from '@/components/AppImage.vue'
 import { analyticsService } from '@/services/analyticsService'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
@@ -66,10 +66,6 @@ async function fetchData() {
 }
 
 onMounted(fetchData)
-
-function getImageUrl(path: string | null | undefined) {
-  return utilGetImageUrl(path, 'business')
-}
 
 const goBack = () => router.back()
 
@@ -189,10 +185,11 @@ const hasSocials = computed(() =>
     <!-- SECTION 1 · HERO                          -->
     <!-- ══════════════════════════════════════════ -->
     <section class="hero">
-      <img
-        :src="getImageUrl(business.image_url)"
+      <AppImage
+        :src="business.image_url"
+        type="business"
         :alt="business.name"
-        class="hero-img"
+        imgClass="hero-img"
       />
       <!-- Gradient overlay -->
       <div class="hero-gradient"></div>
@@ -266,11 +263,11 @@ const hasSocials = computed(() =>
             class="carousel-slide"
             :class="{ 'slide-active': idx === carouselIndex, 'slide-prev': idx < carouselIndex, 'slide-next': idx > carouselIndex }"
           >
-            <img
-              :src="getImageUrl(img)"
+            <AppImage
+              :src="img"
+              type="business"
               :alt="`Foto ${idx + 1} de ${business.name}`"
-              class="carousel-img"
-              loading="lazy"
+              imgClass="carousel-img"
             />
           </div>
         </div>

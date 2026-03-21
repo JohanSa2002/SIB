@@ -5,7 +5,7 @@ import { useTaxiStore } from '@/stores/taxi'
 import { analyticsService } from '@/services/analyticsService'
 import type { Taxi } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
-import { getImageUrl } from '@/utils/imageUrl'
+import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
@@ -143,13 +143,11 @@ function getShiftLabel(shift: string) {
           <div class="card-top">
             <div class="driver-avatar-wrap">
               <div class="driver-avatar">
-                <img 
-                  :src="getImageUrl(taxi.image_url, 'taxi')" 
-                  loading="lazy" 
-                  decoding="async"
+                <AppImage 
+                  :src="taxi.image_url" 
+                  type="taxi"
                   alt="Driver"
-                  @error="(e) => (e.target as HTMLImageElement).src = getImageUrl(null, 'taxi')"
-                >
+                />
               </div>
               <div class="driver-status" :class="{ 'status-online': isOnline(taxi) }"></div>
             </div>
