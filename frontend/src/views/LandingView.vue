@@ -25,7 +25,7 @@
         <div class="hero__glow hero__glow--1"></div>
         <div class="hero__glow hero__glow--2"></div>
       </div>
-      <img src="/landing-bg-bus.png" alt="Bus in background" class="hero__img" />
+      <img src="/landing-bg-bus.png" fetchpriority="high" alt="Bus in background" class="hero__img" />
       <div class="hero__overlay"></div>
 
       <div class="hero__content">

@@ -1,10 +1,10 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCouponStore } from '@/stores/coupon'
 import type { Coupon } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
-import { getImageUrl as utilGetImageUrl } from '@/utils/imageUrl'
+import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
 import { analyticsService } from '@/services/analyticsService'
 
@@ -39,9 +39,6 @@ const filteredCoupons = computed(() => {
   })
 })
 
-function getImageUrl(path: string | null | undefined) {
-  return utilGetImageUrl(path, 'coupon')
-}
 
 
 
@@ -144,7 +141,7 @@ function getCategoryIcon(category?: string | null) {
           @click="openCoupon(coupon)"
         >
           <div class="offer-image-wrapper">
-            <img :src="getImageUrl(coupon.image_url)" :alt="coupon.title" loading="lazy" decoding="async" class="offer-img">
+            <AppImage :src="coupon.image_url" :alt="coupon.title" type="coupon" imgClass="offer-img" />
             <div class="status-badge" :class="{ 'tmr': coupon.title.toLowerCase().includes('mañana') || (coupon.description?.toLowerCase().includes('mañana') ?? false) }">
               <span class="material-icons">schedule</span>
               {{ coupon.title.toLowerCase().includes('mañana') ? t('coupons.tomorrow') : t('coupons.active') }}
@@ -201,7 +198,7 @@ function getCategoryIcon(category?: string | null) {
         
         <div class="modal-scroll-body">
             <div class="modal-hero-image">
-                <img :src="getImageUrl(selectedCoupon.image_url)" alt="Header Image">
+                <AppImage :src="selectedCoupon.image_url" type="coupon" alt="Header Image" />
             </div>
             
             <div class="modal-info-section">

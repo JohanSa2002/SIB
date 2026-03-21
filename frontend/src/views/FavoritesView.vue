@@ -1,11 +1,11 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useAuthStore } from '@/stores/auth'
 import { useTaxiStore } from '@/stores/taxi'
 import { useI18n } from 'vue-i18n'
-import { getImageUrl as utilGetImageUrl } from '@/utils/imageUrl'
+import AppImage from '@/components/AppImage.vue'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 const router = useRouter()
@@ -40,10 +40,6 @@ watch(
 function getTaxiPhone(id: string) {
   const taxi = taxiStore.taxis.find(t => t.id === id)
   return taxi?.phone_number || ''
-}
-
-function getImageUrl(path?: string) {
-  return utilGetImageUrl(path, 'business')
 }
 
 async function removeFavorite(event: Event, itemType: string, itemId: string) {
@@ -188,7 +184,7 @@ const hasVisibleItems = computed(() =>
               @click="navigateToItem(item)"
             >
               <div class="card-thumb card-thumb--img">
-                <img :src="getImageUrl(item.item_image)" :alt="item.item_name" />
+                <AppImage :src="item.item_image" type="taxi" :alt="item.item_name" />
               </div>
               <div class="card-info">
                 <p class="card-name">{{ item.item_name }}</p>
@@ -224,7 +220,7 @@ const hasVisibleItems = computed(() =>
               @click="navigateToItem(item)"
             >
               <div class="card-thumb card-thumb--img">
-                <img :src="getImageUrl(item.item_image)" :alt="item.item_name" />
+                <AppImage :src="item.item_image" type="shuttle" :alt="item.item_name" />
               </div>
               <div class="card-info">
                 <p class="card-name">{{ item.item_name }}</p>
@@ -251,7 +247,7 @@ const hasVisibleItems = computed(() =>
               @click="navigateToItem(item)"
             >
               <div class="biz-img">
-                <img :src="getImageUrl(item.item_image)" :alt="item.item_name" />
+                <AppImage :src="item.item_image" type="business" :alt="item.item_name" />
                 <button class="heart-btn heart-btn--active heart-btn--overlay" @click.stop="removeFavorite($event, item.item_type, item.item_id)">
                   <span class="material-icons">favorite</span>
                 </button>
@@ -279,7 +275,7 @@ const hasVisibleItems = computed(() =>
               @click="navigateToItem(item)"
             >
               <div class="card-thumb card-thumb--event">
-                <img v-if="item.item_image" :src="getImageUrl(item.item_image)" class="thumb-img" />
+                <AppImage v-if="item.item_image" :src="item.item_image" type="coupon" class="thumb-img" />
                 <span v-else class="material-icons">local_activity</span>
               </div>
               <div class="card-info">

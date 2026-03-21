@@ -4,6 +4,22 @@ import { useRouter, useRoute } from 'vue-router';
 import { businessService } from '@/services/businessService';
 import type { Business } from '@/types';
 import { useAuthStore } from '@/stores/auth';
+import imageCompression from 'browser-image-compression';
+
+async function compressImage(file: File) {
+  const options = {
+    maxSizeMB: 0.5,
+    maxWidthOrHeight: 1200,
+    useWebWorker: true,
+    fileType: 'image/webp'
+  };
+  try {
+    return await imageCompression(file, options);
+  } catch (err) {
+    console.error('Error compressing image', err);
+    return file; // fallback to original
+  }
+}
 
 const router = useRouter();
 const route = useRoute();
@@ -145,7 +161,8 @@ async function saveBusiness() {
     if (galleryFiles.value.length > 0) {
       const uploadedUrls: string[] = [];
       for (const gFile of galleryFiles.value) {
-        const url = await businessService.uploadImage(gFile);
+        const compressedFile = await compressImage(gFile) as File;
+        const url = await businessService.uploadImage(compressedFile);
         uploadedUrls.push(url);
       }
       // Combinar las URL existentes ya serializadas + las nuevas subidas
@@ -154,7 +171,8 @@ async function saveBusiness() {
     }
 
     if (selectedFile.value) {
-      formData.append('image', selectedFile.value);
+      const compressedMain = await compressImage(selectedFile.value) as File;
+      formData.append('image', compressedMain);
     }
 
     if (isEditing.value && businessForm.value.id) {
