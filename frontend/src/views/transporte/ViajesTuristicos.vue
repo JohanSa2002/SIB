@@ -66,9 +66,6 @@ onUnmounted(() => {
         <div class="selectors-side">
           <!-- Ruta Select -->
           <div class="select-group-premium">
-            <div class="group-icon">
-              <span class="material-icons">route</span>
-            </div>
             <div class="group-content">
               <label>{{ t('shuttle.category') || 'Categoría' }}</label>
               <select v-model="shuttleCategoryFilter">
@@ -81,9 +78,6 @@ onUnmounted(() => {
 
           <!-- Tipo de Viaje Select -->
           <div class="select-group-premium">
-            <div class="group-icon">
-              <span class="material-icons">sync_alt</span>
-            </div>
             <div class="group-content">
               <label>{{ t('shuttle.tripType') }}</label>
               <select v-model="shuttleTypeFilter">
@@ -192,49 +186,32 @@ onUnmounted(() => {
 }
 
 .filter-card {
-  border-radius: 1.5rem;
-  padding: 1.25rem;
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
   border: 1px solid var(--border-color);
   background: var(--card-bg);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .selectors-side {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 640px) {
-  .selectors-side {
-    grid-template-columns: 1fr 1fr;
-  }
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }
 
 .select-group-premium {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.5rem;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
   transition: all 0.3s ease;
 }
 
 .select-group-premium:focus-within {
   border-color: var(--active-color);
-}
-
-.group-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--bg-secondary);
-  border-radius: 0.75rem;
-  color: var(--active-color);
 }
 
 .group-content {

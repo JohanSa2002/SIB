@@ -116,9 +116,6 @@ function getShiftLabel(shift: string) {
         <div class="filter-card glass-effect">
           <div class="selectors-side">
             <div class="select-group-premium">
-              <div class="group-icon">
-                <span class="material-icons">location_on</span>
-              </div>
               <div class="group-content">
                 <label>{{ t('taxi.allZones') }}</label>
                 <select v-model="selectedZone">
@@ -128,9 +125,6 @@ function getShiftLabel(shift: string) {
               </div>
             </div>
             <div class="select-group-premium">
-              <div class="group-icon">
-                <span class="material-icons">schedule</span>
-              </div>
               <div class="group-content">
                 <label>{{ t('taxi.shift') }}</label>
                 <select v-model="selectedShift">
@@ -249,13 +243,13 @@ function getShiftLabel(shift: string) {
 }
 
 .filter-card {
-  border-radius: 1.5rem;
-  padding: 1.25rem;
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.75rem;
   border: 1px solid var(--border-color);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   background: var(--card-bg);
 }
 
@@ -270,41 +264,24 @@ function getShiftLabel(shift: string) {
 .selectors-side {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 480px) {
-  .selectors-side {
-    grid-template-columns: 1fr 1fr;
-  }
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }
 
 .select-group-premium {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.5rem;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
   transition: all 0.3s ease;
 }
 
 .select-group-premium:focus-within {
   border-color: var(--active-color);
   box-shadow: 0 0 0 3px rgba(254, 231, 21, 0.1);
-}
-
-.group-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--bg-secondary);
-  border-radius: 0.75rem;
-  color: var(--active-color);
 }
 
 .group-content {
@@ -338,11 +315,11 @@ function getShiftLabel(shift: string) {
 .lang-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   font-weight: 700;
   font-size: 0.875rem;
   color: var(--text-secondary);
