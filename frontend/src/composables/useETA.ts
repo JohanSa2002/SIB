@@ -153,13 +153,15 @@ export function useETA() {
 
                 if (etaMinutos > 5) {
                     estado = busYaSalio ? 'en_camino' : 'próximo';
-                } else {
+                } else if (etaMinutos >= 0) {
                     estado = 'en_camino';
+                } else {
+                    estado = 'pasó';
                 }
 
-                // Filtrar buses que ya pasaron (ETA < 0)
-                // Solo mostramos buses a los que el usuario tiene posibilidad de llegar
-                if (etaMinutos < 0) continue;
+                // Conservar buses que pasaron hace poco (ej: últimos 30 minutos)
+                // para que el usuario sepa que acaba de perder uno
+                if (etaMinutos < -30) continue;
 
                 resultados.push({
                     horario_id: h.id,
