@@ -159,9 +159,9 @@ export function useETA() {
                     estado = 'pasó';
                 }
 
-                // Conservar buses que pasaron hace poco (ej: últimos 30 minutos)
-                // para que el usuario sepa que acaba de perder uno
-                if (etaMinutos < -30) continue;
+                // Conservar buses que pasaron en la última hora y media
+                // para que el usuario siempre vea el bus anterior
+                if (etaMinutos < -90) continue;
 
                 resultados.push({
                     horario_id: h.id,
@@ -175,6 +175,8 @@ export function useETA() {
             resultados.sort((a, b) => {
                 const prioridad = { 'en_camino': 0, 'próximo': 1, 'pasó': 2 };
                 if (prioridad[a.estado] !== prioridad[b.estado]) return prioridad[a.estado] - prioridad[b.estado];
+                // Para pasó: ordenar descendente (menos negativo primero = más reciente primero)
+                if (a.estado === 'pasó') return b.etaMinutos - a.etaMinutos;
                 return a.etaMinutos - b.etaMinutos;
             });
 
