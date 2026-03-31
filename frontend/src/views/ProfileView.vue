@@ -127,10 +127,10 @@ const getFullUrl = (path: string) => getImageUrl(path)
         <div class="avatar-container">
           <div v-if="userPhoto" class="avatar-img" :style="{ backgroundImage: `url(${getFullUrl(userPhoto)})` }"></div>
           <div v-else class="avatar-placeholder">
-            <span class="material-icons">person</span>
+            <span class="material-icons notranslate" translate="no">person</span>
           </div>
           <button class="edit-badge" @click="showEditModal = true">
-            <span class="material-icons">edit</span>
+            <span class="material-icons notranslate" translate="no">edit</span>
           </button>
         </div>
         
@@ -140,7 +140,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
           <div class="badge-row">
             <span class="role-badge">{{ userRole }}</span>
             <span v-if="autoLocation" class="smart-badge">
-              <span class="material-icons">gps_fixed</span>
+              <span class="material-icons notranslate" translate="no">gps_fixed</span>
               Smart Location
             </span>
           </div>
@@ -148,7 +148,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
         
         <div class="header-actions">
            <button class="logout-icon-btn" @click="handleLogout" :title="t('profile.logoutTitle')">
-            <span class="material-icons">logout</span>
+            <span class="material-icons notranslate" translate="no">logout</span>
           </button>
         </div>
       </div>
@@ -162,7 +162,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
 
       <div v-if="couponStore.myCoupons.length === 0" class="empty-coupons">
         <div class="empty-icon-circle">
-          <span class="material-icons">confirmation_number</span>
+          <span class="material-icons notranslate" translate="no">confirmation_number</span>
         </div>
         <h3>{{ t('profile.emptyCoupons') }}</h3>
         <p>{{ t('profile.exploreOffers') }}</p>
@@ -189,7 +189,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
               class="btn-use"
               @click="showQR(userCoupon.redemption_code, userCoupon.coupon?.title || '')"
             >
-              <span class="material-icons">qr_code_2</span>
+              <span class="material-icons notranslate" translate="no">qr_code_2</span>
               {{ t('profile.viewCode') }}
             </button>
           </div>
@@ -207,7 +207,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
         <div class="modal-header">
           <h2>{{ t('profile.editProfile') }}</h2>
           <button class="close-btn" @click="showEditModal = false">
-            <span class="material-icons">close</span>
+            <span class="material-icons notranslate" translate="no">close</span>
           </button>
         </div>
 
@@ -216,10 +216,10 @@ const getFullUrl = (path: string) => getImageUrl(path)
             <div class="photo-preview-container">
               <div v-if="photoPreview" class="preview-img" :style="{ backgroundImage: `url(${getFullUrl(photoPreview)})` }"></div>
               <div v-else class="preview-placeholder">
-                <span class="material-icons">person</span>
+                <span class="material-icons notranslate" translate="no">person</span>
               </div>
               <label for="photo-input" class="photo-label">
-                <span class="material-icons">photo_camera</span>
+                <span class="material-icons notranslate" translate="no">photo_camera</span>
               </label>
             </div>
             <input id="photo-input" type="file" @change="handlePhotoChange" accept="image/*" hidden>
@@ -248,7 +248,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
           <div class="modal-actions">
             <button type="button" class="btn-cancel" @click="showEditModal = false">{{ t('profile.cancel') }}</button>
             <button type="submit" class="btn-save" :disabled="isUpdating">
-              <span v-if="isUpdating" class="material-icons spin">refresh</span>
+              <span v-if="isUpdating" class="material-icons spin notranslate" translate="no">refresh</span>
               {{ isUpdating ? t('profile.saving') : t('profile.save') }}
             </button>
           </div>
@@ -260,17 +260,17 @@ const getFullUrl = (path: string) => getImageUrl(path)
     <div v-if="showQRModal" class="modal-overlay" @click.self="showQRModal = false">
       <div class="qr-modal">
         <button class="close-modal" @click="showQRModal = false">
-          <span class="material-icons">close</span>
+          <span class="material-icons notranslate" translate="no">close</span>
         </button>
         <div class="qr-header">
-           <span class="material-icons">verified</span>
+           <span class="material-icons notranslate" translate="no">verified</span>
            <h3>{{ t('profile.qrTitle') }}</h3>
         </div>
         <p class="promo-title">{{ selectedTitle }}</p>
         
         <div class="qr-content">
            <div class="qr-placeholder">
-             <span class="material-icons">qr_code_2</span>
+             <span class="material-icons notranslate" translate="no">qr_code_2</span>
            </div>
            <div class="redemption-box">
              <p>{{ t('profile.qrCode') }}</p>

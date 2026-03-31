@@ -10,7 +10,7 @@
 
     <!-- Verification Status Banner -->
     <div v-if="!isVerified" class="status-banner pending">
-      <span class="material-icons">hourglass_empty</span>
+      <span class="material-icons notranslate" translate="no">hourglass_empty</span>
       <div class="banner-text">
         <h3>Tu cuenta está pendiente de verificación</h3>
         <p>Un administrador revisará tus documentos pronto. Mientras tanto, algunas funciones están limitadas.</p>
@@ -18,7 +18,7 @@
     </div>
 
     <div v-else class="status-banner verified">
-      <span class="material-icons">verified</span>
+      <span class="material-icons notranslate" translate="no">verified</span>
       <div class="banner-text">
         <h3>Cuenta Verificada</h3>
         <p>¡Felicidades! Tu cuenta está activa y puedes operar en el sistema.</p>
@@ -62,12 +62,12 @@
             :class="isInService ? 'service-btn stop' : 'service-btn start'"
             :disabled="!isVerified || isLocating"
           >
-            <span class="material-icons">{{ isInService ? 'location_off' : 'location_on' }}</span>
+            <span class="material-icons notranslate" translate="no">{{ isInService ? 'location_off' : 'location_on' }}</span>
             {{ isInService ? 'Detener Servicio' : 'Iniciar Servicio' }}
           </button>
           
           <div v-if="isLocating" class="locating-spinner">
-            <span class="material-icons spin">refresh</span>
+            <span class="material-icons spin notranslate" translate="no">refresh</span>
             Obteniendo ubicación...
           </div>
         </div>

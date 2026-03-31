@@ -6,7 +6,7 @@
       @click="$emit('click')"
     >
       <div class="banner-icon-bg">
-        <span class="material-icons text-white text-[16px]">directions_bus</span>
+        <span class="material-icons text-white text-[16px] notranslate" translate="no">directions_bus</span>
       </div>
       
       <div class="flex flex-col flex-1 truncate ml-2" style="min-width: 0;">
@@ -32,7 +32,7 @@
         @click.stop="$emit('close')" 
         class="ml-2 shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 dark:text-red-400 text-[11px] font-bold hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
       >
-        <span class="material-icons" style="font-size:14px">close</span>
+        <span class="material-icons notranslate" style="font-size:14px" translate="no">close</span>
         Cerrar ruta
       </button>
     </div>

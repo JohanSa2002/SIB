@@ -104,7 +104,7 @@ const hasVisibleItems = computed(() =>
           :class="{ 'chip--active': selectedFilter === f.key }"
           @click="selectedFilter = f.key"
         >
-          <span class="material-icons chip-icon">{{ f.icon }}</span>
+          <span class="material-icons chip-icon notranslate" translate="no">{{ f.icon }}</span>
           {{ f.label }}
         </button>
       </div>
@@ -129,14 +129,14 @@ const hasVisibleItems = computed(() =>
         <h2 class="empty-title">{{ t('favorites.empty.title') }}</h2>
         <p class="empty-sub">{{ t('favorites.empty.description') }}</p>
         <button class="cta-btn" @click="router.push('/map')">
-          <span class="material-icons">explore</span>
+          <span class="material-icons notranslate" translate="no">explore</span>
           {{ t('favorites.cta.exploreNow') }}
         </button>
       </div>
 
       <!-- ── Empty de categoría ── -->
       <div v-else-if="!hasVisibleItems" class="empty-state empty-state--sm">
-        <span class="material-icons empty-cat-icon">search_off</span>
+        <span class="material-icons empty-cat-icon notranslate" translate="no">search_off</span>
         <p class="empty-sub">{{ t('favorites.empty.noResultsCategory') }}</p>
       </div>
 
@@ -146,7 +146,7 @@ const hasVisibleItems = computed(() =>
         <!-- RUTAS -->
         <section v-if="visibleRoutes.length > 0" class="fav-section">
           <div class="section-label">
-            <span class="material-icons">directions_bus</span>
+            <span class="material-icons notranslate" translate="no">directions_bus</span>
             <span>{{ t('favorites.tabs.routes') }}</span>
           </div>
           <div class="card-list">
@@ -157,14 +157,14 @@ const hasVisibleItems = computed(() =>
               @click="navigateToItem(item)"
             >
               <div class="card-thumb card-thumb--yellow">
-                <span class="material-icons">directions_bus</span>
+                <span class="material-icons notranslate" translate="no">directions_bus</span>
               </div>
               <div class="card-info">
                 <p class="card-name">{{ item.item_name }}</p>
                 <p class="card-sub">{{ t('favorites.viewSchedules') }}</p>
               </div>
               <button class="heart-btn heart-btn--active" @click.stop="removeFavorite($event, item.item_type, item.item_id)" :title="t('favorites.removeTitle')">
-                <span class="material-icons">favorite</span>
+                <span class="material-icons notranslate" translate="no">favorite</span>
               </button>
             </div>
           </div>
@@ -173,7 +173,7 @@ const hasVisibleItems = computed(() =>
         <!-- TAXIS -->
         <section v-if="visibleTaxis.length > 0" class="fav-section">
           <div class="section-label">
-            <span class="material-icons">local_taxi</span>
+            <span class="material-icons notranslate" translate="no">local_taxi</span>
             <span>{{ t('favorites.tabs.taxis') }}</span>
           </div>
           <div class="card-list">
@@ -197,10 +197,10 @@ const hasVisibleItems = computed(() =>
                 @click.stop
                 title="Llamar ahora"
               >
-                <span class="material-icons">phone_in_talk</span>
+                <span class="material-icons notranslate" translate="no">phone_in_talk</span>
               </a>
               <button class="heart-btn heart-btn--active" @click.stop="removeFavorite($event, item.item_type, item.item_id)" :title="t('favorites.removeTitle')">
-                <span class="material-icons">favorite</span>
+                <span class="material-icons notranslate" translate="no">favorite</span>
               </button>
             </div>
           </div>
@@ -209,7 +209,7 @@ const hasVisibleItems = computed(() =>
         <!-- SHUTTLES -->
         <section v-if="visibleShuttles.length > 0" class="fav-section">
           <div class="section-label">
-            <span class="material-icons">airport_shuttle</span>
+            <span class="material-icons notranslate" translate="no">airport_shuttle</span>
             <span>Viajes Turísticos</span>
           </div>
           <div class="card-list">
@@ -227,7 +227,7 @@ const hasVisibleItems = computed(() =>
                 <p class="card-sub">Ver detalles</p>
               </div>
               <button class="heart-btn heart-btn--active" @click.stop="removeFavorite($event, item.item_type, item.item_id)">
-                <span class="material-icons">favorite</span>
+                <span class="material-icons notranslate" translate="no">favorite</span>
               </button>
             </div>
           </div>
@@ -236,7 +236,7 @@ const hasVisibleItems = computed(() =>
         <!-- NEGOCIOS -->
         <section v-if="visibleBusinesses.length > 0" class="fav-section">
           <div class="section-label">
-            <span class="material-icons">store</span>
+            <span class="material-icons notranslate" translate="no">store</span>
             <span>{{ t('favorites.tabs.businesses') }}</span>
           </div>
           <div class="biz-grid">
@@ -249,7 +249,7 @@ const hasVisibleItems = computed(() =>
               <div class="biz-img">
                 <AppImage :src="item.item_image" type="business" :alt="item.item_name" />
                 <button class="heart-btn heart-btn--active heart-btn--overlay" @click.stop="removeFavorite($event, item.item_type, item.item_id)">
-                  <span class="material-icons">favorite</span>
+                  <span class="material-icons notranslate" translate="no">favorite</span>
                 </button>
                 <span class="biz-badge">{{ t('favorites.tabs.businesses') }}</span>
               </div>
@@ -264,7 +264,7 @@ const hasVisibleItems = computed(() =>
         <!-- EVENTOS / CUPONES -->
         <section v-if="visibleCoupons.length > 0" class="fav-section">
           <div class="section-label">
-            <span class="material-icons">confirmation_number</span>
+            <span class="material-icons notranslate" translate="no">confirmation_number</span>
             <span>{{ t('favorites.tabs.coupons') }}</span>
           </div>
           <div class="card-list">
@@ -276,14 +276,14 @@ const hasVisibleItems = computed(() =>
             >
               <div class="card-thumb card-thumb--event">
                 <AppImage v-if="item.item_image" :src="item.item_image" type="coupon" class="thumb-img" />
-                <span v-else class="material-icons">local_activity</span>
+                <span v-else class="material-icons notranslate" translate="no">local_activity</span>
               </div>
               <div class="card-info">
                 <p class="card-name">{{ item.item_name }}</p>
                 <span class="badge-avail">{{ t('favorites.tabs.coupons') }}</span>
               </div>
               <button class="heart-btn heart-btn--active" @click.stop="removeFavorite($event, item.item_type, item.item_id)" :title="t('favorites.removeTitle')">
-                <span class="material-icons">favorite</span>
+                <span class="material-icons notranslate" translate="no">favorite</span>
               </button>
             </div>
           </div>
@@ -292,7 +292,7 @@ const hasVisibleItems = computed(() =>
         <!-- ── PARADAS ── -->
         <section v-if="visibleStops.length > 0" class="fav-section">
           <div class="section-label">
-            <span class="material-icons">location_on</span>
+            <span class="material-icons notranslate" translate="no">location_on</span>
             <span>{{ t('navigation.routes') }}</span>
           </div>
           <div class="card-list">
@@ -303,14 +303,14 @@ const hasVisibleItems = computed(() =>
               @click="navigateToItem(item)"
             >
               <div class="card-thumb card-thumb--blue">
-                <span class="material-icons">location_on</span>
+                <span class="material-icons notranslate" translate="no">location_on</span>
               </div>
               <div class="card-info">
                 <p class="card-name">{{ item.item_name }}</p>
                 <span class="badge-avail">{{ t('favorites.saved') }}</span>
               </div>
               <button class="heart-btn heart-btn--active" @click.stop="removeFavorite($event, item.item_type, item.item_id)">
-                <span class="material-icons">favorite</span>
+                <span class="material-icons notranslate" translate="no">favorite</span>
               </button>
             </div>
           </div>

@@ -78,7 +78,7 @@ onUnmounted(() => {
       :class="{ active: isActive(item.path) }"
       @click.stop="navigateTo(item.path)"
     >
-      <span class="material-icons">{{ item.icon }}</span>
+      <span class="material-icons notranslate" translate="no">{{ item.icon }}</span>
       <span class="nav-label">{{ t('navigation.' + item.name) }}</span>
     </div>
   </nav>

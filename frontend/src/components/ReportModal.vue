@@ -4,11 +4,11 @@
       <div class="modal-container glass-effect">
         <div class="modal-header">
           <div class="title-with-icon">
-            <span class="material-icons report-icon">report_problem</span>
+            <span class="material-icons report-icon notranslate" translate="no">report_problem</span>
             <h2>{{ t('report.title') }}</h2>
           </div>
           <button class="close-btn" @click="close">
-            <span class="material-icons">close</span>
+            <span class="material-icons notranslate" translate="no">close</span>
           </button>
         </div>
 

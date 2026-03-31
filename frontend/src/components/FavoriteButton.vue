@@ -5,7 +5,7 @@
     @click.stop="handleToggle"
     :title="isFavorited ? 'Quitar de favoritos' : 'Agregar a favoritos'"
   >
-    <span class="material-icons heart-icon">
+    <span class="material-icons heart-icon notranslate" translate="no">
       {{ isFavorited ? 'favorite' : 'favorite_border' }}
     </span>
   </button>

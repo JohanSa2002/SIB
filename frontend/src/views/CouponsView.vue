@@ -83,10 +83,10 @@ function getCategoryIcon(category?: string | null) {
   <div class="coupons-view">
     <header class="mobile-header">
       <button class="icon-btn-back" @click="$router.back()">
-        <span class="material-icons">arrow_back</span>
+        <span class="material-icons notranslate" translate="no">arrow_back</span>
       </button>
       <div class="header-center">
-        <span class="material-icons brand-icon">local_offer</span>
+        <span class="material-icons brand-icon notranslate" translate="no">local_offer</span>
         <h1>{{ t('coupons.title') }}</h1>
       </div>
       <div class="header-right"></div>
@@ -94,7 +94,7 @@ function getCategoryIcon(category?: string | null) {
     
     <div class="search-section">
       <div class="search-bar-rounded">
-        <span class="material-icons search-icon">search</span>
+        <span class="material-icons search-icon notranslate" translate="no">search</span>
         <input 
           v-model="searchQuery" 
           type="text" 
@@ -103,7 +103,7 @@ function getCategoryIcon(category?: string | null) {
         >
       </div>
       <button class="filter-btn-square" @click="showFilterSheet = true">
-        <span class="material-icons">tune</span>
+        <span class="material-icons notranslate" translate="no">tune</span>
       </button>
     </div>
 
@@ -113,17 +113,17 @@ function getCategoryIcon(category?: string | null) {
     </div>
     
     <div v-if="couponStore.isLoading" class="loading-container">
-      <span class="material-icons spin">refresh</span>
+      <span class="material-icons spin notranslate" translate="no">refresh</span>
       <p>{{ t('coupons.loadingCoupons') }}</p>
     </div>
     
     <div v-else-if="couponStore.error" class="error-container">
-      <span class="material-icons">error_outline</span>
+      <span class="material-icons notranslate" translate="no">error_outline</span>
       <p>{{ t('common.error') }}: {{ couponStore.error }}</p>
     </div>
     
     <div v-else-if="filteredCoupons.length === 0" class="empty-container">
-      <span class="material-icons">search_off</span>
+      <span class="material-icons notranslate" translate="no">search_off</span>
       <p>{{ t('coupons.noResults') }}</p>
     </div>
     
@@ -143,7 +143,7 @@ function getCategoryIcon(category?: string | null) {
           <div class="offer-image-wrapper">
             <AppImage :src="coupon.image_url" :alt="coupon.title" type="coupon" imgClass="offer-img" />
             <div class="status-badge" :class="{ 'tmr': coupon.title.toLowerCase().includes('mañana') || (coupon.description?.toLowerCase().includes('mañana') ?? false) }">
-              <span class="material-icons">schedule</span>
+              <span class="material-icons notranslate" translate="no">schedule</span>
               {{ coupon.title.toLowerCase().includes('mañana') ? t('coupons.tomorrow') : t('coupons.active') }}
             </div>
             <div class="favorite-button-wrapper">
@@ -173,9 +173,9 @@ function getCategoryIcon(category?: string | null) {
             </div>
             <div class="sheet-body">
                 <div v-for="cat in CATEGORIES" :key="cat.value" class="filter-option" @click="selectedCategory = cat.value; showFilterSheet = false">
-                    <span class="material-icons">{{ getCategoryIcon(cat.value) }}</span>
+                    <span class="material-icons notranslate" translate="no">{{ getCategoryIcon(cat.value) }}</span>
                     <span>{{ cat.label }}</span>
-                    <span v-if="selectedCategory === cat.value" class="material-icons check">check_circle</span>
+                    <span v-if="selectedCategory === cat.value" class="material-icons check notranslate" translate="no">check_circle</span>
                 </div>
             </div>
             <div class="sheet-footer">
@@ -192,7 +192,7 @@ function getCategoryIcon(category?: string | null) {
         <div class="modal-header-new">
             <h3>{{ t('coupons.offerDetails') }}</h3>
             <button class="close-btn-round" @click="showRedeemModal = false">
-                <span class="material-icons">close</span>
+                <span class="material-icons notranslate" translate="no">close</span>
             </button>
         </div>
         
@@ -205,13 +205,13 @@ function getCategoryIcon(category?: string | null) {
                 <h2 class="modal-business-title">{{ selectedCoupon.business?.name }}</h2>
                 
                 <div class="benefit-highlight-box">
-                    <span class="material-icons icon-label">local_offer</span>
+                    <span class="material-icons icon-label notranslate" translate="no">local_offer</span>
                     <span>{{ selectedCoupon.title }}</span>
                 </div>
 
                 <div class="info-block">
                     <div class="block-header">
-                        <span class="material-icons icon-desc">description</span>
+                        <span class="material-icons icon-desc notranslate" translate="no">description</span>
                         <h4>{{ t('coupons.description') }}</h4>
                     </div>
                     <p class="block-text">{{ selectedCoupon.description || t('coupons.noDescription') }}</p>
@@ -219,7 +219,7 @@ function getCategoryIcon(category?: string | null) {
 
                 <div class="info-block">
                     <div class="block-header">
-                        <span class="material-icons icon-date">calendar_today</span>
+                        <span class="material-icons icon-date notranslate" translate="no">calendar_today</span>
                         <h4>{{ t('coupons.validity') }}</h4>
                     </div>
                     <div class="validity-badge">
@@ -229,7 +229,7 @@ function getCategoryIcon(category?: string | null) {
 
                 <div v-if="selectedCoupon.category" class="info-block">
                     <div class="block-header">
-                        <span class="material-icons icon-cat">category</span>
+                        <span class="material-icons icon-cat notranslate" translate="no">category</span>
                         <h4>{{ t('coupons.category') }}</h4>
                     </div>
                     <div class="category-badge-simple">
@@ -241,7 +241,7 @@ function getCategoryIcon(category?: string | null) {
 
         <div class="modal-footer-new">
             <button class="location-btn-green" @click="handleDirections">
-              <span class="material-icons">place</span>
+              <span class="material-icons notranslate" translate="no">place</span>
               {{ t('coupons.viewLocation') }}
             </button>
         </div>

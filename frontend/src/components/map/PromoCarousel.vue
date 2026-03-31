@@ -7,7 +7,7 @@
           <span class="sheet-title">Actividades ⭐</span>
         </div>
         <button class="sheet-close" @click="$emit('close')">
-          <span class="material-icons">close</span>
+          <span class="material-icons notranslate" translate="no">close</span>
         </button>
       </div>
 
@@ -18,7 +18,7 @@
       >
         <div class="sheet-card-area">
           <button class="sheet-nav" @click="$emit('prev')" :disabled="coupons.length < 2">
-            <span class="material-icons">chevron_left</span>
+            <span class="material-icons notranslate" translate="no">chevron_left</span>
           </button>
 
           <Transition name="carousel-slide" mode="out-in">
@@ -45,7 +45,7 @@
           </Transition>
 
           <button class="sheet-nav" @click="$emit('next')" :disabled="coupons.length < 2">
-            <span class="material-icons">chevron_right</span>
+            <span class="material-icons notranslate" translate="no">chevron_right</span>
           </button>
         </div>
       </AuthGuard>

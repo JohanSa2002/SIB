@@ -233,13 +233,13 @@ onUnmounted(() => {
         >
           <div class="trigger-left">
             <div class="trigger-icon">
-              <span class="material-icons">directions_bus</span>
+              <span class="material-icons notranslate" translate="no">directions_bus</span>
             </div>
             <span class="trigger-text" :class="{ 'trigger-text--selected': hasLocalSelection }">
               {{ routeStore.isLoadingRoutes ? t('schedules.loadingRoutes') : (localSelectedRouteName || t('schedules.placeholder')) }}
             </span>
           </div>
-          <span class="material-icons trigger-arrow" :class="{ 'trigger-arrow--up': dropdownOpen }">
+          <span class="material-icons trigger-arrow notranslate" :class="{ 'trigger-arrow--up': dropdownOpen } notranslate" translate="no">
             expand_more
           </span>
         </button>
@@ -262,9 +262,9 @@ onUnmounted(() => {
                 :class="{ 'dropdown-item--active': r.id === localSelectedRouteId }"
                 @click.stop="pickRoute(r.id, r.name)"
               >
-                <span class="material-icons dropdown-item-icon">directions_bus</span>
+                <span class="material-icons dropdown-item-icon notranslate" translate="no">directions_bus</span>
                 <span class="dropdown-item-name">{{ r.name }}</span>
-                <span v-if="r.id === localSelectedRouteId" class="material-icons dropdown-item-check">check</span>
+                <span v-if="r.id === localSelectedRouteId" class="material-icons dropdown-item-check notranslate" translate="no">check</span>
               </button>
               <div v-if="routeStore.allRoutes.length === 0" class="dropdown-empty">
                 {{ t('schedules.noRoutesAvailable') }}
@@ -315,7 +315,7 @@ onUnmounted(() => {
 
       <!-- Sin resultados en el filtro -->
       <div v-else-if="filteredSchedules.length === 0" class="empty-state empty-state--sm">
-        <span class="material-icons empty-cat-icon">schedule</span>
+        <span class="material-icons empty-cat-icon notranslate" translate="no">schedule</span>
         <p class="empty-sub">{{ t('schedules.noSchedules') }}</p>
         <button class="chip-link" @click="dayFilter = 'all'">{{ t('schedules.viewAll') || 'Ver todos los horarios' }}</button>
       </div>
@@ -347,14 +347,14 @@ onUnmounted(() => {
             </div>
             <p class="route-name">{{ localSelectedRouteName }}</p>
             <p class="card-detail">
-              <span class="material-icons card-detail-icon">schedule</span>
+              <span class="material-icons card-detail-icon notranslate" translate="no">schedule</span>
               {{ DAY_TYPES[schedule.schedule_type] || schedule.schedule_type }}
             </p>
           </div>
 
           <!-- Badge estado -->
           <div class="status-badge" :class="dayFilter === 'today' ? `status-badge--${getBusStatus(schedule.departure_time)}` : 'status-badge--upcoming'">
-            <span class="material-icons status-icon">
+            <span class="material-icons status-icon notranslate" translate="no">
               {{ (dayFilter === 'today' && getBusStatus(schedule.departure_time) === 'departing') ? 'directions_run' :
                  (dayFilter === 'today' && getBusStatus(schedule.departure_time) === 'ontime') ? 'check_circle' : 
                  (dayFilter === 'today' && getBusStatus(schedule.departure_time) === 'passed') ? 'history' : 'access_time' }}

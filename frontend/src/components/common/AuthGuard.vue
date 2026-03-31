@@ -48,7 +48,7 @@ function goToLogin() {
       >
         <div class="auth-card glass-effect">
           <div class="auth-icon-circle">
-            <span class="material-icons">lock</span>
+            <span class="material-icons notranslate" translate="no">lock</span>
           </div>
           
           <h3 class="auth-title">{{ props.title }}</h3>
@@ -56,7 +56,7 @@ function goToLogin() {
           
           <div class="auth-actions">
             <button class="primary-btn" @click="goToRegister">
-              <span class="material-icons">person_add</span>
+              <span class="material-icons notranslate" translate="no">person_add</span>
               {{ props.actionLabel }}
             </button>
             <button class="secondary-btn" @click="goToLogin">

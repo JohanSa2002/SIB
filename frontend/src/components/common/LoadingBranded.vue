@@ -17,7 +17,7 @@ defineProps({
   <div class="loading-branded-container">
     <div class="loading-pulse-ring">
       <div class="loading-icon-wrap">
-        <span class="material-icons loading-icon">{{ icon }}</span>
+        <span class="material-icons loading-icon notranslate" translate="no">{{ icon }}</span>
       </div>
     </div>
     <div class="loading-text-wrap">

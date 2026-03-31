@@ -9,7 +9,7 @@
         @click="$emit('open')"
         :title="t('map.search')"
       >
-        <span class="material-icons">search</span>
+        <span class="material-icons notranslate" translate="no">search</span>
       </div>
 
       <!-- Normal Trigger -->
@@ -18,7 +18,7 @@
         class="uber-search-trigger-compact" 
         @click="$emit('open')"
       >
-        <span class="material-icons search-icon">directions_bus</span>
+        <span class="material-icons search-icon notranslate" translate="no">directions_bus</span>
         <span class="trigger-label">{{ t('map.viewRoutes') }}</span>
       </div>
 
@@ -31,13 +31,13 @@
       <div v-if="showPanel" class="uber-search-panel">
         <div class="uber-search-header">
           <button class="back-btn" @click="$emit('close')">
-            <span class="material-icons">arrow_back</span>
+            <span class="material-icons notranslate" translate="no">arrow_back</span>
           </button>
           <div class="search-title">{{ t('map.availableRoutes') }}</div>
         </div>
         <!-- Search Input -->
         <div class="search-input-wrapper">
-          <span class="material-icons search-field-icon">search</span>
+          <span class="material-icons search-field-icon notranslate" translate="no">search</span>
           <input 
             v-model="searchQuery" 
             type="text" 
@@ -57,13 +57,13 @@
             @click="$emit('select-route', route)"
           >
             <div class="result-icon">
-              <span class="material-icons">directions_bus</span>
+              <span class="material-icons notranslate" translate="no">directions_bus</span>
             </div>
             <div class="result-content">
               <div class="result-name">{{ route.name }}</div>
               <div class="result-address">{{ t('map.busRoute') }}</div>
             </div>
-            <span class="material-icons check-icon">
+            <span class="material-icons check-icon notranslate" translate="no">
               {{ route.id === selectedRouteId ? 'check_circle' : 'chevron_right' }}
             </span>
           </div>

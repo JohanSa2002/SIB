@@ -612,7 +612,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
           
           <div class="map-floating-controls">
             <button v-if="isLoaded && !showPromos && featuredActivities.length > 0" class="activities-fab pulse" @click="showPromos = true">
-              <span class="material-icons">local_activity</span>
+              <span class="material-icons notranslate" translate="no">local_activity</span>
               <span v-if="featuredActivities.length > 0" class="activities-badge">{{ featuredActivities.length }}</span>
             </button>
 
@@ -625,7 +625,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
                 @click="locateUser"
               >
                 <div class="btn-content">
-                  <span class="material-icons">my_location</span>
+                  <span class="material-icons notranslate" translate="no">my_location</span>
                   <span v-if="isMapMoved" class="btn-text">Volver a Mi Ubicación</span>
                 </div>
               </button>

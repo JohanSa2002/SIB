@@ -33,7 +33,7 @@
           @click="showTooltip = !showTooltip"
           class="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
         >
-          <span class="material-icons text-xl">info</span>
+          <span class="material-icons text-xl notranslate" translate="no">info</span>
         </button>
         
         <!-- Contenido del Tooltip -->
@@ -43,7 +43,7 @@
             class="absolute top-10 right-0 w-64 p-4 bg-gray-900/95 dark:bg-white/95 text-white dark:text-gray-900 rounded-2xl shadow-2xl backdrop-blur-sm text-[11px] leading-relaxed border border-white/20 dark:border-gray-200 pointer-events-auto"
           >
             <div class="flex items-start gap-2 mb-2">
-              <span class="material-icons text-yellow-400 text-sm">warning</span>
+              <span class="material-icons text-yellow-400 text-sm notranslate" translate="no">warning</span>
               <span class="font-bold uppercase tracking-wider text-[10px]">Información de horarios</span>
             </div>
             <p class="opacity-90">
@@ -61,7 +61,7 @@
       <!-- Cabecera de la parada -->
       <div v-if="stopName && !isLoading" class="mt-4 flex items-start gap-4 pb-4 border-b border-gray-100 dark:border-gray-800">
         <div class="bg-blue-100 dark:bg-blue-900/40 p-3 rounded-2xl flex-shrink-0">
-          <span class="material-icons text-blue-600 dark:text-blue-400 text-3xl">place</span>
+          <span class="material-icons text-blue-600 dark:text-blue-400 text-3xl notranslate" translate="no">place</span>
         </div>
         <div class="flex-1">
           <h3 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Tu parada asignada</h3>
@@ -69,7 +69,7 @@
             {{ stopName }}
           </h2>
           <div class="flex items-center gap-2 mt-2 text-sm text-gray-600 dark:text-gray-300 font-medium">
-            <span class="material-icons text-sm text-gray-400">directions_walk</span>
+            <span class="material-icons text-sm text-gray-400 notranslate" translate="no">directions_walk</span>
             A {{ Math.round(walkDuration / 60) }} min caminando
             <span class="text-gray-300 dark:text-gray-600">•</span>
             {{ Math.round(walkDistance) }} metros
@@ -89,7 +89,7 @@
 
         <!-- Sin servicio -->
         <div v-else-if="buses.length === 0" class="p-6 text-center">
-          <span class="material-icons text-4xl text-gray-300 mb-2">event_busy</span>
+          <span class="material-icons text-4xl text-gray-300 mb-2 notranslate" translate="no">event_busy</span>
           <p class="text-gray-500 dark:text-gray-400 font-medium italic">
             {{ t('schedules.noSchedules') }}
           </p>
@@ -116,7 +116,7 @@
                   'bg-gray-400 dark:bg-gray-600': bus.estado === 'pasó'
                 }"
               >
-                <span class="material-icons text-[20px]">{{ bus.estado === 'pasó' ? 'history' : 'directions_bus' }}</span>
+                <span class="material-icons text-[20px] notranslate" translate="no">{{ bus.estado === 'pasó' ? 'history' : 'directions_bus' }}</span>
               </div>
               
               <div class="flex flex-col">
@@ -125,7 +125,7 @@
                 </span>
                 <div class="flex flex-col gap-0">
                   <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                    <span class="material-icons" style="font-size: 12px">schedule</span>
+                    <span class="material-icons notranslate" style="font-size: 12px" translate="no">schedule</span>
                     {{ (bus.estado === 'en_camino' || bus.estado === 'pasó') ? 'Salió' : 'Sale' }} {{ bus.hora_salida }}
                   </span>
                   <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400 pl-4">

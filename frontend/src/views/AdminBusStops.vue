@@ -4,7 +4,7 @@
         <button class="back-link" @click="router.push('/admin')">&larr; Volver al Panel</button>
         <h1>Gestionar Paradas</h1>
         <button class="add-button" @click="openCreate">
-            <span class="material-icons">add</span> Nueva Parada
+            <span class="material-icons notranslate" translate="no">add</span> Nueva Parada
         </button>
     </div>
 
@@ -24,10 +24,10 @@
             </div>
             <div class="stop-actions">
                 <button class="icon-btn edit" @click="openEdit(stop)">
-                    <span class="material-icons">edit</span>
+                    <span class="material-icons notranslate" translate="no">edit</span>
                 </button>
                 <button class="icon-btn delete" @click="confirmDelete(stop)">
-                    <span class="material-icons">delete</span>
+                    <span class="material-icons notranslate" translate="no">delete</span>
                 </button>
             </div>
         </div>

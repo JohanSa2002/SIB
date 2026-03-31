@@ -4,7 +4,7 @@
         <button class="back-link" @click="handleBack">&larr; Volver</button>
         <h1>Gestión de Rutas</h1>
         <button v-if="!selectedRoute" class="add-button" @click="createRoute">
-            <span class="material-icons">add</span> Nueva Ruta
+            <span class="material-icons notranslate" translate="no">add</span> Nueva Ruta
         </button>
     </div>
 
@@ -13,7 +13,7 @@
         <div v-if="selectedRoute" class="map-container">
             <div id="route-map" class="route-map"></div>
             <div class="map-hint">
-                <span class="material-icons">info</span>
+                <span class="material-icons notranslate" translate="no">info</span>
                 Haz clic en el mapa para crear una nueva parada en las coordenadas seleccionadas. Puedes añadir paradas registradas desde la lista a la derecha.
             </div>
         </div>
@@ -25,7 +25,7 @@
                 <!-- Create Form (Simplified) -->
                 <div v-if="isCreating" class="create-route-form nexus-glass">
                     <div class="form-header">
-                        <span class="material-icons">route</span>
+                        <span class="material-icons notranslate" translate="no">route</span>
                         <h3>Nueva Ruta</h3>
                     </div>
                     
@@ -47,7 +47,7 @@
                     <div class="form-footer">
                         <button class="cancel-btn" @click="isCreating = false">Cancelar</button>
                         <button class="save-btn" :disabled="!isFormValid" @click="confirmCreateRoute">
-                            <span class="material-icons">save</span> Guardar Ruta
+                            <span class="material-icons notranslate" translate="no">save</span> Guardar Ruta
                         </button>
                     </div>
                 </div>
@@ -59,7 +59,7 @@
                         <p>{{ route.origin_city }} &rarr; {{ route.destination_city }}</p>
                         <div class="status" :class="route.status">{{ translateStatus(route.status) }}</div>
                     </div>
-                    <span class="material-icons">chevron_right</span>
+                    <span class="material-icons notranslate" translate="no">chevron_right</span>
                 </div>
                 <div v-if="routes.length === 0 && !isCreating" class="empty-state">No hay rutas registradas.</div>
             </div>
@@ -112,7 +112,7 @@
                         <div class="origin-dest-row">
                             <div class="form-group origin-stop-group">
                                 <label>
-                                    <span class="material-icons md-16">trip_origin</span>
+                                    <span class="material-icons md-16 notranslate" translate="no">trip_origin</span>
                                     Parada de Inicio (donde sale el bus)
                                 </label>
                                 <select v-model="selectedRoute.origin_stop_id" @change="updateRouteDetails">
@@ -124,7 +124,7 @@
                             </div>
                             <div class="form-group dest-stop-group">
                                 <label>
-                                    <span class="material-icons md-16">place</span>
+                                    <span class="material-icons md-16 notranslate" translate="no">place</span>
                                     Parada de Fin (destino final)
                                 </label>
                                 <select v-model="selectedRoute.destination_stop_id" @change="updateRouteDetails">
@@ -176,13 +176,13 @@
                                 </div>
                                 <div class="stop-controls">
                                     <button class="move-btn" @click="moveStop(stop, index, -1)" :disabled="index === 0">
-                                        <span class="material-icons">expand_less</span>
+                                        <span class="material-icons notranslate" translate="no">expand_less</span>
                                     </button>
                                     <button class="move-btn" @click="moveStop(stop, index, 1)" :disabled="index === routeStops.length - 1">
-                                        <span class="material-icons">expand_more</span>
+                                        <span class="material-icons notranslate" translate="no">expand_more</span>
                                     </button>
                                     <button class="remove-btn" @click="removeStop(stop)">
-                                        <span class="material-icons">close</span>
+                                        <span class="material-icons notranslate" translate="no">close</span>
                                     </button>
                                 </div>
                             </div>

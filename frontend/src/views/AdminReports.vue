@@ -2,7 +2,7 @@
   <div class="admin-reports">
     <div class="header">
       <button class="back-link" @click="$router.push('/admin')">
-        <span class="material-icons">arrow_back</span> Volver al Panel
+        <span class="material-icons notranslate" translate="no">arrow_back</span> Volver al Panel
       </button>
       <h1>Reportes de Usuarios</h1>
     </div>
@@ -27,7 +27,7 @@
         <div v-for="report in sortedReports" :key="report.id" class="report-card" :class="report.status">
           <div class="report-header">
             <div class="user-info">
-              <span class="material-icons">account_circle</span>
+              <span class="material-icons notranslate" translate="no">account_circle</span>
               <div>
                 <h3>{{ report.user_name || 'Usuario Anónimo' }}</h3>
                 <span class="date">{{ formatDate(report.created_at) }}</span>
@@ -48,14 +48,14 @@
               @click="handleUpdateStatus(report.id, 'resolved')"
               class="btn-resolve"
             >
-              <span class="material-icons">check_circle</span> Marcar como Resuelto
+              <span class="material-icons notranslate" translate="no">check_circle</span> Marcar como Resuelto
             </button>
             <button 
               v-else-if="report.status === 'resolved'"
               @click="handleUpdateStatus(report.id, 'archived')"
               class="btn-archive"
             >
-              <span class="material-icons">archive</span> Archivar
+              <span class="material-icons notranslate" translate="no">archive</span> Archivar
             </button>
           </div>
         </div>
@@ -63,7 +63,7 @@
     </div>
 
     <div v-else class="no-results">
-      <span class="material-icons">info</span>
+      <span class="material-icons notranslate" translate="no">info</span>
       <p>No hay reportes nuevos en este momento.</p>
     </div>
   </div>

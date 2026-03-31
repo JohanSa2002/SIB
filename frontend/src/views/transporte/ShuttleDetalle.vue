@@ -69,7 +69,7 @@ const getTripTypeLabel = (type: string) => {
     <!-- Header con botón volver (Solid background to avoid overlap on scroll) -->
     <div class="sticky top-0 z-50 bg-[var(--bg-primary)] border-b border-border flex items-center gap-3 px-4 py-3 shadow-md" style="padding-top: max(env(safe-area-inset-top), 12px);">
       <button @click="volver" class="p-2 rounded-full hover:bg-[var(--hover-bg)] flex items-center justify-center transition">
-        <span class="material-icons text-[var(--text-primary)]">arrow_back</span>
+        <span class="material-icons text-[var(--text-primary)] notranslate" translate="no">arrow_back</span>
       </button>
       <h1 class="font-bold text-[var(--text-primary)] text-lg truncate flex-1">
         {{ shuttle?.company_name || t('shuttle.detailTitle') }}
@@ -90,7 +90,7 @@ const getTripTypeLabel = (type: string) => {
 
     <!-- Error -->
     <div v-else-if="error" class="flex flex-col items-center justify-center h-64 px-6 text-center">
-      <span class="material-icons text-red-500 text-5xl mb-3">error_outline</span>
+      <span class="material-icons text-red-500 text-5xl mb-3 notranslate" translate="no">error_outline</span>
       <p class="text-red-500 font-medium">{{ error }}</p>
       <button @click="volver" class="mt-6 px-6 py-2 bg-text-primary text-surface font-bold rounded-full shadow hover:opacity-90 transition">
         {{ t('common.back') }}
@@ -108,7 +108,7 @@ const getTripTypeLabel = (type: string) => {
           imgClass="w-full h-full object-cover" 
         />
         <div class="absolute bottom-3 left-3 bg-[var(--bg-primary)]/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold shadow-sm flex items-center gap-1">
-           <span class="material-icons text-sm" style="color: var(--active-color)">directions_bus</span>
+           <span class="material-icons text-sm notranslate" style="color: var(--active-color)" translate="no">directions_bus</span>
            {{ shuttle.vehicle_type }}
         </div>
       </div>
@@ -126,7 +126,7 @@ const getTripTypeLabel = (type: string) => {
            <div class="flex flex-col items-center px-4 shrink-0">
              <span class="text-xs text-[var(--text-secondary)] font-bold mb-1">{{ shuttle.estimated_duration }}</span>
              <div class="w-16 border-t-2 border-dashed border-border relative my-1">
-                 <span class="material-icons absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[var(--text-secondary)] bg-[var(--bg-secondary)] px-1 text-sm">east</span>
+                 <span class="material-icons absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[var(--text-secondary)] bg-[var(--bg-secondary)] px-1 text-sm notranslate" translate="no">east</span>
              </div>
            </div>
            
@@ -148,19 +148,19 @@ const getTripTypeLabel = (type: string) => {
  
         <div class="grid grid-cols-2 gap-4 pt-4 border-t border-border">
           <div class="flex flex-col gap-1">
-            <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm">schedule</span> {{ t('shuttle.departureTimes') }}</span>
+            <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm notranslate" translate="no">schedule</span> {{ t('shuttle.departureTimes') }}</span>
             <span class="font-semibold text-[var(--text-primary)] bg-[var(--bg-primary)] p-2 rounded-lg text-sm text-center border border-border">
               {{ shuttle.departure_times }}
             </span>
           </div>
           <div class="flex flex-col gap-1">
-            <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm">swap_horiz</span> {{ t('shuttle.tripType') }}</span>
+            <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm notranslate" translate="no">swap_horiz</span> {{ t('shuttle.tripType') }}</span>
             <span class="font-semibold text-[var(--text-primary)] bg-[var(--bg-primary)] p-2 rounded-lg text-sm text-center border border-border">
               {{ getTripTypeLabel(shuttle.trip_type) }}
             </span>
           </div>
           <div class="flex flex-col gap-1" v-if="shuttle.english_speaking">
-            <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm">g_translate</span> {{ t('shuttle.languages') }}</span>
+            <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold flex items-center gap-1"><span class="material-icons text-sm notranslate" translate="no">g_translate</span> {{ t('shuttle.languages') }}</span>
             <span class="font-semibold text-[var(--text-primary)] bg-[var(--bg-primary)] p-2 rounded-lg text-sm text-center border border-border">
               Español · English
             </span>
@@ -197,7 +197,7 @@ const getTripTypeLabel = (type: string) => {
             class="flex justify-center items-center gap-2 p-3.5 bg-[#25D366] text-white rounded-xl font-bold hover:opacity-90 transition active:scale-95"
             @click="analyticsService.logEvent({ event_name: 'shuttle_contact', entity_type: 'shuttle', entity_id: shuttle.id, entity_name: shuttle.company_name || 'shuttle', properties: { action: 'whatsapp' } })"
           >
-            <span class="material-icons">chat</span>
+            <span class="material-icons notranslate" translate="no">chat</span>
             {{ t('shuttle.bookWhatsapp') }}
           </a>
           
@@ -206,7 +206,7 @@ const getTripTypeLabel = (type: string) => {
             class="flex justify-center items-center gap-2 p-3.5 bg-[var(--bg-primary)] text-[var(--text-primary)] rounded-xl font-bold hover:bg-[var(--hover-bg)] transition active:scale-95 border border-border"
             @click="analyticsService.logEvent({ event_name: 'shuttle_contact', entity_type: 'shuttle', entity_id: shuttle.id, entity_name: shuttle.company_name || 'shuttle', properties: { action: 'call' } })"
           >
-            <span class="material-icons">phone_in_talk</span>
+            <span class="material-icons notranslate" translate="no">phone_in_talk</span>
             {{ t('shuttle.callOperator') }}
           </a>
         </div>

@@ -204,7 +204,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
   <div class="admin-editor-view">
     <div class="nexus-admin-header">
       <button class="back-btn" @click="router.back()">
-        <span class="material-icons">arrow_back</span>
+        <span class="material-icons notranslate" translate="no">arrow_back</span>
       </button>
       <h1>{{ isEditing ? 'Editar Actividad' : 'Nueva Actividad' }}</h1>
     </div>
@@ -213,7 +213,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
       <!-- FORM PANEL -->
       <section class="form-panel nexus-glass">
         <div class="section-title">
-          <span class="material-icons">storefront</span>
+          <span class="material-icons notranslate" translate="no">storefront</span>
           <h2>Datos de la Actividad</h2>
         </div>
 
@@ -228,7 +228,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               <div class="file-upload-wrapper">
                 <input type="file" @change="handleImageChange" accept="image/*" id="file-input">
                 <label for="file-input" class="file-label">
-                  <span class="material-icons">cloud_upload</span>
+                  <span class="material-icons notranslate" translate="no">cloud_upload</span>
                   {{ selectedFileName || 'SELECCIONAR FOTO' }}
                 </label>
               </div>
@@ -360,7 +360,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                 @change="handleGalleryFiles"
               >
               <label for="gallery-input" class="gallery-upload-label">
-                <span class="material-icons" style="font-size:36px">add_photo_alternate</span>
+                <span class="material-icons notranslate" style="font-size:36px" translate="no">add_photo_alternate</span>
                 <span>Agregar fotos a la galería</span>
                 <span style="font-size:0.75rem; color: #fee715; margin-top: 4px;">
                   💡 <strong>Mejor visual:</strong> Usa formato horizontal / apaisado (16:9) como <strong>1200x675px</strong>.
@@ -378,7 +378,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               >
                 <img :src="src" alt="Foto galeria" />
                 <button class="thumb-remove" @click="removeGalleryItem(idx)" type="button">
-                  <span class="material-icons">close</span>
+                  <span class="material-icons notranslate" translate="no">close</span>
                 </button>
               </div>
             </div>
@@ -386,7 +386,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
           </div>
 
           <button class="deploy-btn" :disabled="isLoading" @click="saveBusiness">
-            <span class="material-icons">{{ isLoading ? 'sync' : 'save' }}</span>
+            <span class="material-icons notranslate" translate="no">{{ isLoading ? 'sync' : 'save' }}</span>
             {{ isLoading ? 'GUARDANDO...' : 'GUARDAR ACTIVIDAD' }}
           </button>
           
@@ -397,7 +397,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
       <!-- PREVIEW PANEL -->
       <section class="preview-panel">
         <div class="section-title white">
-          <span class="material-icons">visibility</span>
+          <span class="material-icons notranslate" translate="no">visibility</span>
           <h2>Visualización en App</h2>
         </div>
 
@@ -418,9 +418,9 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               </section>
 
               <div class="pills-row-preview">
-                <div class="pill" v-if="businessForm.area"><span class="material-icons">location_on</span> {{ businessForm.area }}</div>
-                <div class="pill" v-if="businessForm.schedule"><span class="material-icons">schedule</span> {{ businessForm.schedule }}</div>
-                <div class="pill" v-if="businessForm.phone"><span class="material-icons">phone</span> {{ businessForm.phone }}</div>
+                <div class="pill" v-if="businessForm.area"><span class="material-icons notranslate" translate="no">location_on</span> {{ businessForm.area }}</div>
+                <div class="pill" v-if="businessForm.schedule"><span class="material-icons notranslate" translate="no">schedule</span> {{ businessForm.schedule }}</div>
+                <div class="pill" v-if="businessForm.phone"><span class="material-icons notranslate" translate="no">phone</span> {{ businessForm.phone }}</div>
               </div>
 
               <section class="biz-section">
@@ -458,17 +458,17 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                 <!-- Social links -->
                 <div class="social-links mt-4">
                   <button class="social-btn social-wa" v-if="businessForm.whatsapp">
-                     <span class="material-icons">chat</span> WhatsApp
+                     <span class="material-icons notranslate" translate="no">chat</span> WhatsApp
                   </button>
                   <button class="social-btn social-ig" v-if="businessForm.instagram">
-                     <span class="material-icons">photo_camera</span> Instagram
+                     <span class="material-icons notranslate" translate="no">photo_camera</span> Instagram
                   </button>
                 </div>
               </section>
 
               <!-- Sticky CTA -->
               <div class="cta-bar">
-                <button class="cta-map"><span class="material-icons">near_me</span> Ver en el Mapa</button>
+                <button class="cta-map"><span class="material-icons notranslate" translate="no">near_me</span> Ver en el Mapa</button>
               </div>
             </div>
           </div>

@@ -322,11 +322,11 @@ async function toggleCouponStatus(coupon: Coupon) {
 
 
         <button v-if="activeTab === 'businesses'" class="primary-btn" @click="openCreateBusinessModal">
-          <span class="material-icons">add</span>
+          <span class="material-icons notranslate" translate="no">add</span>
           Crear Actividad / Negocio
         </button>
         <button v-if="activeTab === 'shuttles'" class="primary-btn" @click="$router.push('/admin/shuttles')">
-          <span class="material-icons">rocket_launch</span>
+          <span class="material-icons notranslate" translate="no">rocket_launch</span>
           Nuevo Shuttle
         </button>
       </div>
@@ -335,11 +335,11 @@ async function toggleCouponStatus(coupon: Coupon) {
     <!-- Global Search Bar (Visible in Promos/Businesses) -->
     <div class="search-filter-bar">
         <div class="search-box">
-            <span class="material-icons">search</span>
+            <span class="material-icons notranslate" translate="no">search</span>
             <input v-model="searchQuery" type="text" :placeholder="activeTab === 'businesses' ? 'Buscar negocio o actividad...' : 'Buscar shuttle...'">
         </div>
         <div class="filter-box">
-            <span class="material-icons">filter_alt</span>
+            <span class="material-icons notranslate" translate="no">filter_alt</span>
             <select v-model="categoryFilter">
                 <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
             </select>
@@ -349,12 +349,12 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div v-if="activeTab === 'promotions'">
       <div class="coupons-section">
         <div v-if="isLoading" class="loading-state">
-          <span class="material-icons spin">refresh</span>
+          <span class="material-icons spin notranslate" translate="no">refresh</span>
           Cargando promociones...
         </div>
 
         <div v-else-if="coupons.length === 0" class="empty-state">
-          <span class="material-icons">sentiment_dissatisfied</span>
+          <span class="material-icons notranslate" translate="no">sentiment_dissatisfied</span>
           <p>No hay cupones creados aún.</p>
         </div>
 
@@ -378,7 +378,7 @@ async function toggleCouponStatus(coupon: Coupon) {
                       <div>
                         <strong>{{ coupon.title }}</strong>
                         <div class="business-tag">
-                          <span class="material-icons">store</span>
+                          <span class="material-icons notranslate" translate="no">store</span>
                           {{ coupon.business?.name || 'Comercio Local' }}
                         </div>
                       </div>
@@ -402,10 +402,10 @@ async function toggleCouponStatus(coupon: Coupon) {
                 <td class="text-center">
                   <div class="action-buttons justify-center">
                     <button class="icon-btn edit" @click="openEditModal(coupon)">
-                      <span class="material-icons">edit</span>
+                      <span class="material-icons notranslate" translate="no">edit</span>
                     </button>
                     <button class="icon-btn delete" @click="deleteCoupon(coupon.id)">
-                      <span class="material-icons">delete</span>
+                      <span class="material-icons notranslate" translate="no">delete</span>
                     </button>
                   </div>
                 </td>
@@ -419,7 +419,7 @@ async function toggleCouponStatus(coupon: Coupon) {
     <!-- Businesses Tab -->
     <div v-if="activeTab === 'businesses'">
       <div v-if="businesses.length === 0" class="empty-state">
-        <span class="material-icons">store_front</span>
+        <span class="material-icons notranslate" translate="no">store_front</span>
         <p>Aún no has registrado ningún negocio local o actividad.</p>
       </div>
       <div v-else class="table-card">
@@ -448,18 +448,18 @@ async function toggleCouponStatus(coupon: Coupon) {
               <td class="text-center"><span class="badge area-badge">{{ biz.area }}</span></td>
               <td class="text-center">
                 <div class="contact-info align-center">
-                  <span v-if="biz.phone"><span class="material-icons">phone</span> {{ biz.phone }}</span>
-                  <span v-if="biz.social_media" class="social-tag"><span class="material-icons">share</span> {{ biz.social_media }}</span>
+                  <span v-if="biz.phone"><span class="material-icons notranslate" translate="no">phone</span> {{ biz.phone }}</span>
+                  <span v-if="biz.social_media" class="social-tag"><span class="material-icons notranslate" translate="no">share</span> {{ biz.social_media }}</span>
                 </div>
               </td>
               <td class="address-cell text-center">{{ biz.address }}</td>
               <td class="text-center">
                 <div class="action-buttons justify-center">
                   <button class="icon-btn edit" @click="openEditBusinessModal(biz)">
-                    <span class="material-icons">edit</span>
+                    <span class="material-icons notranslate" translate="no">edit</span>
                   </button>
                   <button class="icon-btn delete" @click="deleteBusiness(biz.id)">
-                    <span class="material-icons">delete</span>
+                    <span class="material-icons notranslate" translate="no">delete</span>
                   </button>
                 </div>
               </td>
@@ -472,7 +472,7 @@ async function toggleCouponStatus(coupon: Coupon) {
     <!-- Shuttles Tab -->
     <div v-if="activeTab === 'shuttles'">
       <div v-if="shuttles.length === 0" class="empty-state">
-        <span class="material-icons">directions_bus</span>
+        <span class="material-icons notranslate" translate="no">directions_bus</span>
         <p>No hay shuttles turísticos registrados.</p>
       </div>
       <div v-else class="table-card">
@@ -495,7 +495,7 @@ async function toggleCouponStatus(coupon: Coupon) {
                     <div>
                       <strong>{{ shuttle.route_name }}</strong>
                       <div class="business-tag">
-                        <span class="material-icons">business</span>
+                        <span class="material-icons notranslate" translate="no">business</span>
                         {{ shuttle.company_name }}
                       </div>
                     </div>
@@ -517,7 +517,7 @@ async function toggleCouponStatus(coupon: Coupon) {
               <td class="text-center">
                 <div class="action-buttons justify-center">
                   <button class="icon-btn delete" @click="deleteShuttle(shuttle.id)">
-                    <span class="material-icons">delete</span>
+                    <span class="material-icons notranslate" translate="no">delete</span>
                   </button>
                 </div>
               </td>
@@ -535,7 +535,7 @@ async function toggleCouponStatus(coupon: Coupon) {
         <div class="modal-header">
           <h2>{{ isEditing ? 'Editar Cupón' : 'Nuevo Cupón' }}</h2>
           <button class="close-btn" @click="showModal = false">
-            <span class="material-icons">close</span>
+            <span class="material-icons notranslate" translate="no">close</span>
           </button>
         </div>
         

@@ -90,27 +90,27 @@ watch(() => props.isOpen, async (isOpen) => {
               />
             </div>
             <p v-if="busStop.address" class="stop-address">
-              <span class="material-icons text-sm">location_on</span>
+              <span class="material-icons text-sm notranslate" translate="no">location_on</span>
               {{ busStop.address }}
             </p>
           </div>
           <button class="close-btn" @click="emit('close')">
-             <span class="material-icons">close</span>
+             <span class="material-icons notranslate" translate="no">close</span>
           </button>
         </div>
 
         <!-- Amenities Chips -->
         <div v-if="busStop" class="amenities-container">
            <div v-if="busStop.has_shelter" class="amenity-chip" title="Shelter available">
-             <span class="material-icons md-16">roofing</span>
+             <span class="material-icons md-16 notranslate" translate="no">roofing</span>
              <span>Cubierta</span>
            </div>
            <div v-if="busStop.has_seating" class="amenity-chip" title="Seating available">
-             <span class="material-icons md-16">event_seat</span>
+             <span class="material-icons md-16 notranslate" translate="no">event_seat</span>
              <span>Asientos</span>
            </div>
            <div v-if="busStop.is_accessible" class="amenity-chip" title="Wheelchair accessible">
-             <span class="material-icons md-16">accessible</span>
+             <span class="material-icons md-16 notranslate" translate="no">accessible</span>
              <span>Accesible</span>
            </div>
         </div>
@@ -121,13 +121,13 @@ watch(() => props.isOpen, async (isOpen) => {
           <div class="arrivals-header">
             <h4 class="section-title">Próximos Buses</h4>
             <div v-if="!isLoading" class="gps-badge" :class="hasGps ? 'gps-on' : 'gps-off'">
-              <span class="material-icons md-16">{{ hasGps ? 'gps_fixed' : 'gps_off' }}</span>
+              <span class="material-icons md-16 notranslate" translate="no">{{ hasGps ? 'gps_fixed' : 'gps_off' }}</span>
               <span>{{ hasGps ? 'Tiempo real' : 'Horario' }}</span>
             </div>
           </div>
           
           <div v-if="isLoading" class="loading-state">
-            <span class="material-icons spin">refresh</span>
+            <span class="material-icons spin notranslate" translate="no">refresh</span>
             <p>Obteniendo horarios...</p>
           </div>
 
@@ -139,7 +139,7 @@ watch(() => props.isOpen, async (isOpen) => {
               :style="{ animationDelay: `${index * 0.07}s` }"
             >
               <div class="route-info">
-                <span class="material-icons bus-icon">directions_bus</span>
+                <span class="material-icons bus-icon notranslate" translate="no">directions_bus</span>
                 <div class="route-texts">
                   <span class="route-name">{{ arrival.routeName }}</span>
                   <span class="departure-hint">Sale: {{ formatTo12Hour(arrival.departureTime) }}</span>
@@ -162,7 +162,7 @@ watch(() => props.isOpen, async (isOpen) => {
           </div>
 
           <div v-else class="empty-state">
-            <span class="material-icons">schedule</span>
+            <span class="material-icons notranslate" translate="no">schedule</span>
             <p>Sin servicio disponible en este momento</p>
             <span class="empty-hint">Prueba más tarde o revisa el horario completo</span>
           </div>
@@ -171,11 +171,11 @@ watch(() => props.isOpen, async (isOpen) => {
         <!-- Footer / Actions -->
         <div class="modal-footer">
           <button class="action-btn secondary" @click="startInternalNavigation">
-            <span class="material-icons md-18">navigation</span>
+            <span class="material-icons md-18 notranslate" translate="no">navigation</span>
             Cómo llegar
           </button>
           <button class="action-btn primary" @click="loadArrivals">
-            <span class="material-icons md-18">refresh</span>
+            <span class="material-icons md-18 notranslate" translate="no">refresh</span>
             Actualizar
           </button>
         </div>

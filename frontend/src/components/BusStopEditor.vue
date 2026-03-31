@@ -35,7 +35,7 @@
                 Lat: {{ formData.latitude.toFixed(6) }}, Lon: {{ formData.longitude.toFixed(6) }}
             </div>
             <button @click="getCurrentLocation" class="gps-button" :disabled="isLoadingGps">
-                <span class="material-icons">my_location</span>
+                <span class="material-icons notranslate" translate="no">my_location</span>
                 {{ isLoadingGps ? 'Localizando...' : 'Usar GPS Preciso' }}
             </button>
         </div>

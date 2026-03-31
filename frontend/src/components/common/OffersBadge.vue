@@ -8,7 +8,7 @@ defineProps<{
   <div class="offers-container" :class="{ 'is-close': isClose }">
     <div class="loader">
       <div class="box">
-        <span class="material-icons offer-icon">{{ isClose ? 'close' : 'local_offer' }}</span>
+        <span class="material-icons offer-icon notranslate" translate="no">{{ isClose ? 'close' : 'local_offer' }}</span>
       </div>
       <!-- Anillos de energía flotantes -->
       <div class="energy-ring"></div>

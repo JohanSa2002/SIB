@@ -58,7 +58,7 @@ const handleRegister = async () => {
   <div class="register-form-content">
     <div v-if="isSuccess" class="success-wrap">
       <div class="glow-circle">
-        <span class="material-icons">check_circle</span>
+        <span class="material-icons notranslate" translate="no">check_circle</span>
       </div>
       <h2>¡Bienvenido!</h2>
       <p>Tu cuenta ha sido creada exitosamente.</p>
@@ -77,7 +77,7 @@ const handleRegister = async () => {
         <div class="field-container">
           <label>{{ t('auth.fullNameLabel') }}</label>
           <div class="input-inner">
-            <span class="material-icons i-icon">badge</span>
+            <span class="material-icons i-icon notranslate" translate="no">badge</span>
             <input
               v-model="fullName"
               type="text"
@@ -90,7 +90,7 @@ const handleRegister = async () => {
         <div class="field-container">
           <label>{{ t('auth.emailLabel') }}</label>
           <div class="input-inner">
-            <span class="material-icons i-icon">mail_outline</span>
+            <span class="material-icons i-icon notranslate" translate="no">mail_outline</span>
             <input
               v-model="email"
               type="email"
@@ -103,7 +103,7 @@ const handleRegister = async () => {
         <div class="field-container">
           <label>{{ t('auth.passLabel') }}</label>
           <div class="input-inner">
-            <span class="material-icons i-icon">lock_outline</span>
+            <span class="material-icons i-icon notranslate" translate="no">lock_outline</span>
             <input
               v-model="password"
               :type="showPassword ? 'text' : 'password'"
@@ -112,7 +112,7 @@ const handleRegister = async () => {
               minlength="8"
             />
             <button type="button" class="eye-btn" @click="showPassword = !showPassword">
-              <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+              <span class="material-icons notranslate" translate="no">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
             </button>
           </div>
         </div>
@@ -129,7 +129,7 @@ const handleRegister = async () => {
       <!-- Error UI -->
       <Transition name="shake">
         <div v-if="errorMessage" class="error-toast">
-          <span class="material-icons">warning_amber</span>
+          <span class="material-icons notranslate" translate="no">warning_amber</span>
           <span>{{ errorMessage }}</span>
         </div>
       </Transition>
@@ -137,7 +137,7 @@ const handleRegister = async () => {
       <button type="submit" class="submit-action" :disabled="isLoading">
         <span v-if="isLoading" class="loader-white"></span>
         <span v-else>{{ t('auth.registerTab') }}</span>
-        <span v-if="!isLoading" class="material-icons">person_add_alt</span>
+        <span v-if="!isLoading" class="material-icons notranslate" translate="no">person_add_alt</span>
       </button>
 
       <div class="switch-footer">

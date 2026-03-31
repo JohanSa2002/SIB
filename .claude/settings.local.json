@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /c/Users/2002s/Documents/sibu2.0 -name .cursorrules -o -name *.mdc)"
+    ]
+  }
+}

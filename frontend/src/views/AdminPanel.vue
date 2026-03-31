@@ -10,19 +10,19 @@
       <!-- Sector: Inteligencia y Control -->
       <section class="admin-section">
         <div class="section-header">
-          <span class="material-icons">insights</span>
+          <span class="material-icons notranslate" translate="no">insights</span>
           <h2>Inteligencia y Control</h2>
         </div>
         <div class="category-grid">
           <div class="action-card" @click="router.push('/admin/analytics')">
-            <div class="card-icon"><span class="material-icons">analytics</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">analytics</span></div>
             <div class="card-content">
               <h3>Análisis</h3>
               <p>Métricas en tiempo real.</p>
             </div>
           </div>
           <div class="action-card" @click="router.push('/admin/reports')">
-            <div class="card-icon"><span class="material-icons">report_problem</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">report_problem</span></div>
             <div class="card-content">
               <h3>Reportes</h3>
               <p>Incidencias de usuarios.</p>
@@ -34,26 +34,26 @@
       <!-- Sector: Infraestructura de Transporte -->
       <section class="admin-section">
         <div class="section-header">
-          <span class="material-icons">settings_input_component</span>
+          <span class="material-icons notranslate" translate="no">settings_input_component</span>
           <h2>Infraestructura</h2>
         </div>
         <div class="category-grid">
           <div class="action-card" @click="router.push('/admin/routes')">
-            <div class="card-icon"><span class="material-icons">navigation</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">navigation</span></div>
             <div class="card-content">
               <h3>Rutas</h3>
               <p>Gestión de trayectos.</p>
             </div>
           </div>
           <div class="action-card" @click="router.push('/admin/bus-stops')">
-            <div class="card-icon"><span class="material-icons">location_on</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">location_on</span></div>
             <div class="card-content">
               <h3>Paradas</h3>
               <p>Puntos de abordaje.</p>
             </div>
           </div>
           <div class="action-card" @click="router.push('/admin/schedules')">
-            <div class="card-icon"><span class="material-icons">schedule</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">schedule</span></div>
             <div class="card-content">
               <h3>Horarios</h3>
               <p>Frecuencias y salidas.</p>
@@ -65,12 +65,12 @@
       <!-- Sector: Flota y Servicios -->
       <section class="admin-section">
         <div class="section-header">
-          <span class="material-icons">delivery_dining</span>
+          <span class="material-icons notranslate" translate="no">delivery_dining</span>
           <h2>Flota y Servicios</h2>
         </div>
         <div class="category-grid">
           <div class="action-card" @click="router.push('/admin/shuttles')">
-            <div class="card-icon"><span class="material-icons">airport_shuttle</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">airport_shuttle</span></div>
             <div class="card-content">
               <h3>Shuttles</h3>
               <p>Viajes turísticos.</p>
@@ -78,7 +78,7 @@
           </div>
 
           <div class="action-card" @click="router.push('/admin/drivers')">
-            <div class="card-icon"><span class="material-icons">badge</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">badge</span></div>
             <div class="card-content">
               <h3>Conductores</h3>
               <p>Gestión de personal.</p>
@@ -90,19 +90,19 @@
       <!-- Sector: Comercial -->
       <section class="admin-section">
         <div class="section-header">
-          <span class="material-icons">hub</span>
+          <span class="material-icons notranslate" translate="no">hub</span>
           <h2>Ecosistema Comercial</h2>
         </div>
         <div class="category-grid">
           <div class="action-card promoter-card" @click="router.push('/promoter')">
-            <div class="card-icon"><span class="material-icons">storefront</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">storefront</span></div>
             <div class="card-content">
               <h3>Negocios</h3>
               <p>Promos y locales.</p>
             </div>
           </div>
           <div class="action-card promoter-card" @click="router.push('/promoter')">
-            <div class="card-icon"><span class="material-icons">local_activity</span></div>
+            <div class="card-icon"><span class="material-icons notranslate" translate="no">local_activity</span></div>
             <div class="card-content">
               <h3>Actividades</h3>
               <p>Experiencias y tours.</p>

@@ -163,7 +163,7 @@ function resetFilters() {
 
       <!-- Búsqueda -->
       <div class="search-wrap">
-        <span class="material-icons search-icon">search</span>
+        <span class="material-icons search-icon notranslate" translate="no">search</span>
         <input
           v-model="searchQuery"
           type="text"
@@ -171,7 +171,7 @@ function resetFilters() {
           :placeholder="t('discover.searchPlaceholder')"
         />
         <button v-if="searchQuery" class="search-clear" @click="searchQuery = ''">
-          <span class="material-icons">close</span>
+          <span class="material-icons notranslate" translate="no">close</span>
         </button>
       </div>
     </header>
@@ -181,24 +181,24 @@ function resetFilters() {
       <div class="filters-row">
         <!-- Filtro Categoría -->
         <div class="filter-select-wrap">
-          <span class="material-icons filter-icon">category</span>
+          <span class="material-icons filter-icon notranslate" translate="no">category</span>
           <select v-model="selectedCategory" class="filter-select">
             <option v-for="cat in categories" :key="cat" :value="cat">
               {{ catEmoji(cat) }} {{ catName(cat) }}
             </option>
           </select>
-          <span class="material-icons select-arrow">expand_more</span>
+          <span class="material-icons select-arrow notranslate" translate="no">expand_more</span>
         </div>
 
         <!-- Filtro Área -->
         <div class="filter-select-wrap">
-          <span class="material-icons filter-icon">location_on</span>
+          <span class="material-icons filter-icon notranslate" translate="no">location_on</span>
           <select v-model="selectedArea" class="filter-select">
             <option v-for="area in areas" :key="area" :value="area">
               {{ area === 'Todas' ? t('discover.allAreas') : area }}
             </option>
           </select>
-          <span class="material-icons select-arrow">expand_more</span>
+          <span class="material-icons select-arrow notranslate" translate="no">expand_more</span>
         </div>
       </div>
     </div>
@@ -209,10 +209,10 @@ function resetFilters() {
     </div>
 
     <div v-else-if="error" class="state-center">
-      <span class="material-icons error-icon">error_outline</span>
+      <span class="material-icons error-icon notranslate" translate="no">error_outline</span>
       <p class="error-text">{{ error }}</p>
       <button class="cta-btn" @click="loadBusinesses()">
-        <span class="material-icons">refresh</span>
+        <span class="material-icons notranslate" translate="no">refresh</span>
         {{ t('common.retry') }}
       </button>
     </div>
@@ -227,7 +227,7 @@ function resetFilters() {
               {{ t('discover.results', { count: filteredBusinesses.length }) }}
             </span>
             <button class="reset-btn" @click="resetFilters">
-              <span class="material-icons">refresh</span>
+              <span class="material-icons notranslate" translate="no">refresh</span>
               {{ t('common.clear') }}
             </button>
           </div>
@@ -253,7 +253,7 @@ function resetFilters() {
             </div>
 
             <div v-else class="empty-state">
-              <span class="material-icons empty-icon">search_off</span>
+              <span class="material-icons empty-icon notranslate" translate="no">search_off</span>
               <h2 class="empty-title">{{ t('discover.noResults') }}</h2>
               <p class="empty-sub">{{ t('discover.noResultsDesc') }}</p>
             </div>
@@ -300,7 +300,7 @@ function resetFilters() {
             </div>
 
             <div v-if="businesses.length === 0" class="empty-state">
-              <span class="material-icons empty-icon">storefront</span>
+              <span class="material-icons empty-icon notranslate" translate="no">storefront</span>
               <h2 class="empty-title">{{ t('discover.empty') }}</h2>
               <p class="empty-sub">{{ t('discover.emptyDesc') }}</p>
             </div>

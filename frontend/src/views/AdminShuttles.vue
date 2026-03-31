@@ -104,7 +104,7 @@ async function saveShuttle() {
   <div class="admin-shuttles-view">
     <div class="nexus-admin-header">
       <button class="back-btn" @click="router.push('/admin')">
-        <span class="material-icons">arrow_back</span>
+        <span class="material-icons notranslate" translate="no">arrow_back</span>
       </button>
       <h1>Generador de Shuttles Turísticos</h1>
       <div class="header-status">ID: SHUTTLE-MARK-I</div>
@@ -114,7 +114,7 @@ async function saveShuttle() {
       <!-- FORM PANEL -->
       <section class="form-panel nexus-glass">
         <div class="section-title">
-          <span class="material-icons">edit_note</span>
+          <span class="material-icons notranslate" translate="no">edit_note</span>
           <h2>Datos del Servicio</h2>
         </div>
 
@@ -129,7 +129,7 @@ async function saveShuttle() {
               <div class="file-upload-wrapper">
                 <input type="file" @change="handleImageChange" accept="image/*" id="file-input" />
                 <label for="file-input" class="file-label">
-                  <span class="material-icons">cloud_upload</span>
+                  <span class="material-icons notranslate" translate="no">cloud_upload</span>
                   {{ selectedFileName || 'SELECCIONAR IMAGEN' }}
                 </label>
                 <p class="upload-hint">Recomendado: 1200x900px (4:3)</p>
@@ -211,7 +211,7 @@ async function saveShuttle() {
           <div class="form-group">
             <label class="toggle-container">
               <div class="toggle-text">
-                <span class="material-icons">translate</span>
+                <span class="material-icons notranslate" translate="no">translate</span>
                 <span>¿Habla Inglés? (Bilingüe)</span>
               </div>
               <div class="nexus-switch">
@@ -222,7 +222,7 @@ async function saveShuttle() {
           </div>
 
           <button class="deploy-btn" :disabled="isLoading" @click="saveShuttle">
-            <span class="material-icons">{{ isLoading ? 'sync' : 'rocket_launch' }}</span>
+            <span class="material-icons notranslate" translate="no">{{ isLoading ? 'sync' : 'rocket_launch' }}</span>
             {{ isLoading ? 'PROCESANDO...' : 'PUBLICAR EN SIB' }}
           </button>
           
@@ -233,7 +233,7 @@ async function saveShuttle() {
       <!-- PREVIEW PANEL -->
       <section class="preview-panel">
         <div class="section-title white">
-          <span class="material-icons">visibility</span>
+          <span class="material-icons notranslate" translate="no">visibility</span>
           <h2>Previsualización en Directo</h2>
         </div>
 
@@ -244,7 +244,7 @@ async function saveShuttle() {
             <div class="shuttle-main-info">
               <div class="shuttle-header-mini">
                 <div class="company-badge">
-                  <span class="material-icons">business</span>
+                  <span class="material-icons notranslate" translate="no">business</span>
                   {{ shuttleForm.company_name }}
                 </div>
                 <div class="price-pill">
@@ -256,17 +256,17 @@ async function saveShuttle() {
 
               <div class="shuttle-route-compact">
                 <span class="route-text">{{ shuttleForm.origin }}</span>
-                <span class="material-icons route-arrow">arrow_forward</span>
+                <span class="material-icons route-arrow notranslate" translate="no">arrow_forward</span>
                 <span class="route-text">{{ shuttleForm.destination }}</span>
               </div>
 
               <div class="shuttle-tags">
                 <div class="vehicle-tag-mini">
-                  <span class="material-icons">directions_bus</span>
+                  <span class="material-icons notranslate" translate="no">directions_bus</span>
                   {{ shuttleForm.vehicle_type }}
                 </div>
                 <div class="expand-indicator">
-                  <span class="material-icons">expand_less</span>
+                  <span class="material-icons notranslate" translate="no">expand_less</span>
                 </div>
               </div>
             </div>
@@ -277,21 +277,21 @@ async function saveShuttle() {
 
               <div class="shuttle-body">
                 <div class="info-row">
-                  <span class="material-icons">schedule</span>
+                  <span class="material-icons notranslate" translate="no">schedule</span>
                   <div>
                     <p class="label">DURACIÓN ESTIMADA</p>
                     <p class="value">{{ shuttleForm.estimated_duration }}</p>
                   </div>
                 </div>
                 <div class="info-row">
-                  <span class="material-icons">event</span>
+                  <span class="material-icons notranslate" translate="no">event</span>
                   <div>
                     <p class="label">SALIDAS</p>
                     <p class="value">{{ shuttleForm.departure_times }}</p>
                   </div>
                 </div>
                 <div class="info-row" v-if="shuttleForm.english_speaking">
-                  <span class="material-icons">g_translate</span>
+                  <span class="material-icons notranslate" translate="no">g_translate</span>
                   <div>
                     <p class="label">IDIOMA</p>
                     <p class="value">Español · English</p>
@@ -311,7 +311,7 @@ async function saveShuttle() {
                   <span class="price-label-big">por persona</span>
                 </div>
                 <div class="price-row-secondary" v-if="shuttleForm.price_private_trip">
-                  <span class="material-icons price-icon-secondary">directions_car</span>
+                  <span class="material-icons price-icon-secondary notranslate" translate="no">directions_car</span>
                   <span class="price-amount-secondary">${{ shuttleForm.price_private_trip }}</span>
                   <span class="price-label-secondary">viaje privado</span>
                 </div>
@@ -320,7 +320,7 @@ async function saveShuttle() {
               <!-- Botones de contacto -->
               <div class="contact-buttons-preview">
                 <button class="btn-whatsapp-preview">
-                  <span class="material-icons">chat</span>
+                  <span class="material-icons notranslate" translate="no">chat</span>
                   WhatsApp
                 </button>
               </div>

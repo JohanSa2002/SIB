@@ -37,7 +37,7 @@ const toggleAuth = () => {
       <!-- Top Navigation -->
       <nav class="auth-nav">
         <button @click="router.push('/map')" class="glass-btn back-btn">
-          <span class="material-icons">arrow_back</span>
+          <span class="material-icons notranslate" translate="no">arrow_back</span>
           <span>{{ t('auth.back') }}</span>
         </button>
       </nav>
@@ -50,15 +50,15 @@ const toggleAuth = () => {
           <p class="brand-tagline">{{ t('auth.brandingSubtitle') }}</p>
           <div class="brand-features">
             <div class="feature-item">
-              <span class="material-icons">directions_bus</span>
+              <span class="material-icons notranslate" translate="no">directions_bus</span>
               <span>Rutas en tiempo real</span>
             </div>
             <div class="feature-item">
-              <span class="material-icons">payments</span>
+              <span class="material-icons notranslate" translate="no">payments</span>
               <span>Ofertas exclusivas</span>
             </div>
             <div class="feature-item">
-              <span class="material-icons">location_on</span>
+              <span class="material-icons notranslate" translate="no">location_on</span>
               <span>Paradas inteligentes</span>
             </div>
           </div>

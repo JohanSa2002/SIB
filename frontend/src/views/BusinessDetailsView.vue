@@ -169,11 +169,11 @@ const hasSocials = computed(() =>
 
   <!-- ── ERROR ── -->
   <div v-else-if="fetchError" class="state-full">
-    <span class="material-icons state-icon">wifi_off</span>
+    <span class="material-icons state-icon notranslate" translate="no">wifi_off</span>
     <h3 class="state-title">{{ t('business.offlineTitle') }}</h3>
     <p class="state-sub">{{ t('business.offlineDesc') }}</p>
     <button class="btn-retry" @click="fetchData">
-      <span class="material-icons">refresh</span>
+      <span class="material-icons notranslate" translate="no">refresh</span>
       {{ t('common.retry') }}
     </button>
   </div>
@@ -196,7 +196,7 @@ const hasSocials = computed(() =>
 
       <!-- Top controls -->
       <button class="hero-btn hero-back" @click="goBack" :aria-label="t('common.back')">
-        <span class="material-icons">arrow_back</span>
+        <span class="material-icons notranslate" translate="no">arrow_back</span>
       </button>
       <div class="hero-fav">
         <FavoriteButton
@@ -238,7 +238,7 @@ const hasSocials = computed(() =>
             :target="pill.href ? '_blank' : undefined"
             :rel="pill.href ? 'noopener noreferrer' : undefined"
           >
-            <span class="material-icons pill-icon">{{ pill.icon }}</span>
+            <span class="material-icons pill-icon notranslate" translate="no">{{ pill.icon }}</span>
             <span class="pill-text">{{ pill.text }}</span>
           </a>
         </div>
@@ -275,10 +275,10 @@ const hasSocials = computed(() =>
         <!-- Nav arrows (only if >1 image) -->
         <template v-if="galleryImages.length > 1">
           <button class="car-arrow car-arrow-left" @click="prevSlide" :aria-label="t('business.previous')">
-            <span class="material-icons">chevron_left</span>
+            <span class="material-icons notranslate" translate="no">chevron_left</span>
           </button>
           <button class="car-arrow car-arrow-right" @click="nextSlide" :aria-label="t('business.next')">
-            <span class="material-icons">chevron_right</span>
+            <span class="material-icons notranslate" translate="no">chevron_right</span>
           </button>
 
           <!-- Dots -->
@@ -353,7 +353,7 @@ const hasSocials = computed(() =>
           class="social-btn social-maps"
           @click="openMaps"
         >
-          <span class="material-icons social-maps-icon">place</span>
+          <span class="material-icons social-maps-icon notranslate" translate="no">place</span>
           <span class="social-label">Google Maps</span>
         </button>
 
@@ -399,7 +399,7 @@ const hasSocials = computed(() =>
         class="cta-map"
         @click="openMaps"
       >
-        <span class="material-icons">near_me</span>
+        <span class="material-icons notranslate" translate="no">near_me</span>
         {{ t('business.viewMap') }}
       </button>
       <button
@@ -407,7 +407,7 @@ const hasSocials = computed(() =>
         class="cta-call"
         @click="callPhone"
       >
-        <span class="material-icons">phone</span>
+        <span class="material-icons notranslate" translate="no">phone</span>
         {{ t('business.call') }}
       </button>
     </div>

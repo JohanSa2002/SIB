@@ -25,7 +25,7 @@
           <div class="sib-header-plain">
             <div class="user-profile-optimized">
               <div class="user-avatar-main">
-                <span class="material-icons user-icon-accent">person</span>
+                <span class="material-icons user-icon-accent notranslate" translate="no">person</span>
                 <div v-if="authStore.isAuthenticated" class="status-dot-active"></div>
               </div>
               <div class="user-info-text">
@@ -39,11 +39,11 @@
             <div v-if="authStore.isAdmin || authStore.isDriver || authStore.isPromoter" class="sidebar-group">
               <div class="group-label">{{ t('menu.management') }}</div>
               <div v-if="authStore.isAdmin" class="sidebar-link" @click="navigateTo('/admin')">
-                <span class="material-icons">shield_person</span>
+                <span class="material-icons notranslate" translate="no">shield_person</span>
                 <span class="link-text">{{ t('menu.adminPanel') }}</span>
               </div>
               <div v-if="authStore.isDriver && !authStore.isAdmin" class="sidebar-link" @click="navigateTo('/driver')">
-                <span class="material-icons">minor_crash</span>
+                <span class="material-icons notranslate" translate="no">minor_crash</span>
                 <span class="link-text">{{ t('menu.driverPanel') }}</span>
               </div>
             </div>
@@ -51,24 +51,24 @@
             <div v-if="!authStore.isAdmin" class="sidebar-group">
               <div class="group-label">{{ t('menu.operations') }}</div>
               <div class="sidebar-link" @click="navigateTo('/favorites')">
-                <span class="material-icons">favorite</span>
+                <span class="material-icons notranslate" translate="no">favorite</span>
                 <span class="link-text">{{ t('menu.favorites') }}</span>
               </div>
               <div class="sidebar-link" @click="toggleLanguage">
-                <span class="material-icons">translate</span>
+                <span class="material-icons notranslate" translate="no">translate</span>
                 <span class="link-text">{{ t('menu.translate') }}</span>
               </div>
             </div>
 
               <div class="sidebar-link theme-toggle-row" @click="themeStore.toggleDarkMode">
-                <span class="material-icons">{{ themeStore.isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
+                <span class="material-icons notranslate" translate="no">{{ themeStore.isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
                 <span class="link-text">{{ themeStore.isDarkMode ? t('menu.lightMode') : t('menu.darkMode') }}</span>
               </div>
 
             <div v-if="!authStore.isAdmin" class="sidebar-group">
               <div class="group-label">{{ t('menu.support') }}</div>
               <div class="sidebar-link report-link-solid" @click="openReportModal">
-                <span class="material-icons">report_problem</span>
+                <span class="material-icons notranslate" translate="no">report_problem</span>
                 <span class="link-text">{{ t('menu.sendReport') }}</span>
               </div>
             </div>
@@ -76,10 +76,10 @@
 
           <div class="sidebar-footer-fixed">
             <button v-if="!authStore.isAuthenticated" class="session-btn login-solid" @click="navigateTo('/login')">
-                <span class="material-icons">login</span> {{ t('menu.login') }}
+                <span class="material-icons notranslate" translate="no">login</span> {{ t('menu.login') }}
             </button>
             <button v-else class="session-btn logout-solid" @click="handleLogout">
-                <span class="material-icons">logout</span> {{ t('menu.logout') }}
+                <span class="material-icons notranslate" translate="no">logout</span> {{ t('menu.logout') }}
             </button>
             <div class="sib-tag-footer">SIB SYSTEM v1.2.0</div>
           </div>

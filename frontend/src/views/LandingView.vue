@@ -13,7 +13,7 @@
           </button>
           <button class="btn-glow" @click="launchApp">
             <span>Abrir app</span>
-            <span class="material-icons">arrow_forward</span>
+            <span class="material-icons notranslate" translate="no">arrow_forward</span>
           </button>
         </div>
       </div>
@@ -45,11 +45,11 @@
 
         <div class="hero__btns fade-in-up" style="animation-delay: 0.4s;">
           <button class="btn-primary" @click="launchApp">
-            <span class="material-icons">directions_bus</span>
+            <span class="material-icons notranslate" translate="no">directions_bus</span>
             Rastrear mi bus
           </button>
           <button class="btn-secondary" @click="scrollToInstall">
-            <span class="material-icons">help_outline</span>
+            <span class="material-icons notranslate" translate="no">help_outline</span>
             Instalación
           </button>
         </div>
@@ -62,7 +62,7 @@
         
         <div class="feature-card reveal">
           <div class="feature-card__icon-wrap cyan-glow">
-            <span class="material-icons feature-card__icon">my_location</span>
+            <span class="material-icons feature-card__icon notranslate" translate="no">my_location</span>
           </div>
           <h3 class="feature-card__title">Monitoreo Exacto</h3>
           <p class="feature-card__desc">Conoce la ubicación exacta de cada unidad y el tiempo real que tardará en llegar a tu parada. Se acabaron las esperas a ciegas.</p>
@@ -70,7 +70,7 @@
 
         <div class="feature-card reveal" style="transition-delay: 0.1s;">
           <div class="feature-card__icon-wrap yellow-glow">
-            <span class="material-icons feature-card__icon">local_offer</span>
+            <span class="material-icons feature-card__icon notranslate" translate="no">local_offer</span>
           </div>
           <h3 class="feature-card__title">Ofertas Locales</h3>
           <p class="feature-card__desc">Descubre negocios cerca de tu ruta y accede a descuentos exclusivos mientras esperas o viajas.</p>
@@ -78,7 +78,7 @@
 
         <div class="feature-card reveal" style="transition-delay: 0.2s;">
           <div class="feature-card__icon-wrap pink-glow">
-            <span class="material-icons feature-card__icon">bolt</span>
+            <span class="material-icons feature-card__icon notranslate" translate="no">bolt</span>
           </div>
           <h3 class="feature-card__title">Acceso Instantáneo</h3>
           <p class="feature-card__desc">Nuestra tecnología PWA la instala directo en tu pantalla de inicio en segundos, sin pasar por los molestos registros de la App Store.</p>
@@ -121,11 +121,11 @@
               </li>
               <li>
                 <div class="icard__step-num">2</div>
-                <div>Toca el botón <strong>Compartir</strong> <span class="material-icons step-inline-icon">ios_share</span></div>
+                <div>Toca el botón <strong>Compartir</strong> <span class="material-icons step-inline-icon notranslate" translate="no">ios_share</span></div>
               </li>
               <li>
                 <div class="icard__step-num">3</div>
-                <div>Selecciona <strong>Agregar a inicio</strong> <span class="material-icons step-inline-icon">add_box</span></div>
+                <div>Selecciona <strong>Agregar a inicio</strong> <span class="material-icons step-inline-icon notranslate" translate="no">add_box</span></div>
               </li>
             </ol>
           </div>
@@ -134,7 +134,7 @@
           <div class="icard reveal" style="transition-delay: 0.15s;">
             <div class="icard__header">
               <div class="icard__icon icard__icon--android">
-                <span class="material-icons">android</span>
+                <span class="material-icons notranslate" translate="no">android</span>
               </div>
               <div>
                 <h3 class="icard__device">Android</h3>
@@ -161,7 +161,7 @@
 
         <div class="install__footer reveal">
           <button class="btn-primary btn-primary--large" @click="launchApp">
-            <span class="material-icons">directions_bus</span>
+            <span class="material-icons notranslate" translate="no">directions_bus</span>
             Continuar a la Aplicación
           </button>
         </div>
