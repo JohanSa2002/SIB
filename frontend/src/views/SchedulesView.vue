@@ -239,7 +239,7 @@ onUnmounted(() => {
               {{ routeStore.isLoadingRoutes ? t('schedules.loadingRoutes') : (localSelectedRouteName || t('schedules.placeholder')) }}
             </span>
           </div>
-          <span class="material-icons trigger-arrow notranslate" :class="{ 'trigger-arrow--up': dropdownOpen } notranslate" translate="no">
+          <span class="material-icons trigger-arrow notranslate" :class="{ 'trigger-arrow--up': dropdownOpen }" translate="no">
             expand_more
           </span>
         </button>
