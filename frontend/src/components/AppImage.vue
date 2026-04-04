@@ -44,7 +44,7 @@ function handleLoad() {
   isLoaded.value = true
 }
 
-function handleError(e: Event) {
+function handleError(_e: Event) {
   isError.value = true
   isLoaded.value = true
 }
