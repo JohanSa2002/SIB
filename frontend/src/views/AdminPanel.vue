@@ -1,288 +1,284 @@
+<script setup lang="ts">
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+const sections = [
+  {
+    id: 'intel',
+    label: 'Inteligencia y Control',
+    icon: 'monitoring',
+    items: [
+      { icon: 'analytics', label: 'Análisis', desc: 'Métricas en tiempo real', route: '/admin/analytics', accent: '#fee715' },
+      { icon: 'report_problem', label: 'Reportes', desc: 'Incidencias de usuarios', route: '/admin/reports', accent: '#f87171' },
+    ]
+  },
+  {
+    id: 'infra',
+    label: 'Infraestructura',
+    icon: 'hub',
+    items: [
+      { icon: 'navigation', label: 'Rutas', desc: 'Gestión de trayectos', route: '/admin/routes', accent: '#60a5fa' },
+      { icon: 'location_on', label: 'Paradas', desc: 'Puntos de abordaje', route: '/admin/bus-stops', accent: '#34d399' },
+      { icon: 'schedule', label: 'Horarios', desc: 'Frecuencias y salidas', route: '/admin/schedules', accent: '#a78bfa' },
+    ]
+  },
+  {
+    id: 'fleet',
+    label: 'Flota y Servicios',
+    icon: 'directions_bus',
+    items: [
+      { icon: 'airport_shuttle', label: 'Shuttles', desc: 'Viajes turísticos', route: '/admin/shuttles', accent: '#fb923c' },
+      { icon: 'local_taxi', label: 'Taxis', desc: 'Directorio de conductores', route: '/admin/drivers', accent: '#fee715' },
+    ]
+  },
+  {
+    id: 'commercial',
+    label: 'Ecosistema Comercial',
+    icon: 'store',
+    items: [
+      { icon: 'storefront', label: 'Negocios', desc: 'Promos y locales', route: '/promoter', accent: '#f472b6' },
+      { icon: 'local_activity', label: 'Actividades', desc: 'Experiencias y tours', route: '/promoter', accent: '#fb923c' },
+    ]
+  },
+]
+</script>
+
 <template>
   <div class="admin-panel">
-    <div class="header-section">
-      <div class="badge">SISTEMA CENTRAL</div>
+    <!-- Header -->
+    <header class="panel-header">
+      <div class="header-badge">
+        <span class="material-icons notranslate" translate="no" aria-hidden="true">admin_panel_settings</span>
+        SISTEMA CENTRAL
+      </div>
       <h1>Panel de Control</h1>
-      <p class="subtitle">Ecosistema Administrativo SIB</p>
-    </div>
+      <p class="header-sub">SIBU — Administración</p>
+    </header>
 
-    <div class="dashboard-sections">
-      <!-- Sector: Inteligencia y Control -->
-      <section class="admin-section">
-        <div class="section-header">
-          <span class="material-icons notranslate" translate="no">insights</span>
-          <h2>Inteligencia y Control</h2>
+    <!-- Sections -->
+    <div class="sections">
+      <section
+        v-for="section in sections"
+        :key="section.id"
+        class="section"
+      >
+        <div class="section-label">
+          <span class="material-icons notranslate section-icon" translate="no" aria-hidden="true">{{ section.icon }}</span>
+          {{ section.label }}
         </div>
-        <div class="category-grid">
-          <div class="action-card" @click="router.push('/admin/analytics')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">analytics</span></div>
-            <div class="card-content">
-              <h3>Análisis</h3>
-              <p>Métricas en tiempo real.</p>
-            </div>
-          </div>
-          <div class="action-card" @click="router.push('/admin/reports')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">report_problem</span></div>
-            <div class="card-content">
-              <h3>Reportes</h3>
-              <p>Incidencias de usuarios.</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- Sector: Infraestructura de Transporte -->
-      <section class="admin-section">
-        <div class="section-header">
-          <span class="material-icons notranslate" translate="no">settings_input_component</span>
-          <h2>Infraestructura</h2>
-        </div>
-        <div class="category-grid">
-          <div class="action-card" @click="router.push('/admin/routes')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">navigation</span></div>
-            <div class="card-content">
-              <h3>Rutas</h3>
-              <p>Gestión de trayectos.</p>
+        <div class="cards-grid" role="list">
+          <button
+            v-for="item in section.items"
+            :key="item.route + item.label"
+            class="nav-card"
+            role="listitem"
+            :aria-label="item.label + ': ' + item.desc"
+            @click="router.push(item.route)"
+          >
+            <div class="card-icon-wrap" :style="{ '--card-accent': item.accent }">
+              <span class="material-icons notranslate" translate="no" aria-hidden="true">{{ item.icon }}</span>
             </div>
-          </div>
-          <div class="action-card" @click="router.push('/admin/bus-stops')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">location_on</span></div>
-            <div class="card-content">
-              <h3>Paradas</h3>
-              <p>Puntos de abordaje.</p>
+            <div class="card-text">
+              <span class="card-title">{{ item.label }}</span>
+              <span class="card-desc">{{ item.desc }}</span>
             </div>
-          </div>
-          <div class="action-card" @click="router.push('/admin/schedules')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">schedule</span></div>
-            <div class="card-content">
-              <h3>Horarios</h3>
-              <p>Frecuencias y salidas.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Sector: Flota y Servicios -->
-      <section class="admin-section">
-        <div class="section-header">
-          <span class="material-icons notranslate" translate="no">delivery_dining</span>
-          <h2>Flota y Servicios</h2>
-        </div>
-        <div class="category-grid">
-          <div class="action-card" @click="router.push('/admin/shuttles')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">airport_shuttle</span></div>
-            <div class="card-content">
-              <h3>Shuttles</h3>
-              <p>Viajes turísticos.</p>
-            </div>
-          </div>
-
-          <div class="action-card" @click="router.push('/admin/drivers')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">badge</span></div>
-            <div class="card-content">
-              <h3>Conductores</h3>
-              <p>Gestión de personal.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Sector: Comercial -->
-      <section class="admin-section">
-        <div class="section-header">
-          <span class="material-icons notranslate" translate="no">hub</span>
-          <h2>Ecosistema Comercial</h2>
-        </div>
-        <div class="category-grid">
-          <div class="action-card promoter-card" @click="router.push('/promoter')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">storefront</span></div>
-            <div class="card-content">
-              <h3>Negocios</h3>
-              <p>Promos y locales.</p>
-            </div>
-          </div>
-          <div class="action-card promoter-card" @click="router.push('/promoter')">
-            <div class="card-icon"><span class="material-icons notranslate" translate="no">local_activity</span></div>
-            <div class="card-content">
-              <h3>Actividades</h3>
-              <p>Experiencias y tours.</p>
-            </div>
-          </div>
+            <span class="material-icons notranslate card-chevron" translate="no" aria-hidden="true">chevron_right</span>
+          </button>
         </div>
       </section>
     </div>
   </div>
 </template>
 
-<script setup lang="ts">
-import { useRouter } from 'vue-router'
-const router = useRouter()
-</script>
-
 <style scoped>
 .admin-panel {
-  padding: 60px 24px 120px;
-  max-width: 1200px;
+  padding: 1.5rem 1rem 7rem;
+  max-width: 700px;
   margin: 0 auto;
-  min-height: 100vh;
 }
 
-.header-section {
+/* ── Header ── */
+.panel-header {
   text-align: center;
-  margin-bottom: 60px;
+  padding: 1.5rem 0 2.5rem;
 }
 
-.badge {
-  display: inline-block;
-  padding: 6px 14px;
-  background: rgba(254, 231, 21, 0.1);
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.875rem;
+  background: rgba(254, 231, 21, 0.08);
   color: var(--active-color);
-  border-radius: 100px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-  margin-bottom: 16px;
   border: 1px solid rgba(254, 231, 21, 0.2);
+  border-radius: 99px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.header-badge .material-icons {
+  font-size: 0.9375rem;
 }
 
 h1 {
-  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
   font-weight: 900;
   color: var(--text-primary);
   letter-spacing: -0.04em;
-  margin: 0;
+  margin: 0 0 0.25rem;
 }
 
-.subtitle {
+.header-sub {
   color: var(--text-secondary);
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  margin-top: 6px;
-  letter-spacing: 0.05em;
-}
-
-.dashboard-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
-}
-
-.admin-section {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  align-items: center; /* Centra el contenido de la sección */
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--active-color);
-  padding: 0 20px 12px;
-  border-bottom: 1px solid var(--border-color);
-  width: 100%;
-  max-width: 800px; /* Línea de división elegante y no tan larga */
-  justify-content: center;
-}
-
-.section-header .material-icons {
-  font-size: 1.2rem;
-}
-
-.section-header h2 {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 800;
+  letter-spacing: 0.06em;
   margin: 0;
-  color: var(--text-secondary);
+  text-transform: uppercase;
 }
 
-.category-grid {
+/* ── Sections ── */
+.sections {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center; /* ESTO CENTRA LAS TARJETAS */
-  gap: 24px;
-  width: 100%;
+  flex-direction: column;
+  gap: 2rem;
 }
 
-.action-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(12px);
-  border-radius: 24px;
-  padding: 24px 28px;
-  border: 1px solid var(--border-color);
-  cursor: pointer;
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.section-label {
   display: flex;
   align-items: center;
-  gap: 20px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  width: 340px; /* Ancho fijo para mantener la simetría */
-  min-height: 110px;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  padding: 0 0.25rem;
 }
 
-.action-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--active-color);
-  background: rgba(254, 231, 21, 0.03);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+.section-icon {
+  font-size: 0.9375rem;
+  color: var(--active-color);
 }
 
-.card-icon {
-  width: 52px;
-  height: 52px;
-  background: var(--bg-secondary);
-  border-radius: 16px;
+/* ── Cards ── */
+.cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nav-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  min-height: 64px;
+}
+
+.nav-card:focus-visible {
+  outline: 2px solid var(--active-color);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .nav-card:hover {
+    border-color: var(--card-accent, var(--active-color));
+    background: color-mix(in srgb, var(--card-accent, var(--active-color)) 6%, var(--card-bg));
+    transform: translateX(3px);
+  }
+
+  .nav-card:hover .card-chevron {
+    color: var(--card-accent, var(--active-color));
+    transform: translateX(3px);
+  }
+
+  .nav-card:hover .card-icon-wrap {
+    background: var(--card-accent, var(--active-color));
+    color: #101820;
+  }
+}
+
+.nav-card:active {
+  transform: scale(0.98);
+}
+
+.card-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card-accent, var(--active-color)) 12%, var(--bg-secondary));
+  color: var(--card-accent, var(--active-color));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.3s;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.action-card:hover .card-icon {
-  background: var(--active-color);
-  transform: rotate(-10deg);
+.card-icon-wrap .material-icons {
+  font-size: 1.25rem;
 }
 
-.card-icon .material-icons {
-  font-size: 24px;
-  color: var(--active-color);
+.card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
 }
 
-.action-card:hover .card-icon .material-icons {
-  color: #101820;
-}
-
-.card-content h3 {
-  margin: 0 0 4px;
-  font-size: 1.15rem;
-  font-weight: 800;
+.card-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: var(--text-primary);
+  line-height: 1.2;
 }
 
-.card-content p {
-  margin: 0;
+.card-desc {
+  font-size: 0.8125rem;
   color: var(--text-secondary);
-  font-size: 0.85rem;
-  line-height: 1.4;
+  font-weight: 500;
 }
 
-.promoter-card {
-  background: linear-gradient(135deg, rgba(254, 231, 21, 0.05) 0%, rgba(30, 41, 59, 0.2) 100%);
+.card-chevron {
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
-@media (max-width: 600px) {
-  .admin-panel { padding: 30px 16px 120px; }
-  .category-grid {
-    flex-direction: column;
-    align-items: center;
+/* ── Desktop: 2-col grid ── */
+@media (min-width: 560px) {
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.625rem;
   }
-  .action-card {
-    width: 100%;
-    max-width: 340px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-card,
+  .card-chevron,
+  .card-icon-wrap {
+    transition: none;
   }
-  .header-section { text-align: center; padding: 0; }
 }
 </style>

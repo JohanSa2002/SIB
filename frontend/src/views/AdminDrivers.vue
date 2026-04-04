@@ -1,168 +1,196 @@
 <template>
   <div class="admin-drivers">
-    <div class="header">
-      <button class="back-link" @click="router.push('/admin')">← Volver al Panel</button>
-      <h1>Gestión de Taxis</h1>
-      <div class="header-actions">
-        <button class="btn-primary" @click="openRegisterModal">
-          <span class="material-icons notranslate" translate="no">add</span>
-          Nuevo Taxi
-        </button>
-      </div>
+    <AdminPageHeader title="Taxis" subtitle="Directorio de conductores">
+      <button class="btn-add" @click="openRegisterModal" aria-label="Agregar nuevo taxi">
+        <span class="material-icons notranslate" translate="no" aria-hidden="true">add</span>
+        Nuevo taxi
+      </button>
+    </AdminPageHeader>
+
+    <!-- Loading -->
+    <div v-if="isLoading" class="state-center" aria-busy="true" aria-label="Cargando...">
+      <LoadingBranded message="Cargando conductores..." icon="local_taxi" />
     </div>
 
-    <div v-if="isLoading" class="loading">Cargando...</div>
-
-    <!-- Taxis Tab -->
-    <div v-else class="content">
-      <div v-if="taxis.length > 0" class="items-grid">
-        <div v-for="taxi in taxis" :key="taxi.id" class="item-card taxi-card">
-          <div class="card-header">
-            <div class="avatar">
-              <AppImage v-if="taxi.image_url" :src="taxi.image_url" type="taxi" alt="Taxi" />
-              <span v-else class="material-icons notranslate" translate="no">local_taxi</span>
-            </div>
-            <div class="info">
-              <h3>{{ taxi.owner_name }}</h3>
-              <p class="phone">📞 {{ taxi.phone_number }}</p>
-              <div class="badges">
-                <span class="badge plate">{{ taxi.license_plate }}</span>
-                <span class="badge" v-if="taxi.corregimiento">{{ taxi.corregimiento }}</span>
-                <span class="badge" v-if="taxi.vehicle_type">{{ taxi.vehicle_type }}</span>
-                <span v-if="taxi.english_speaking" class="badge english">🌐 Inglés</span>
-                <span v-if="taxi.is_accessible" class="badge accessible">♿ Accesible</span>
-              </div>
-              <div class="taxi-meta">
-                <span class="shifts-badges">
-                  <span
-                    v-for="s in (taxi.shifts?.length ? taxi.shifts : (taxi.shift ? [taxi.shift] : []))"
-                    :key="s"
-                    class="shift-pill"
-                  >{{ getShiftLabel(s) }}</span>
-                </span>
-                <span class="rating">⭐ {{ taxi.rating || 5.0 }}</span>
-                <span v-if="taxi.cooperative" class="cooperative">{{ taxi.cooperative }}</span>
-                <span :class="taxi.is_active ? 'status-active' : 'status-inactive'">
-                  {{ taxi.is_active ? '● Activo' : '○ Inactivo' }}
-                </span>
-              </div>
-            </div>
-            <div class="card-actions">
-              <button class="btn-icon" @click.stop="editTaxi(taxi)" title="Editar">
-                <span class="material-icons notranslate" translate="no">edit</span>
-              </button>
-              <button class="btn-icon delete" @click.stop="deleteTaxi(taxi)" title="Eliminar">
-                <span class="material-icons notranslate" translate="no">delete</span>
-              </button>
-            </div>
+    <!-- Grid -->
+    <div v-else-if="taxis.length > 0" class="taxis-grid" role="list" aria-label="Lista de taxis">
+      <article
+        v-for="taxi in taxis"
+        :key="taxi.id"
+        class="taxi-card glass-effect"
+        role="listitem"
+      >
+        <!-- Avatar + name -->
+        <div class="card-top">
+          <div class="avatar" aria-hidden="true">
+            <AppImage v-if="taxi.image_url" :src="taxi.image_url" type="taxi" alt="" />
+            <span v-else class="material-icons notranslate icon-filled" translate="no">local_taxi</span>
+          </div>
+          <div class="card-info">
+            <h3 class="driver-name">{{ taxi.owner_name }}</h3>
+            <a :href="`tel:${taxi.phone_number}`" class="phone-link">
+              <span class="material-icons notranslate" translate="no" aria-hidden="true">call</span>
+              {{ taxi.phone_number }}
+            </a>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn" @click.stop="editTaxi(taxi)" aria-label="Editar">
+              <span class="material-icons notranslate" translate="no" aria-hidden="true">edit</span>
+            </button>
+            <button class="icon-btn icon-btn--danger" @click.stop="deleteTaxi(taxi)" aria-label="Eliminar">
+              <span class="material-icons notranslate" translate="no" aria-hidden="true">delete</span>
+            </button>
           </div>
         </div>
-      </div>
-      <div v-else class="empty-state">
-        <span class="material-icons notranslate" translate="no">local_taxi</span>
-        <p>No hay taxis en el directorio</p>
-      </div>
+
+        <!-- Tags row -->
+        <div class="card-tags" aria-label="Detalles del taxi">
+          <span class="tag tag--plate">{{ taxi.license_plate }}</span>
+          <span v-if="taxi.corregimiento" class="tag">{{ taxi.corregimiento }}</span>
+          <span v-if="taxi.vehicle_type" class="tag">{{ taxi.vehicle_type }}</span>
+          <span v-if="taxi.english_speaking" class="tag tag--blue">EN</span>
+          <span v-if="taxi.is_accessible" class="tag tag--teal">♿</span>
+        </div>
+
+        <!-- Meta row -->
+        <div class="card-meta">
+          <div class="shift-pills" aria-label="Horarios">
+            <span
+              v-for="s in (taxi.shifts?.length ? taxi.shifts : (taxi.shift ? [taxi.shift] : []))"
+              :key="s"
+              class="shift-pill"
+            >{{ getShiftLabel(s) }}</span>
+          </div>
+          <div class="meta-right">
+            <span class="rating" aria-label="`Rating ${taxi.rating || 5}`">
+              <span class="material-icons notranslate icon-filled" translate="no" aria-hidden="true">star</span>
+              {{ (taxi.rating || 5).toFixed(1) }}
+            </span>
+            <span
+              class="status-dot"
+              :class="taxi.is_active ? 'status-dot--active' : 'status-dot--inactive'"
+              :aria-label="taxi.is_active ? 'Activo' : 'Inactivo'"
+            >
+              {{ taxi.is_active ? 'Activo' : 'Inactivo' }}
+            </span>
+          </div>
+        </div>
+      </article>
     </div>
 
-    <!-- Register/Edit Modal -->
-    <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
-      <div class="modal large">
-        <div class="modal-header">
-          <h2>{{ modalTitle }}</h2>
-          <button @click="closeModal">&times;</button>
-        </div>
-        
-        <div class="modal-body">
-          <!-- Taxi Form -->
-          <form @submit.prevent="saveTaxi">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Nombre del Conductor *</label>
-                <input v-model="taxiForm.owner_name" type="text" placeholder="Juan Pérez" required>
-              </div>
-              
-              <div class="form-group">
-                <label>Teléfono *</label>
-                <input v-model="taxiForm.phone_number" type="tel" placeholder="+507 1234-5678" required>
-              </div>
-              
-              <div class="form-group">
-                <label>Placa del Vehículo *</label>
-                <input v-model="taxiForm.license_plate" type="text" placeholder="CHI-1234" required>
-              </div>
-              
-              <div class="form-group">
-                <label>Tipo de Vehículo</label>
-                <input v-model="taxiForm.vehicle_type" type="text" placeholder="Toyota Corolla / SUV / Van">
-              </div>
+    <!-- Empty -->
+    <div v-else class="state-center" role="status">
+      <span class="material-icons notranslate empty-icon icon-filled" translate="no" aria-hidden="true">local_taxi</span>
+      <p>No hay taxis en el directorio</p>
+      <button class="btn-add" @click="openRegisterModal">
+        <span class="material-icons notranslate" translate="no" aria-hidden="true">add</span>
+        Agregar taxi
+      </button>
+    </div>
 
-              <div class="form-group">
-                <label>Zona de Servicio *</label>
-                <select v-model="taxiForm.corregimiento" required>
-                  <option value="">Seleccionar...</option>
-                  <option value="Boquete">Boquete</option>
-                  <option value="David - Boquete">David - Boquete</option>
-                  <option value="Boquete - David">Boquete - David</option>
-                  <option value="Aeropuerto - Boquete">Aeropuerto - Boquete</option>
-                </select>
-              </div>
-              
-              <div class="form-group">
-                <label>Cooperativa</label>
-                <input v-model="taxiForm.cooperative" type="text" placeholder="Cooperativa Boquete">
-              </div>
+    <!-- Modal: Add / Edit -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showModal" class="modal-overlay" role="dialog" aria-modal="true" :aria-label="modalTitle" @click.self="closeModal">
+          <div class="modal-sheet">
+            <div class="modal-header">
+              <h2 class="modal-title">{{ modalTitle }}</h2>
+              <button class="modal-close" @click="closeModal" aria-label="Cerrar">
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">close</span>
+              </button>
+            </div>
 
-              <div class="form-group">
-                <label>Rating (1-5)</label>
-                <input v-model.number="taxiForm.rating" type="number" min="1" max="5" step="0.1" placeholder="5.0">
-              </div>
+            <form @submit.prevent="saveTaxi" class="modal-body">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="f-name">Conductor *</label>
+                  <input id="f-name" v-model="taxiForm.owner_name" type="text" placeholder="Juan Pérez" required autocomplete="name">
+                </div>
 
-              <!-- Horarios (múltiples) -->
-              <div class="form-group full-col">
-                <label>Horarios de Servicio</label>
-                <div class="checkbox-group horizontal">
-                  <label v-for="s in ['dia', 'tarde', 'noche', 'aeropuerto']" :key="s" class="checkbox-item">
-                    <input type="checkbox" v-model="taxiForm.shifts" :value="s">
-                    <span>{{ getShiftLabel(s) }}</span>
-                  </label>
+                <div class="form-field">
+                  <label for="f-phone">Teléfono *</label>
+                  <input id="f-phone" v-model="taxiForm.phone_number" type="tel" placeholder="+507 6123-4567" required autocomplete="tel">
+                </div>
+
+                <div class="form-field">
+                  <label for="f-plate">Placa *</label>
+                  <input id="f-plate" v-model="taxiForm.license_plate" type="text" placeholder="CHI-1234" required>
+                </div>
+
+                <div class="form-field">
+                  <label for="f-vehicle">Tipo de vehículo</label>
+                  <input id="f-vehicle" v-model="taxiForm.vehicle_type" type="text" placeholder="Toyota Corolla / Van">
+                </div>
+
+                <div class="form-field">
+                  <label for="f-zone">Zona de servicio *</label>
+                  <select id="f-zone" v-model="taxiForm.corregimiento" required>
+                    <option value="">Seleccionar zona…</option>
+                    <option value="Boquete">Boquete</option>
+                    <option value="David - Boquete">David → Boquete</option>
+                    <option value="Boquete - David">Boquete → David</option>
+                    <option value="Aeropuerto - Boquete">Aeropuerto → Boquete</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="f-coop">Cooperativa</label>
+                  <input id="f-coop" v-model="taxiForm.cooperative" type="text" placeholder="Cooperativa Boquete">
+                </div>
+
+                <div class="form-field">
+                  <label for="f-rating">Rating (1–5)</label>
+                  <input id="f-rating" v-model.number="taxiForm.rating" type="number" min="1" max="5" step="0.1" placeholder="5.0">
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label>Horarios de servicio</label>
+                  <div class="shift-check-group">
+                    <label v-for="s in ['dia', 'tarde', 'noche', 'aeropuerto']" :key="s" class="shift-check">
+                      <input type="checkbox" v-model="taxiForm.shifts" :value="s">
+                      <span>{{ getShiftLabel(s) }}</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label>Opciones</label>
+                  <div class="flag-row">
+                    <label class="flag-item">
+                      <input v-model="taxiForm.english_speaking" type="checkbox">
+                      <span>Habla inglés</span>
+                    </label>
+                    <label class="flag-item">
+                      <input v-model="taxiForm.is_accessible" type="checkbox">
+                      <span>Accesible</span>
+                    </label>
+                    <label class="flag-item">
+                      <input v-model="taxiForm.is_active" type="checkbox">
+                      <span>Activo en directorio</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label for="f-photo">Foto del conductor</label>
+                  <input id="f-photo" type="file" @change="handleTaxiFileChange" accept="image/*">
                 </div>
               </div>
 
-              <!-- Flags -->
-              <div class="form-group full-col flags-row">
-                <label class="checkbox-item">
-                  <input v-model="taxiForm.english_speaking" type="checkbox">
-                  <span>🌐 Habla Inglés</span>
-                </label>
-                <label class="checkbox-item">
-                  <input v-model="taxiForm.is_accessible" type="checkbox">
-                  <span>&#9855; Accesible para discapacitados</span>
-                </label>
-                <label class="checkbox-item">
-                  <input v-model="taxiForm.is_active" type="checkbox">
-                  <span>Activo en el directorio</span>
-                </label>
-              </div>
-              
-              <div class="form-group full-col">
-                <label>Foto del Conductor</label>
-                <input type="file" @change="handleTaxiFileChange" accept="image/*">
-                <small>Opcional - Foto para el directorio público</small>
-              </div>
-            </div>
+              <p v-if="taxiError" class="form-error" role="alert">{{ taxiError }}</p>
 
-            <p v-if="taxiError" class="error-text">{{ taxiError }}</p>
-
-            <div class="form-actions">
-              <button type="button" class="btn-secondary" @click="closeModal">Cancelar</button>
-              <button type="submit" class="btn-primary" :disabled="isSaving">
-                {{ isSaving ? 'Guardando...' : 'Guardar' }}
-              </button>
-            </div>
-          </form>
+              <div class="modal-footer">
+                <button type="button" class="btn-cancel" @click="closeModal">Cancelar</button>
+                <button type="submit" class="btn-save" :disabled="isSaving">
+                  <span v-if="isSaving" class="material-icons notranslate spin" translate="no" aria-hidden="true">sync</span>
+                  {{ isSaving ? 'Guardando…' : 'Guardar' }}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
-    </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -171,20 +199,19 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '@/supabase'
 import AppImage from '@/components/AppImage.vue'
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
+import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 const router = useRouter()
 const isLoading = ref(false)
 const taxis = ref<any[]>([])
 
-// Modal state
 const showModal = ref(false)
-const modalMode = ref<'driver' | 'taxi'>('taxi')
 const editingTaxi = ref<any>(null)
-
-// Taxi form
 const isSaving = ref(false)
 const taxiError = ref('')
 const photoFile = ref<File | null>(null)
+
 const taxiForm = reactive({
   owner_name: '',
   phone_number: '',
@@ -199,30 +226,24 @@ const taxiForm = reactive({
   is_active: true
 })
 
-const modalTitle = computed(() => {
-  return editingTaxi.value ? 'Editar Taxi' : 'Nuevo Taxi'
-})
+const modalTitle = computed(() => editingTaxi.value ? 'Editar taxi' : 'Nuevo taxi')
 
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 
 async function loadData() {
   isLoading.value = true
   try {
-    // Load taxis from Supabase
-    const { data: taxisData, error: errorTaxis } = await supabase.from('taxis').select('*').order('owner_name')
-    if (errorTaxis) throw errorTaxis
-    taxis.value = taxisData || []
+    const { data, error } = await supabase.from('taxis').select('*').order('owner_name')
+    if (error) throw error
+    taxis.value = data || []
   } catch (e) {
-    console.error('Error cargando datos:', e)
+    console.error('Error cargando taxis:', e)
   } finally {
     isLoading.value = false
   }
 }
 
 function openRegisterModal() {
-  modalMode.value = 'taxi'
   showModal.value = true
 }
 
@@ -231,12 +252,15 @@ function closeModal() {
   editingTaxi.value = null
   photoFile.value = null
   taxiError.value = ''
+  Object.assign(taxiForm, {
+    owner_name: '', phone_number: '', license_plate: '', vehicle_type: '',
+    corregimiento: '', shifts: [], cooperative: '', rating: 5.0,
+    english_speaking: false, is_accessible: false, is_active: true
+  })
 }
 
 function editTaxi(taxi: any) {
   editingTaxi.value = taxi
-  modalMode.value = 'taxi'
-  // shifts: preferimos el array `shifts`, pero si solo tiene el legacy `shift` lo convertimos
   const shiftsArr: string[] = Array.isArray(taxi.shifts) && taxi.shifts.length
     ? taxi.shifts
     : (taxi.shift ? [taxi.shift] : [])
@@ -260,17 +284,14 @@ function editTaxi(taxi: any) {
 
 function handleTaxiFileChange(event: Event) {
   const target = event.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    photoFile.value = target.files[0]
-  }
+  if (target.files?.[0]) photoFile.value = target.files[0]
 }
 
 async function saveTaxi() {
   isSaving.value = true
   taxiError.value = ''
-  
   try {
-    let image_url = editingTaxi.value?.image_url || null
+    let image_url = editingTaxi.value?.image_url ?? null
     if (photoFile.value) {
       const ext = photoFile.value.name.split('.').pop()
       const filename = `taxis/${Date.now()}.${ext}`
@@ -279,29 +300,18 @@ async function saveTaxi() {
       const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filename)
       image_url = urlData.publicUrl
     }
-    // Guardamos shifts (array) y tambien shift (primer valor) para compatibilidad legacy
-    const payload = {
-      ...taxiForm,
-      shift: taxiForm.shifts[0] || null, // backward compat
-      image_url
-    }
+    const payload = { ...taxiForm, shift: taxiForm.shifts[0] || null, image_url }
     if (editingTaxi.value) {
-      const { error: e } = await supabase.from('taxis').update(payload).eq('id', editingTaxi.value.id)
-      if (e) throw e
+      const { error } = await supabase.from('taxis').update(payload).eq('id', editingTaxi.value.id)
+      if (error) throw error
     } else {
-      const { error: e } = await supabase.from('taxis').insert([payload])
-      if (e) throw e
+      const { error } = await supabase.from('taxis').insert([payload])
+      if (error) throw error
     }
     closeModal()
-    Object.assign(taxiForm, {
-      owner_name: '', phone_number: '', license_plate: '', vehicle_type: '', corregimiento: '',
-      shifts: [], cooperative: '', rating: 5.0, english_speaking: false,
-      is_accessible: false, is_active: true
-    })
     await loadData()
   } catch (e: any) {
-    taxiError.value = e.message || 'Error al guardar el taxi'
-    console.error('Error saving taxi:', e)
+    taxiError.value = e.message || 'Error al guardar'
   } finally {
     isSaving.value = false
   }
@@ -310,645 +320,600 @@ async function saveTaxi() {
 async function deleteTaxi(taxi: any) {
   if (!confirm(`¿Eliminar a ${taxi.owner_name} del directorio?`)) return
   try {
-    const { error: e } = await supabase.from('taxis').delete().eq('id', taxi.id)
-    if (e) throw e
+    const { error } = await supabase.from('taxis').delete().eq('id', taxi.id)
+    if (error) throw error
     await loadData()
-  } catch (e) {
+  } catch {
     alert('Error al eliminar el taxi')
   }
 }
 
 function getShiftLabel(shift: string) {
   const labels: Record<string, string> = {
-    'dia': 'Día', 'tarde': 'Tarde', 'noche': 'Noche', 'aeropuerto': 'Aeropuerto'
+    dia: 'Día', tarde: 'Tarde', noche: 'Noche', aeropuerto: 'Aeropuerto'
   }
   return labels[shift] || shift
 }
-
 </script>
 
 <style scoped>
 .admin-drivers {
-  padding: 24px;
-  background: var(--bg-primary);
-  min-height: 100vh;
+  padding-bottom: 5rem;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.back-link {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
-  padding: 10px 16px;
-  border-radius: 8px;
-  transition: all 0.2s;
+/* ── Add button ── */
+.btn-add {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-}
-
-.back-link:hover {
-  background: var(--hover-bg);
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  transform: translateX(-2px);
-}
-
-h1 {
-  flex: 1;
-  font-size: 28px;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  background: var(--active-color);
+  color: #101820;
+  border: none;
+  border-radius: 99px;
+  font-size: 0.875rem;
   font-weight: 800;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.btn-primary {
-  background: var(--accent-color);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
   cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  min-height: 40px;
+}
+
+.btn-add:focus-visible {
+  outline: 2px solid var(--active-color);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .btn-add:hover {
+    box-shadow: 0 4px 14px rgba(254, 231, 21, 0.35);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-add .material-icons {
+  font-size: 1.125rem;
+}
+
+/* ── States ── */
+.state-center {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  transition: background 0.2s;
-}
-
-.btn-primary:hover {
-  background: var(--accent-hover);
-}
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Tabs */
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-  border-bottom: 2px solid var(--border-color);
-}
-
-.tabs button {
-  background: transparent;
-  border: none;
-  padding: 12px 24px;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
-  transition: all 0.2s;
-}
-
-.tabs button:hover {
-  color: var(--text-primary);
-}
-
-.tabs button.active {
-  color: var(--accent-color);
-  border-bottom-color: var(--accent-color);
-}
-
-.loading, .empty-state {
+  gap: 1rem;
+  padding: 4rem 1.5rem;
   text-align: center;
-  padding: 60px 20px;
   color: var(--text-secondary);
 }
 
-.empty-state .material-icons {
-  font-size: 64px;
-  margin-bottom: 16px;
+.empty-icon {
+  font-size: 3rem;
   opacity: 0.3;
 }
 
-/* Items Grid */
-.items-grid {
+/* ── Grid ── */
+.taxis-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 0 1rem;
 }
 
-.item-card {
-  background: var(--card-bg);
-  border-radius: 12px;
-  padding: 16px;
-  border: 1px solid var(--border-color);
-  box-shadow: 0 2px 8px var(--shadow);
-  transition: transform 0.2s, box-shadow 0.2s;
-  cursor: pointer;
+@media (min-width: 640px) {
+  .taxis-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
 }
 
-.item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px var(--shadow);
+@media (min-width: 1024px) {
+  .taxis-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
+/* ── Taxi Card ── */
 .taxi-card {
-  cursor: default;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 1.125rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: border-color 0.18s ease;
 }
 
-.card-header {
+@media (hover: hover) {
+  .taxi-card:hover {
+    border-color: rgba(254, 231, 21, 0.25);
+  }
+}
+
+.card-top {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .avatar {
-  width: 60px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   overflow: hidden;
   background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 2px solid var(--border-color);
-}
-
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .avatar .material-icons {
-  font-size: 32px;
-  color: var(--text-secondary);
+  font-size: 1.5rem;
+  color: var(--active-color);
 }
 
-.info {
+.card-info {
   flex: 1;
+  min-width: 0;
 }
 
-.info h3 {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
+.driver-name {
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--text-primary);
+  margin: 0 0 0.125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.email, .phone {
+.phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin: 4px 0;
+  text-decoration: none;
+  font-weight: 500;
 }
 
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+.phone-link .material-icons {
+  font-size: 0.875rem;
 }
 
-.badge {
-  background: var(--bg-secondary);
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-}
-
-.badge.taxi {
-  background: #fee715;
-  color: #101820;
-  border-color: #fee715;
-}
-
-.badge.bus {
-  background: var(--accent-color);
-  color: white;
-  border-color: var(--accent-color);
-}
-
-.badge.plate {
-  font-family: 'Courier New', monospace;
-}
-
-.badge.english {
-  background: #4a90e2;
-  color: white;
-  border-color: #4a90e2;
-}
-
-.badge.accessible {
-  background: #0ea5e9;
-  color: white;
-  border-color: #0ea5e9;
-}
-
-/* Shift pills in taxi card */
-.shifts-badges {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.shift-pill {
-  background: #fee715;
-  color: #101820;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.taxi-meta {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 0.85rem;
-}
-
-.rating {
-  color: #fee715;
-  font-weight: 600;
-}
-
-.cooperative {
-  color: var(--text-secondary);
-}
-
-.status-active {
-  color: var(--accent-color);
-  font-weight: 600;
-}
-
-.status-inactive {
-  color: var(--text-secondary);
+.phone-link:hover {
+  color: var(--active-color);
 }
 
 .card-actions {
   display: flex;
-  gap: 8px;
-  flex-direction: column;
+  gap: 0.375rem;
+  flex-shrink: 0;
 }
 
-.btn-icon {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  width: 36px;
-  height: 36px;
+.icon-btn {
+  width: 34px;
+  height: 34px;
   border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--active-color);
+  outline-offset: 2px;
+}
+
+.icon-btn .material-icons {
+  font-size: 1rem;
+}
+
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--hover-bg);
+    border-color: var(--active-color);
+    color: var(--text-primary);
+  }
+
+  .icon-btn--danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+    color: #ef4444;
+  }
+}
+
+/* ── Tags ── */
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.tag {
+  padding: 0.125rem 0.625rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.tag--plate {
+  font-family: 'Courier New', monospace;
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+}
+
+.tag--blue {
+  background: rgba(96, 165, 250, 0.15);
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.3);
+}
+
+.tag--teal {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+/* ── Meta row ── */
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.shift-pills {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.shift-pill {
+  background: rgba(254, 231, 21, 0.12);
+  color: var(--active-color);
+  border: 1px solid rgba(254, 231, 21, 0.25);
+  padding: 0.125rem 0.5rem;
+  border-radius: 99px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.meta-right {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--active-color);
+}
+
+.rating .material-icons {
+  font-size: 0.875rem;
+}
+
+.status-dot {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.125rem 0.5rem;
+  border-radius: 99px;
+}
+
+.status-dot--active {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+}
+
+.status-dot--inactive {
+  background: var(--bg-secondary);
   color: var(--text-secondary);
 }
 
-.btn-icon:hover {
-  background: var(--hover-bg);
-  color: var(--text-primary);
-}
-
-.btn-icon.delete:hover {
-  background: #fee;
-  border-color: #f44;
-  color: #f44;
-}
-
-/* Modal Styles */
+/* ── Modal ── */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  z-index: 1000;
-  padding: 20px;
+  z-index: 200;
+  padding: 0;
 }
 
-.modal {
-  background: var(--card-bg);
-  border-radius: 16px;
-  max-width: 600px;
+@media (min-width: 600px) {
+  .modal-overlay {
+    align-items: center;
+    padding: 1.5rem;
+  }
+}
+
+.modal-sheet {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 1.5rem 1.5rem 0 0;
   width: 100%;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
 }
 
-.modal.large {
-  max-width: 800px;
+@media (min-width: 600px) {
+  .modal-sheet {
+    border-radius: 1.5rem;
+    max-width: 560px;
+    max-height: 85dvh;
+  }
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px;
+  padding: 1.25rem 1.25rem 1rem;
   border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
-  background: var(--card-bg);
+  background: var(--bg-primary);
   z-index: 10;
 }
 
-.modal-header h2 {
-  margin: 0;
-  font-size: 1.5rem;
+.modal-title {
+  font-size: 1.125rem;
+  font-weight: 800;
   color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
 }
 
-.modal-header button {
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
   background: transparent;
-  border: none;
-  font-size: 2rem;
-  cursor: pointer;
   color: var(--text-secondary);
-  width: 36px;
-  height: 36px;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  transition: all 0.2s;
+  transition: background 0.15s ease;
 }
 
-.modal-header button:hover {
-  background: var(--hover-bg);
-  color: var(--text-primary);
+.modal-close:focus-visible {
+  outline: 2px solid var(--active-color);
+  outline-offset: 2px;
+}
+
+.modal-close .material-icons {
+  font-size: 1rem;
+}
+
+@media (hover: hover) {
+  .modal-close:hover {
+    background: var(--hover-bg);
+  }
 }
 
 .modal-body {
-  padding: 24px;
+  padding: 1.25rem;
+  overflow-y: auto;
 }
 
-/* Form Styles */
-.vehicle-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-.vehicle-tabs button {
-  flex: 1;
-  padding: 12px;
-  border: 2px solid var(--border-color);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.vehicle-tabs button.active {
-  border-color: var(--accent-color);
-  background: var(--accent-color);
-  color: white;
-}
-
+/* ── Form ── */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
-.form-group {
+.form-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.375rem;
 }
 
-.form-group.full-width {
+.form-field--full {
   grid-column: 1 / -1;
 }
 
-.form-group.full-col {
-  grid-column: 1 / -1;
-}
-
-.checkbox-group.horizontal {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 16px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 10px 14px;
-}
-
-.flags-row {
-  flex-direction: row !important;
-  flex-wrap: wrap;
-  gap: 20px;
-  align-items: center;
-}
-
-.form-group.checkbox-group {
-  flex-direction: row;
-  align-items: center;
-}
-
-.form-group.checkbox-group label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.form-group label {
-  font-weight: 600;
-  color: var(--text-primary);
-  font-size: 0.9rem;
-}
-
-.form-group input[type="text"],
-.form-group input[type="email"],
-.form-group input[type="tel"],
-.form-group input[type="password"],
-.form-group input[type="number"],
-.form-group select {
-  padding: 10px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 1rem;
-  transition: border-color 0.2s;
-}
-
-.form-group input:focus,
-.form-group select:focus {
-  outline: none;
-  border-color: var(--accent-color);
-}
-
-.form-group input[type="file"] {
-  padding: 8px;
-  border: 1px dashed var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.form-group small {
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-}
-
-.options-row {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-
-.option-block {
-  flex: 1;
-  min-width: 200px;
-}
-
-.section-label {
+.form-field label {
+  font-size: 0.8125rem;
   font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 8px;
-  display: block;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.checkbox-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.checkbox-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  color: var(--text-primary);
-}
-
-.file-inputs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.error-text {
-  color: #f44;
-  margin: 16px 0;
-  padding: 12px;
-  background: #fee;
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
-
-.form-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  margin-top: 24px;
-}
-
-.btn-secondary {
+.form-field input[type="text"],
+.form-field input[type="tel"],
+.form-field input[type="number"],
+.form-field select {
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid var(--border-color);
+  border-radius: 0.625rem;
   background: var(--bg-secondary);
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: var(--active-color);
+}
+
+.form-field input[type="file"] {
+  padding: 0.5rem;
+  border: 1.5px dashed var(--border-color);
+  border-radius: 0.625rem;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.2s;
 }
 
-.btn-secondary:hover {
-  background: var(--hover-bg);
+.shift-check-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 0.625rem;
 }
 
-/* Driver Details */
-.basic-info, .driver-info {
-  margin-bottom: 24px;
-}
-
-.driver-info h3 {
-  margin: 0 0 16px;
-  color: var(--text-primary);
-}
-
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.info-grid p {
-  margin: 0;
-  color: var(--text-primary);
-}
-
-.photo-viewer {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.photo-viewer label {
-  display: block;
+.shift-check {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  cursor: pointer;
+  font-size: 0.875rem;
   font-weight: 600;
-  margin-bottom: 8px;
+  color: var(--text-primary);
+  padding: 0.25rem 0.5rem;
+}
+
+.flag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.flag-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
-.photo-viewer img {
-  width: 100%;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
+.form-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  padding: 0.75rem 1rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
 }
 
-@media (max-width: 768px) {
-  .form-grid, .info-grid, .file-inputs, .photo-viewer {
+.modal-footer {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+
+.btn-cancel {
+  padding: 0.625rem 1.25rem;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 99px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 40px;
+  transition: border-color 0.15s ease;
+}
+
+.btn-cancel:hover {
+  border-color: var(--text-secondary);
+}
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 1.5rem;
+  background: var(--active-color);
+  color: #101820;
+  border: none;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 40px;
+  transition: opacity 0.15s ease;
+}
+
+.btn-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-save .material-icons {
+  font-size: 1rem;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Modal transition ── */
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-active .modal-sheet,
+.modal-leave-active .modal-sheet {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-from .modal-sheet,
+.modal-leave-to .modal-sheet {
+  transform: translateY(40px) scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-enter-active,
+  .modal-leave-active,
+  .modal-enter-active .modal-sheet,
+  .modal-leave-active .modal-sheet {
+    transition: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .form-grid {
     grid-template-columns: 1fr;
-  }
-  
-  .items-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
-  h1 {
-    font-size: 1.5rem;
   }
 }
 </style>
-
-

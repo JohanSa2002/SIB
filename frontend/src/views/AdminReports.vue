@@ -1,70 +1,80 @@
 <template>
   <div class="admin-reports">
-    <div class="header">
-      <button class="back-link" @click="$router.push('/admin')">
-        <span class="material-icons notranslate" translate="no">arrow_back</span> Volver al Panel
-      </button>
-      <h1>Reportes de Usuarios</h1>
-    </div>
+    <AdminPageHeader title="Reportes" subtitle="Incidencias de usuarios" />
 
-    <div v-if="isLoading" class="loading">
+    <!-- Loading -->
+    <div v-if="isLoading" class="state-center" aria-busy="true" aria-label="Cargando reportes">
       <LoadingBranded message="Cargando reportes..." icon="assignment" />
     </div>
 
-    <div v-else-if="reports.length > 0" class="reports-container">
-      <div class="stats-overview">
+    <!-- Has reports -->
+    <div v-else-if="reports.length > 0" class="reports-wrap">
+      <!-- Stats -->
+      <div class="stats-row" role="region" aria-label="Resumen de reportes">
         <div class="stat-card">
-          <span class="stat-value">{{ reports.length }}</span>
-          <span class="stat-label">Total Reportes</span>
+          <span class="stat-val">{{ reports.length }}</span>
+          <span class="stat-label">Total</span>
         </div>
-        <div class="stat-card pending">
-          <span class="stat-value">{{ reports.filter(r => r.status === 'pending').length }}</span>
+        <div class="stat-card stat-card--warn">
+          <span class="stat-val">{{ pending }}</span>
           <span class="stat-label">Pendientes</span>
         </div>
-      </div>
-
-      <div class="reports-grid">
-        <div v-for="report in sortedReports" :key="report.id" class="report-card" :class="report.status">
-          <div class="report-header">
-            <div class="user-info">
-              <span class="material-icons notranslate" translate="no">account_circle</span>
-              <div>
-                <h3>{{ report.user_name || 'Usuario Anónimo' }}</h3>
-                <span class="date">{{ formatDate(report.created_at) }}</span>
-              </div>
-            </div>
-            <div class="status-badge" :class="report.status">
-              {{ statusDisplay(report.status) }}
-            </div>
-          </div>
-          
-          <div class="report-body">
-            <p>{{ report.message }}</p>
-          </div>
-
-          <div class="report-actions">
-            <button 
-              v-if="report.status === 'pending'"
-              @click="handleUpdateStatus(report.id, 'resolved')"
-              class="btn-resolve"
-            >
-              <span class="material-icons notranslate" translate="no">check_circle</span> Marcar como Resuelto
-            </button>
-            <button 
-              v-else-if="report.status === 'resolved'"
-              @click="handleUpdateStatus(report.id, 'archived')"
-              class="btn-archive"
-            >
-              <span class="material-icons notranslate" translate="no">archive</span> Archivar
-            </button>
-          </div>
+        <div class="stat-card stat-card--ok">
+          <span class="stat-val">{{ resolved }}</span>
+          <span class="stat-label">Resueltos</span>
         </div>
       </div>
+
+      <!-- Report list -->
+      <ul class="report-list" aria-label="Lista de reportes">
+        <li
+          v-for="report in sortedReports"
+          :key="report.id"
+          class="report-card"
+          :class="`report-card--${report.status}`"
+        >
+          <div class="report-top">
+            <div class="report-user">
+              <span class="material-icons notranslate icon-filled user-avatar" translate="no" aria-hidden="true">account_circle</span>
+              <div>
+                <p class="user-name">{{ report.user_name || 'Usuario anónimo' }}</p>
+                <time class="report-date" :datetime="report.created_at">{{ formatDate(report.created_at) }}</time>
+              </div>
+            </div>
+            <span class="status-badge" :class="`status-badge--${report.status}`" :aria-label="`Estado: ${statusDisplay(report.status)}`">
+              {{ statusDisplay(report.status) }}
+            </span>
+          </div>
+
+          <p class="report-msg">{{ report.message }}</p>
+
+          <div class="report-actions">
+            <button
+              v-if="report.status === 'pending'"
+              class="action-btn action-btn--resolve"
+              @click="handleUpdateStatus(report.id, 'resolved')"
+            >
+              <span class="material-icons notranslate" translate="no" aria-hidden="true">check_circle</span>
+              Marcar resuelto
+            </button>
+            <button
+              v-else-if="report.status === 'resolved'"
+              class="action-btn action-btn--archive"
+              @click="handleUpdateStatus(report.id, 'archived')"
+            >
+              <span class="material-icons notranslate" translate="no" aria-hidden="true">archive</span>
+              Archivar
+            </button>
+          </div>
+        </li>
+      </ul>
     </div>
 
-    <div v-else class="no-results">
-      <span class="material-icons notranslate" translate="no">info</span>
-      <p>No hay reportes nuevos en este momento.</p>
+    <!-- Empty -->
+    <div v-else class="state-center" role="status">
+      <span class="material-icons notranslate empty-icon" translate="no" aria-hidden="true">mark_email_read</span>
+      <p class="empty-title">Sin reportes pendientes</p>
+      <p class="empty-sub">Todo está en orden por ahora.</p>
     </div>
   </div>
 </template>
@@ -73,25 +83,24 @@
 import { ref, onMounted, computed } from 'vue'
 import { reportsService, type Report } from '@/services/reportsService'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 
 const reports = ref<Report[]>([])
 const isLoading = ref(true)
 
-const sortedReports = computed(() => {
-  return [...reports.value].sort((a, b) => 
-    new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  )
-})
+const sortedReports = computed(() =>
+  [...reports.value].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+)
 
-onMounted(async () => {
-  await fetchReports()
-})
+const pending = computed(() => reports.value.filter(r => r.status === 'pending').length)
+const resolved = computed(() => reports.value.filter(r => r.status === 'resolved').length)
+
+onMounted(fetchReports)
 
 async function fetchReports() {
   isLoading.value = true
   try {
-    const data = await reportsService.getReports()
-    reports.value = data || []
+    reports.value = (await reportsService.getReports()) || []
   } catch (e) {
     console.error('Error fetching reports:', e)
   } finally {
@@ -103,155 +112,205 @@ async function handleUpdateStatus(id: string, status: string) {
   try {
     await reportsService.updateReportStatus(id, status)
     await fetchReports()
-  } catch (e) {
-    alert('Error al actualizar el estado del reporte')
+  } catch {
+    alert('Error al actualizar el reporte')
   }
 }
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleString('es-ES', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit'
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
   })
 }
 
 function statusDisplay(status: string) {
-  const mapping: Record<string, string> = {
-    'pending': 'Pendiente',
-    'resolved': 'Resuelto',
-    'archived': 'Archivado'
-  }
-  return mapping[status] || status
+  const m: Record<string, string> = { pending: 'Pendiente', resolved: 'Resuelto', archived: 'Archivado' }
+  return m[status] || status
 }
 </script>
 
 <style scoped>
 .admin-reports {
-  padding: 48px 24px;
-  max-width: 1000px;
-  margin: 0 auto;
+  padding-bottom: 5rem;
 }
 
-.header {
-  margin-bottom: 40px;
-}
-
-.back-link {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
+/* States */
+.state-center {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  margin-bottom: 16px;
-  transition: color 0.3s;
+  padding: 4rem 1.5rem;
+  gap: 0.75rem;
+  text-align: center;
+  color: var(--text-secondary);
 }
 
-.back-link:hover {
-  color: var(--active-color);
+.empty-icon {
+  font-size: 3rem;
+  opacity: 0.35;
 }
 
-h1 {
-  font-size: 2.5rem;
-  font-weight: 900;
-  background: linear-gradient(135deg, #fee715 0%, #facc15 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.empty-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
   margin: 0;
 }
 
-.stats-overview {
+.empty-sub {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* Reports wrap */
+.reports-wrap {
+  padding: 0 1rem;
   display: flex;
-  gap: 24px;
-  margin-bottom: 32px;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.625rem;
 }
 
 .stat-card {
   background: var(--card-bg);
-  padding: 24px;
-  border-radius: 20px;
   border: 1px solid var(--border-color);
-  flex: 1;
+  border-radius: 1rem;
+  padding: 0.875rem 1rem;
   display: flex;
   flex-direction: column;
+  gap: 0.125rem;
 }
 
-.stat-value {
-  font-size: 2rem;
-  font-weight: 900;
-  color: var(--active-color);
+.stat-card--warn {
+  border-color: rgba(251, 146, 60, 0.3);
+  background: rgba(251, 146, 60, 0.05);
 }
+
+.stat-card--ok {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.05);
+}
+
+.stat-val {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.stat-card--warn .stat-val { color: #fb923c; }
+.stat-card--ok .stat-val { color: #34d399; }
 
 .stat-label {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
 }
 
-.reports-grid {
-  display: grid;
-  gap: 20px;
+/* Report list */
+.report-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .report-card {
   background: var(--card-bg);
-  backdrop-filter: blur(12px);
-  border-radius: 24px;
-  padding: 24px;
   border: 1px solid var(--border-color);
-  transition: all 0.3s ease;
+  border-radius: 1.125rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: border-color 0.15s ease;
 }
 
-.report-card:hover {
-  border-color: rgba(254, 231, 21, 0.3);
-  transform: translateY(-4px);
+.report-card--pending {
+  border-left: 3px solid #fb923c;
 }
 
-.report-header {
+.report-card--resolved {
+  border-left: 3px solid #34d399;
+}
+
+.report-card--archived {
+  opacity: 0.6;
+}
+
+.report-top {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 20px;
+  gap: 0.75rem;
 }
 
-.user-info {
+.report-user {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 0.625rem;
 }
 
-.user-info h3 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.user-info .date {
-  font-size: 0.8rem;
+.user-avatar {
+  font-size: 2rem;
   color: var(--text-secondary);
 }
 
-.status-badge {
-  padding: 4px 12px;
-  border-radius: 100px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
+.user-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.125rem;
 }
 
-.status-badge.pending { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
-.status-badge.resolved { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
-.status-badge.archived { background: var(--bg-secondary); color: var(--text-secondary); }
+.report-date {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
 
-.report-body {
-  margin-bottom: 24px;
-  line-height: 1.6;
+/* Status badges */
+.status-badge {
+  padding: 0.2rem 0.625rem;
+  border-radius: 99px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.status-badge--pending {
+  background: rgba(251, 146, 60, 0.12);
+  color: #fb923c;
+}
+
+.status-badge--resolved {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+}
+
+.status-badge--archived {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.report-msg {
+  font-size: 0.9375rem;
   color: var(--text-primary);
+  line-height: 1.6;
+  margin: 0;
 }
 
 .report-actions {
@@ -259,61 +318,58 @@ h1 {
   justify-content: flex-end;
 }
 
-.btn-resolve, .btn-archive {
-  display: flex;
+.action-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: 12px;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: 99px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s;
+  min-height: 36px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.btn-resolve {
+.action-btn:focus-visible {
+  outline: 2px solid var(--active-color);
+  outline-offset: 2px;
+}
+
+.action-btn .material-icons {
+  font-size: 1rem;
+}
+
+.action-btn--resolve {
   background: var(--active-color);
   color: #101820;
   border: none;
 }
 
-.btn-resolve:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 15px rgba(254, 231, 21, 0.3);
+@media (hover: hover) {
+  .action-btn--resolve:hover {
+    box-shadow: 0 4px 12px rgba(254, 231, 21, 0.3);
+    transform: translateY(-1px);
+  }
 }
 
-.btn-archive {
+.action-btn--archive {
   background: transparent;
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   color: var(--text-secondary);
 }
 
-.btn-archive:hover {
-  border-color: var(--text-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .action-btn--archive:hover {
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+  }
 }
 
-.no-results, .loading {
-  text-align: center;
-  padding: 80px 24px;
-  color: var(--text-secondary);
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid rgba(254, 231, 21, 0.1);
-  border-top-color: var(--active-color);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 16px;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (max-width: 600px) {
-  .admin-reports { padding: 24px 16px; }
-  .stats-overview { flex-direction: column; }
+@media (prefers-reduced-motion: reduce) {
+  .report-card,
+  .action-btn {
+    transition: none;
+  }
 }
 </style>
