@@ -8,7 +8,7 @@ import FavoriteButton from '@/components/FavoriteButton.vue'
 import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
 import TaxiSkeletonCard from '@/components/transporte/TaxiSkeletonCard.vue'
-import TransportFilterChips from '@/components/transporte/TransportFilterChips.vue'
+import TransportFilterSelect from '@/components/transporte/TransportFilterSelect.vue'
 
 const { t } = useI18n()
 const taxiStore = useTaxiStore()
@@ -141,9 +141,9 @@ function getShiftLabel(shift: string) {
         <input
           v-model="searchQuery"
           type="search"
-          :placeholder="t('taxi.allZones') + '...'"
+          placeholder="Buscar conductor..."
           class="search-input"
-          :aria-label="'Buscar conductor'"
+          aria-label="Buscar conductor"
         />
         <button
           v-if="searchQuery"
@@ -155,28 +155,16 @@ function getShiftLabel(shift: string) {
         </button>
       </div>
 
-      <!-- Zone chips -->
-      <div class="filter-section">
-        <span class="filter-label">{{ t('taxi.area') }}</span>
-        <TransportFilterChips
+      <!-- Dropdowns row -->
+      <div class="dropdowns-row">
+        <TransportFilterSelect
           v-model="selectedZone"
           :options="zoneOptions"
-          :label="t('taxi.area')"
         />
-      </div>
-
-      <!-- Shift chips -->
-      <div class="filter-section">
-        <span class="filter-label">{{ t('taxi.shift') }}</span>
-        <TransportFilterChips
+        <TransportFilterSelect
           v-model="selectedShift"
           :options="shiftOptions"
-          :label="t('taxi.shift')"
         />
-      </div>
-
-      <!-- English toggle -->
-      <div class="filter-section">
         <button
           class="lang-pill"
           :class="{ 'lang-pill--active': onlyEnglish }"
@@ -184,10 +172,8 @@ function getShiftLabel(shift: string) {
           :aria-checked="onlyEnglish"
           @click="onlyEnglish = !onlyEnglish"
         >
-          <span class="material-icons notranslate" translate="no" aria-hidden="true">
-            {{ onlyEnglish ? 'check_circle' : 'language' }}
-          </span>
-          <span>{{ t('taxi.englishSpeakers') }}</span>
+          <span class="material-icons notranslate" translate="no" aria-hidden="true">language</span>
+          EN
         </button>
       </div>
     </div>
@@ -321,10 +307,10 @@ function getShiftLabel(shift: string) {
 <style scoped>
 /* FILTERS */
 .filters-wrap {
-  padding: 0 1rem 1rem;
+  padding: 0 1rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
+  gap: 0.625rem;
 }
 
 .search-bar {
@@ -336,7 +322,7 @@ function getShiftLabel(shift: string) {
   border-radius: 0.875rem;
   padding: 0 0.875rem;
   transition: border-color 0.18s ease;
-  min-height: 48px;
+  min-height: 44px;
 }
 
 .search-bar:focus-within {
@@ -358,7 +344,7 @@ function getShiftLabel(shift: string) {
   color: var(--text-primary);
   font-size: 0.9375rem;
   font-weight: 600;
-  padding: 0.75rem 0;
+  padding: 0.625rem 0;
 }
 
 .search-input::placeholder {
@@ -384,41 +370,34 @@ function getShiftLabel(shift: string) {
   background: var(--bg-primary);
 }
 
-.filter-section {
+.dropdowns-row {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 0.5rem;
-}
-
-.filter-label {
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
+  flex-wrap: wrap;
 }
 
 .lang-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.5rem 1rem;
-  background: var(--bg-primary);
+  gap: 0.25rem;
+  padding: 0 0.75rem;
+  height: 38px;
+  background: var(--bg-secondary);
   border: 1.5px solid var(--border-color);
   border-radius: 99px;
   font-weight: 700;
   font-size: 0.8125rem;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.18s ease;
-  min-height: 40px;
-  align-self: flex-start;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
 }
 
 .lang-pill--active {
-  background: rgba(254, 231, 21, 0.12);
+  background: rgba(254, 231, 21, 0.1);
   border-color: var(--active-color);
-  color: var(--active-color);
+  color: var(--text-primary);
 }
 
 .lang-pill:focus-visible {
