@@ -15,7 +15,7 @@ export function useETA() {
     const cargando = ref<boolean>(false);
 
     // Configuración para el cálculo del ETA mejorado
-    const VELOCIDAD_PROMEDIO_KMH = 30; // km/h (promedio ciudad/carretera)
+    const VELOCIDAD_PROMEDIO_KMH = 65; // km/h (promedio ciudad/carretera)
     const TIEMPO_PARADA_SEGUNDOS = 45; // segundos detenido por parada
 
     // Fórmula Haversine para distancia en línea recta (km)
@@ -116,7 +116,8 @@ export function useETA() {
                             minutosHastaParada = routeData.estimated_duration_minutes * proporcionDistancia;
                         } else {
                             const tiempoViajeMinutos = (distanciaAcumuladaKm / velocidad) * 60;
-                            const numeroParadas = targetStopIndex;
+                            // Consideramos que el bus para solo en el 50% de las paradas registradas
+                            const numeroParadas = Math.floor(targetStopIndex * 0.5);
                             const tiempoParadasMinutos = (numeroParadas * TIEMPO_PARADA_SEGUNDOS) / 60;
                             minutosHastaParada = tiempoViajeMinutos + tiempoParadasMinutos;
                         }
