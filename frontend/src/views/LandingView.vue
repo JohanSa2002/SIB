@@ -29,30 +29,38 @@
       <div class="hero__overlay"></div>
 
       <div class="hero__content">
-        <div class="badge-live fade-in-up" style="animation-delay: 0.1s;">
-          <span class="badge-live__dot"></span>
-          <span class="badge-live__text">GPS EN TIEMPO REAL</span>
-        </div>
+        
 
-        <h1 class="hero__title fade-in-up" style="animation-delay: 0.2s;">
-          Tu transporte, <br />
-          <span class="text-gradient">bajo control.</span>
-        </h1>
+            <h1 class="hero__title fade-in-up" style="animation-delay: 0.2s;">
+              Movilidad y <br />
+              <span class="text-gradient">experiencias en Boquete</span>
+            </h1>
 
-        <p class="hero__desc fade-in-up" style="animation-delay: 0.3s;">
-          Rastrea las rutas en vivo, descubre promociones exclusivas en tu zona y accede al instante sin descargas lentas.
-        </p>
+            <p class="hero__desc fade-in-up" style="animation-delay: 0.3s;">
+              Estimación de tiempo para transporte. Descubre eventos y actividades en el área. Comunícate con transportistas locales para tus viajes.
+            </p>
 
-        <div class="hero__btns fade-in-up" style="animation-delay: 0.4s;">
-          <button class="btn-primary" @click="launchApp">
-            <span class="material-icons notranslate" translate="no">directions_bus</span>
-            Rastrear mi bus
-          </button>
-          <button class="btn-secondary" @click="scrollToInstall">
-            <span class="material-icons notranslate" translate="no">help_outline</span>
-            Instalación
-          </button>
-        </div>
+            <div class="hero__trust fade-in-up" style="animation-delay: 0.35s;">
+              <div class="trust-pill">
+                <span class="material-icons notranslate" translate="no">star</span>
+                <span class="material-icons notranslate" translate="no">star</span>
+                <span class="material-icons notranslate" translate="no">star</span>
+                <span class="material-icons notranslate" translate="no">star</span>
+                <span class="material-icons notranslate" translate="no">star</span>
+                <span class="trust-text">Valorada por usuarios</span>
+              </div>
+            </div>
+
+            <div class="hero__btns fade-in-up" style="animation-delay: 0.4s;">
+              <button class="btn-primary" @click="launchApp">
+                <span class="material-icons notranslate" translate="no">directions_bus</span>
+                Rastrear ahora
+              </button>
+              <button class="btn-secondary" @click="scrollToInstall">
+                <span class="material-icons notranslate" translate="no">add_box</span>
+                Añadir a inicio
+              </button>
+            </div>
       </div>
     </header>
 
@@ -64,8 +72,8 @@
           <div class="feature-card__icon-wrap cyan-glow">
             <span class="material-icons feature-card__icon notranslate" translate="no">my_location</span>
           </div>
-          <h3 class="feature-card__title">Monitoreo Exacto</h3>
-          <p class="feature-card__desc">Conoce la ubicación exacta de cada unidad y el tiempo real que tardará en llegar a tu parada. Se acabaron las esperas a ciegas.</p>
+          <h3 class="feature-card__title">Monitorea tus viajes</h3>
+          <p class="feature-card__desc">Conoce los horarios de transporte o accede a vehículos privados para mejorar tu experiencia en la provincia. Se acabaron los viajes a ciegas.</p>
         </div>
 
         <div class="feature-card reveal" style="transition-delay: 0.1s;">
@@ -183,6 +191,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { analyticsService } from '@/services/analyticsService'
 
 const router = useRouter()
 const scrolled = ref(false)
@@ -270,8 +279,19 @@ onUnmounted(() => {
   observer?.disconnect()
 })
 
-const launchApp = () => router.push('/splash')
-const scrollToInstall = () => document.getElementById('install-guide')?.scrollIntoView({ behavior: 'smooth' })
+const launchApp = () => {
+  try {
+    analyticsService.logEvent({ event_name: 'hero_cta_click', properties: { cta: 'rastrear_ahora' } })
+  } catch (e) { /* noop */ }
+  router.push('/splash')
+}
+
+const scrollToInstall = () => {
+  try {
+    analyticsService.logEvent({ event_name: 'secondary_cta_click', properties: { cta: 'añadir_a_inicio' } })
+  } catch (e) { /* noop */ }
+  document.getElementById('install-guide')?.scrollIntoView({ behavior: 'smooth' })
+}
 const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 </script>
 
@@ -437,26 +457,7 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   display: flex; flex-direction: column; align-items: center;
 }
 
-/* Badge en vivo */
-.badge-live {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 16px; border-radius: 999px;
-  background: rgba(254, 231, 21, 0.1);
-  border: 1px solid rgba(254, 231, 21, 0.2);
-  margin-bottom: 24px;
-}
-.badge-live__dot {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--primary-color);
-  box-shadow: 0 0 10px var(--primary-color);
-  animation: pulsate 1.5s ease-out infinite;
-}
-@keyframes pulsate {
-  0% { transform: scale(0.8); opacity: 1; }
-  100% { transform: scale(2); opacity: 0; }
-}
-.badge-live__text {
-  color: var(--primary-color); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
-}
+/* (badge removed) */
 
 .hero__title {
   font-size: clamp(3rem, 7vw, 5.5rem);
@@ -479,6 +480,11 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 .hero__btns {
   display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
 }
+
+.hero__trust { margin-bottom: 16px; }
+.trust-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.04); }
+.trust-pill .material-icons { color: #fbbf24; font-size: 18px; }
+.trust-text { color: var(--text-muted); font-weight: 600; margin-left: 6px; font-size: 0.95rem; }
 
 /* Botones principales */
 .btn-primary {
