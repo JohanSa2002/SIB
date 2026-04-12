@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, onActivated, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
@@ -8,6 +8,8 @@ import { useAuthStore } from '@/stores/auth'
 import { supabase } from '@/supabase'
 import type { Coupon, Business, Shuttle } from '@/types'
 import AppImage from '@/components/AppImage.vue'
+
+defineOptions({ name: 'PromoterDashboard' })
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -56,10 +58,31 @@ const currentCoupon = ref<Partial<Coupon>>({
 })
 
 const userName = localStorage.getItem('user_name') || 'Promotor'
+const lastFetchedAt = ref<number>(0)
+const CACHE_TTL_MS = 30_000 // 30 segundos
+
+async function loadAll() {
+  isLoading.value = true
+  try {
+    await Promise.all([loadCoupons(), loadBusinesses(), loadShuttles()])
+    lastFetchedAt.value = Date.now()
+  } finally {
+    isLoading.value = false
+  }
+}
 
 onMounted(async () => {
-  await Promise.all([loadCoupons(), loadBusinesses(), loadShuttles()])
+  await loadAll()
   checkHash()
+})
+
+// Con KeepAlive el componente no se destruye — onActivated se dispara al volver.
+// Solo refrescamos si los datos tienen más de 30 segundos (ej. tras guardar un negocio).
+onActivated(async () => {
+  checkHash()
+  if (Date.now() - lastFetchedAt.value > CACHE_TTL_MS) {
+    await loadAll()
+  }
 })
 
 watch(() => route.hash, () => checkHash())
@@ -106,13 +129,10 @@ const filteredBusinesses = computed(() => {
 
 
 async function loadCoupons() {
-  isLoading.value = true
   try {
     coupons.value = await couponsService.getAllCoupons({ active_only: false })
   } catch (e) {
     console.error('Failed to load coupons', e)
-  } finally {
-    isLoading.value = false
   }
 }
 
@@ -418,7 +438,11 @@ async function toggleCouponStatus(coupon: Coupon) {
 
     <!-- Businesses Tab -->
     <div v-if="activeTab === 'businesses'">
-      <div v-if="businesses.length === 0" class="empty-state">
+      <div v-if="isLoading" class="loading-state">
+        <span class="material-icons spin notranslate" translate="no">refresh</span>
+        Cargando datos...
+      </div>
+      <div v-else-if="businesses.length === 0" class="empty-state">
         <span class="material-icons notranslate" translate="no">store_front</span>
         <p>Aún no has registrado ningún negocio local o actividad.</p>
       </div>
@@ -471,7 +495,11 @@ async function toggleCouponStatus(coupon: Coupon) {
 
     <!-- Shuttles Tab -->
     <div v-if="activeTab === 'shuttles'">
-      <div v-if="shuttles.length === 0" class="empty-state">
+      <div v-if="isLoading" class="loading-state">
+        <span class="material-icons spin notranslate" translate="no">refresh</span>
+        Cargando datos...
+      </div>
+      <div v-else-if="shuttles.length === 0" class="empty-state">
         <span class="material-icons notranslate" translate="no">directions_bus</span>
         <p>No hay shuttles turísticos registrados.</p>
       </div>

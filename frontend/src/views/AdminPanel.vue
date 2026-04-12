@@ -27,7 +27,6 @@ const sections = [
     label: 'Flota y Servicios',
     icon: 'directions_bus',
     items: [
-      { icon: 'airport_shuttle', label: 'Shuttles', desc: 'Viajes turísticos', route: '/admin/shuttles', accent: '#fb923c' },
       { icon: 'local_taxi', label: 'Taxis', desc: 'Directorio de conductores', route: '/admin/drivers', accent: '#fee715' },
     ]
   },
@@ -36,8 +35,7 @@ const sections = [
     label: 'Ecosistema Comercial',
     icon: 'store',
     items: [
-      { icon: 'storefront', label: 'Negocios', desc: 'Promos y locales', route: '/promoter', accent: '#f472b6' },
-      { icon: 'local_activity', label: 'Actividades', desc: 'Experiencias y tours', route: '/promoter', accent: '#fb923c' },
+      { icon: 'storefront', label: 'Negocios', desc: 'Locales, actividades y shuttles', route: '/promoter', accent: '#f472b6' },
     ]
   },
 ]

@@ -183,7 +183,7 @@ async function saveBusiness() {
 
     showMessage.value = { text: '¡Negocio Guardado Exitosamente!', type: 'success' };
     setTimeout(() => {
-        router.push(authStore.isAdmin ? '/admin' : '/promoter');
+        router.push('/promoter');
     }, 2000);
   } catch (error: any) {
     console.error('Error saving business:', error);

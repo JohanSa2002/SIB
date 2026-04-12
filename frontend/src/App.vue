@@ -196,7 +196,11 @@ onUnmounted(() => {
   </div>
 
   <MainLayout v-if="!isSplashScreen && !isAuthScreen && !isLandingPage">
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <KeepAlive include="PromoterDashboard">
+        <component :is="Component" />
+      </KeepAlive>
+    </RouterView>
   </MainLayout>
   <RouterView v-else />
 </template>
