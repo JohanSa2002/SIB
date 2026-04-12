@@ -582,6 +582,11 @@ function resetFilters() {
   padding: 0 1.25rem 0.25rem;
 }
 .feat-scroll::-webkit-scrollbar { display: none; }
+.feat-scroll::after {
+  content: '';
+  flex-shrink: 0;
+  width: 1.25rem;
+}
 
 .feat-card {
   position: relative;
