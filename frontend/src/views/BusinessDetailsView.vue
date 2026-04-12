@@ -28,13 +28,13 @@ const galleryImages = computed(() => {
   return imgs
 })
 
-const CATEGORY_EMOJI: Record<string, string> = {
-  'Restaurante': '🍽️', 'Hotel': '🏨', 'Café': '☕',
-  'Comercio': '🏪', 'Turismo': '🌄', 'Bebidas': '🍹',
+const CATEGORY_ICON: Record<string, string> = {
+  'Restaurante': 'restaurant', 'Hotel': 'hotel', 'Café': 'local_cafe',
+  'Comercio': 'store', 'Turismo': 'landscape', 'Bebidas': 'local_bar',
 }
 
-function catEmoji(cat?: string | null) {
-  return cat ? (CATEGORY_EMOJI[cat] ?? '📍') : '📍'
+function catIcon(cat?: string | null) {
+  return cat ? (CATEGORY_ICON[cat] ?? 'place') : 'place'
 }
 
 async function fetchData() {
@@ -111,7 +111,8 @@ let carouselTimer: number | ReturnType<typeof setInterval> | null = null
 
 function startCarouselTimer() {
   stopCarouselTimer()
-  if (galleryImages.value.length > 1) {
+  const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (galleryImages.value.length > 1 && motionOk) {
     carouselTimer = setInterval(() => {
       carouselIndex.value = (carouselIndex.value + 1) % galleryImages.value.length
     }, 4000)
@@ -150,7 +151,7 @@ const quickInfoPills = computed(() => {
   const pills = []
   if (business.value.area)     pills.push({ icon: 'location_on', text: business.value.area })
   if (business.value.schedule) pills.push({ icon: 'schedule',    text: business.value.schedule })
-  if (business.value.phone)    pills.push({ icon: 'phone',       text: business.value.phone })
+  if (business.value.phone)    pills.push({ icon: 'phone',       text: business.value.phone, href: `tel:${business.value.phone}` })
   if (business.value.website)  pills.push({ icon: 'language',    text: t('business.website'), href: business.value.website })
   return pills
 })
@@ -175,6 +176,17 @@ const hasSocials = computed(() =>
     <button class="btn-retry" @click="fetchData">
       <span class="material-icons notranslate" translate="no">refresh</span>
       {{ t('common.retry') }}
+    </button>
+  </div>
+
+  <!-- ── NOT FOUND ── -->
+  <div v-else-if="!business && !isLoading" class="state-full">
+    <span class="material-icons state-icon notranslate" translate="no">storefront</span>
+    <h3 class="state-title">{{ t('business.notFound') }}</h3>
+    <p class="state-sub">{{ t('business.notFoundDesc') }}</p>
+    <button class="btn-retry" @click="router.back()">
+      <span class="material-icons notranslate" translate="no">arrow_back</span>
+      {{ t('common.back') }}
     </button>
   </div>
 
@@ -209,7 +221,10 @@ const hasSocials = computed(() =>
 
       <!-- Centered name + badge -->
       <div class="hero-body">
-        <span class="hero-cat">{{ catEmoji(business.category) }} {{ business.category }}</span>
+        <span class="hero-cat">
+          <span class="material-icons hero-cat-icon notranslate" translate="no">{{ catIcon(business.category) }}</span>
+          {{ business.category }}
+        </span>
         <h1 class="hero-name">{{ business.name }}</h1>
       </div>
 
@@ -221,15 +236,15 @@ const hasSocials = computed(() =>
     <!-- SECTION 2 · ACTIVITY DETAILS (ABOUT)      -->
     <!-- ══════════════════════════════════════════ -->
     <section v-if="business.description || quickInfoPills.length" class="biz-section">
-      <div v-if="business.description" class="section-header" style="margin-bottom: 12px;">
+      <div v-if="business.description" class="section-header section-header--tight">
         <span class="section-accent"></span>
         <h2 class="section-title">{{ t('business.about') }}</h2>
       </div>
-      <p v-if="business.description" class="about-text" style="font-size: 1rem; margin-bottom: 24px;">{{ business.description }}</p>
+      <p v-if="business.description" class="about-text about-text--main">{{ business.description }}</p>
 
       <!-- QUICK INFO PILLS -->
-      <div v-if="quickInfoPills.length" class="pills-scroll-wrap" style="padding: 0;">
-        <div class="pills-row" style="flex-wrap: wrap; white-space: normal;">
+      <div v-if="quickInfoPills.length" class="pills-scroll-wrap pills-scroll-wrap--flush">
+        <div class="pills-row pills-row--wrap">
           <a
             v-for="(pill, i) in quickInfoPills"
             :key="i"
@@ -256,7 +271,7 @@ const hasSocials = computed(() =>
 
       <div class="carousel-wrap">
         <!-- Slides -->
-        <div class="carousel-track">
+        <div class="carousel-track" aria-live="polite" aria-atomic="true">
           <div
             v-for="(img, idx) in galleryImages"
             :key="idx"
@@ -282,14 +297,17 @@ const hasSocials = computed(() =>
           </button>
 
           <!-- Dots -->
-          <div class="car-dots">
-            <span
+          <div class="car-dots" role="tablist" :aria-label="t('business.gallery')">
+            <button
               v-for="(_, dotIdx) in galleryImages"
               :key="dotIdx"
               class="car-dot"
               :class="{ 'car-dot-active': dotIdx === carouselIndex }"
+              role="tab"
+              :aria-label="`${t('business.photo')} ${dotIdx + 1} ${t('business.of')} ${galleryImages.length}`"
+              :aria-selected="dotIdx === carouselIndex"
               @click="setSlide(dotIdx)"
-            ></span>
+            ></button>
           </div>
         </template>
       </div>
@@ -305,7 +323,7 @@ const hasSocials = computed(() =>
       </div>
       
       <!-- QUIÉNES SOMOS DEL PROVEEDOR -->
-      <p v-if="business.supplier_description" class="about-text" style="font-size: 0.95rem; margin-bottom: 24px;">
+      <p v-if="business.supplier_description" class="about-text about-text--supplier">
         {{ business.supplier_description }}
       </p>
 
@@ -357,6 +375,16 @@ const hasSocials = computed(() =>
           <span class="social-label">Google Maps</span>
         </button>
 
+        <!-- Phone -->
+        <button
+          v-if="business.phone"
+          class="social-btn social-phone"
+          @click="callPhone"
+        >
+          <span class="material-icons social-phone-icon notranslate" translate="no">call</span>
+          <span class="social-label">{{ t('business.call') }}</span>
+        </button>
+
       </div>
     </section>
 
@@ -387,31 +415,6 @@ const hasSocials = computed(() =>
       </div>
     </section>
 
-    <!-- Bottom spacer for sticky bar -->
-    <div style="height: 96px;"></div>
-
-    <!-- ══════════════════════════════════════════ -->
-    <!-- STICKY CTA BAR                            -->
-    <!-- ══════════════════════════════════════════ -->
-    <div class="cta-bar">
-      <button
-        v-if="business.latitude || business.address"
-        class="cta-map"
-        @click="openMaps"
-      >
-        <span class="material-icons notranslate" translate="no">near_me</span>
-        {{ t('business.viewMap') }}
-      </button>
-      <button
-        v-if="business.phone"
-        class="cta-call"
-        @click="callPhone"
-      >
-        <span class="material-icons notranslate" translate="no">phone</span>
-        {{ t('business.call') }}
-      </button>
-    </div>
-
   </div>
 </template>
 
@@ -420,7 +423,7 @@ const hasSocials = computed(() =>
    BASE
 ═══════════════════════════════════════════════ */
 .biz-page {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: 'Space Grotesk', system-ui, sans-serif;
@@ -444,7 +447,9 @@ const hasSocials = computed(() =>
   transition: transform 10s ease;
 }
 
-.hero:hover .hero-img { transform: scale(1); }
+@media (hover: hover) and (pointer: fine) {
+  .hero:hover .hero-img { transform: scale(1); }
+}
 
 .hero-gradient {
   position: absolute;
@@ -462,8 +467,8 @@ const hasSocials = computed(() =>
   position: absolute;
   top: 20px;
   z-index: 10;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
@@ -474,10 +479,12 @@ const hasSocials = computed(() =>
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background 0.2s, transform 0.2s;
 }
 
 .hero-btn:hover { background: rgba(0,0,0,0.65); }
+.hero-btn:focus-visible { outline: 2px solid #fee715; outline-offset: 2px; }
 .hero-back { left: 18px; }
 .hero-back:hover { transform: translateX(-2px); }
 
@@ -508,13 +515,17 @@ const hasSocials = computed(() =>
   gap: 6px;
   background: #fee715;
   color: #101820;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 5px 14px;
   border-radius: 100px;
   margin-bottom: 10px;
+}
+
+.hero-cat-icon {
+  font-size: 1rem;
 }
 
 .hero-name {
@@ -551,6 +562,9 @@ const hasSocials = computed(() =>
   gap: 10px;
   width: max-content;
 }
+
+.pills-scroll-wrap--flush { padding: 0; }
+.pills-row--wrap { flex-wrap: wrap; white-space: normal; width: auto; }
 
 .pill {
   display: inline-flex;
@@ -592,6 +606,8 @@ const hasSocials = computed(() =>
   gap: 10px;
   margin-bottom: 18px;
 }
+
+.section-header--tight { margin-bottom: 12px; }
 
 .section-accent {
   display: block;
@@ -649,8 +665,8 @@ const hasSocials = computed(() =>
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(8px);
@@ -660,13 +676,15 @@ const hasSocials = computed(() =>
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   z-index: 5;
   transition: background 0.2s, transform 0.2s;
 }
 
 .car-arrow:hover { background: rgba(0,0,0,0.75); }
-.car-arrow-left  { left: 10px; }
-.car-arrow-right { right: 10px; }
+.car-arrow:focus-visible { outline: 2px solid #fee715; outline-offset: 2px; }
+.car-arrow-left  { left: 8px; }
+.car-arrow-right { right: 8px; }
 
 .car-dots {
   position: absolute;
@@ -679,13 +697,26 @@ const hasSocials = computed(() =>
 }
 
 .car-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  border: none;
+  padding: 0;
   background: rgba(255,255,255,0.45);
   cursor: pointer;
+  touch-action: manipulation;
   transition: background 0.2s, transform 0.2s;
 }
+
+/* Expandir área de toque sin cambiar el visual */
+.car-dot::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.car-dot:focus-visible { outline: 2px solid #fee715; outline-offset: 4px; border-radius: 50%; }
 
 .car-dot-active {
   background: #fee715;
@@ -700,6 +731,15 @@ const hasSocials = computed(() =>
   line-height: 1.7;
   color: var(--text-secondary);
   margin: 0;
+}
+
+.about-text--main {
+  font-size: 1rem;
+  margin-bottom: 24px;
+}
+
+.about-text--supplier {
+  margin-bottom: 24px;
 }
 
 /* ═══════════════════════════════════════════════
@@ -727,6 +767,8 @@ const hasSocials = computed(() =>
 }
 
 .social-btn:hover { transform: scale(1.04); }
+.social-btn:active { transform: scale(0.97); }
+.social-btn:focus-visible { outline: 2px solid #fee715; outline-offset: 2px; }
 
 .social-svg {
   width: 32px;
@@ -768,6 +810,16 @@ const hasSocials = computed(() =>
 }
 .social-maps:hover { box-shadow: 0 4px 20px rgba(234, 67, 53, 0.25); border-color: #EA4335; }
 
+.social-phone {
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #10B981;
+}
+.social-phone:hover { box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25); border-color: #10B981; }
+
+.social-phone-icon {
+  font-size: 2rem;
+}
+
 /* ═══════════════════════════════════════════════
    COUPONS
 ═══════════════════════════════════════════════ */
@@ -799,6 +851,8 @@ const hasSocials = computed(() =>
   transform: translateY(-4px);
   box-shadow: 0 12px 32px rgba(0,0,0,0.25);
 }
+
+.coupon-card:active { transform: scale(0.98); }
 
 .coupon-top {
   display: flex;
@@ -835,77 +889,19 @@ const hasSocials = computed(() =>
   position: absolute;
   bottom: 14px;
   right: 16px;
-  font-size: 0.55rem;
+  font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: 0.2em;
   color: #fee715;
-  opacity: 0.4;
+  opacity: 0.5;
 }
 
-/* ═══════════════════════════════════════════════
-   STICKY CTA BAR
-═══════════════════════════════════════════════ */
-.cta-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  gap: 10px;
-  padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
-  background: var(--bg-primary);
-  border-top: 1px solid var(--border-color);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  z-index: 500;
-}
-
-.cta-map {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 0;
-  background: #fee715;
-  color: #101820;
-  border: none;
-  border-radius: 14px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 900;
-  cursor: pointer;
-  transition: filter 0.2s, transform 0.2s;
-  box-shadow: 0 4px 20px rgba(254, 231, 21, 0.3);
-}
-
-.cta-map:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.cta-map:active { transform: scale(0.97); }
-
-.cta-call {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 22px;
-  background: transparent;
-  color: var(--text-primary);
-  border: 2px solid var(--border-color);
-  border-radius: 14px;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.cta-call:hover { border-color: var(--active-color); background: rgba(254,231,21,0.05); }
-
+    <!-- ... -->
 /* ═══════════════════════════════════════════════
    STATES
 ═══════════════════════════════════════════════ */
 .state-full {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -958,6 +954,15 @@ const hasSocials = computed(() =>
   .hero-name { font-size: 2.6rem; }
   .socials-grid { grid-template-columns: repeat(4, 1fr); }
   .biz-section { padding: 28px 24px; }
-  .cta-bar { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-img { transition: none; transform: none !important; }
+  .carousel-slide { transition: none; }
+  .social-btn, .social-btn:hover, .social-btn:active { transform: none; }
+  .coupon-card, .coupon-card:hover, .coupon-card:active { transform: none; }
+  .car-dot, .car-dot-active { transition: none; transform: none; }
+  .car-arrow { transition: none; }
+  .hero-btn { transition: none; }
 }
 </style>
