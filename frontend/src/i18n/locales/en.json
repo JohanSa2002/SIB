@@ -103,7 +103,13 @@
     "busRoute": "Bus Route",
     "showMyLocation": "Show my location",
     "promo": "PROMO",
-    "search": "Search"
+    "search": "Search",
+    "disclaimer": {
+      "title": "Estimation Notice",
+      "message": "Times shown are estimates based on the scheduled route, not live GPS tracking.",
+      "recommendation": "We recommend arriving at least 5 minutes before the estimated time.",
+      "btn": "Got it"
+    }
   },
   "schedules": {
     "title": "Schedules",
@@ -245,7 +251,8 @@
       "cafe": "Cafe",
       "commerce": "Commerce",
       "tourism": "Tourism",
-      "drinks": "Drinks"
+      "drinks": "Bar / Drinks",
+      "today": "Today's Activities"
     },
     "auth": {
       "title": "Exclusive places!",

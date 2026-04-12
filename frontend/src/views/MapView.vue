@@ -64,6 +64,7 @@ const selectedPromo = ref<any>(null);
 const currentCarouselIndex = ref(0);
 const carouselTimer = ref<any>(null);
 const isMapMoved = ref(false);
+const showMapDisclaimer = ref(false);
 
 // Search optimization: Simple debounce implementation
 // REQUISITO TÉCNICO: Implementar geolocalización automática al iniciar sesión.
@@ -194,6 +195,11 @@ onMounted(async () => {
   window.addEventListener('app-refocus', handleRefocus);
 
   await fetchData();
+  
+  const hasSeenDisclaimer = localStorage.getItem('sibu_map_disclaimer_v1');
+  if (!hasSeenDisclaimer) {
+      showMapDisclaimer.value = true;
+  }
 
   const queryRouteId = router.currentRoute.value.query.routeId as string;
   if (queryRouteId && queryRouteId !== routeStore.selectedRouteId) {
@@ -234,6 +240,11 @@ function handleVisibilityChange() {
     } catch (_) { /* ignorar */ }
     updateActiveUnits();
   }
+}
+
+function closeMapDisclaimer() {
+  showMapDisclaimer.value = false;
+  localStorage.setItem('sibu_map_disclaimer_v1', 'true');
 }
 
 async function initializeMap() {
@@ -706,6 +717,26 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
       @close="handleETACardDismiss"
       @refresh="paradaCercana && routeStore.selectedRouteId ? calcularETA(routeStore.selectedRouteId, paradaCercana) : null"
     />
+
+    <!-- ESTIMATION DISCLAIMER MODAL -->
+    <Transition name="modal-fade">
+      <div v-if="showMapDisclaimer" class="disclaimer-overlay" @click="closeMapDisclaimer">
+        <div class="disclaimer-modal" @click.stop>
+          <div class="disclaimer-icon">
+            <span class="material-icons notranslate">info_outline</span>
+          </div>
+          <h3>{{ t('map.disclaimer.title') }}</h3>
+          <p class="disclaimer-msg">{{ t('map.disclaimer.message') }}</p>
+          <div class="disclaimer-tip">
+             <span class="material-icons notranslate">access_time</span>
+             {{ t('map.disclaimer.recommendation') }}
+          </div>
+          <button class="disclaimer-btn" @click="closeMapDisclaimer">
+            {{ t('map.disclaimer.btn') }}
+          </button>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -855,8 +886,108 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
 .promo-actions-modal { padding: 0 25px 25px; }
 .business-detail-btn-modal { width: 100%; background: var(--active-color); color: #000; border: none; padding: 15px; border-radius: 12px; font-weight: 800; cursor: pointer; }
 
-.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.3s ease; }
-.modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
+.modal-fade-enter-active, .modal-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.modal-fade-enter-from, .modal-fade-leave-to {
+  opacity: 0;
+}
+
+/* ── DISCLAIMER MODAL ── */
+.disclaimer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.disclaimer-modal {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 28px;
+  padding: 32px 24px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  animation: modal-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.disclaimer-icon {
+  width: 64px;
+  height: 64px;
+  background: rgba(254, 231, 21, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+.disclaimer-icon .material-icons {
+  font-size: 32px;
+  color: var(--active-color);
+}
+
+.disclaimer-modal h3 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.disclaimer-msg {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0 0 20px;
+}
+
+.disclaimer-tip {
+  background: rgba(254, 231, 21, 0.08);
+  border-left: 3px solid var(--active-color);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+.disclaimer-tip .material-icons {
+  font-size: 20px;
+  color: var(--active-color);
+  flex-shrink: 0;
+}
+
+.disclaimer-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--active-color);
+  color: #101820;
+  border: none;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.disclaimer-btn:active {
+  transform: scale(0.96);
+}
 
 .pulse { animation: pulse-animation 2s infinite; }
 @keyframes pulse-animation {

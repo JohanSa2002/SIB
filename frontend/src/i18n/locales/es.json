@@ -105,7 +105,13 @@
     "showMyLocation": "Mostrar mi ubicación",
     "promo": "PROMO",
     "search": "Buscar",
-    "noBusesAvailable": "Ya no hay buses disponibles en el horario"
+    "noBusesAvailable": "Ya no hay buses disponibles en el horario",
+    "disclaimer": {
+      "title": "Aviso de Estimación",
+      "message": "Los tiempos mostrados son estimaciones basadas en el recorrido programado, no es GPS en vivo.",
+      "recommendation": "Te recomendamos llegar al menos 5 minutos antes de la hora estimada.",
+      "btn": "Entendido"
+    }
   },
   "schedules": {
     "title": "Horarios",
@@ -246,8 +252,9 @@
       "hotel": "Hospedaje",
       "cafe": "Cafeterías",
       "commerce": "Compras",
-      "tourism": "Tours",
-      "drinks": "Vida Nocturna"
+      "tourism": "Turismo",
+      "drinks": "Bar / Bebidas",
+      "today": "Actividades de Hoy"
     },
     "auth": {
       "title": "¡Actividades únicas!",

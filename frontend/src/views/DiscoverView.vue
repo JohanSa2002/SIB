@@ -31,6 +31,7 @@ const CATEGORY_META: Record<string, { emoji: string; icon: string; key: string }
   'Comercio':    { emoji: '🏪', icon: 'store', key: 'discover.categories.commerce' },
   'Turismo':     { emoji: '🌄', icon: 'landscape', key: 'discover.categories.tourism' },
   'Bebidas':     { emoji: '🍹', icon: 'local_bar', key: 'discover.categories.drinks' },
+  'Actividades de Hoy': { emoji: '📅', icon: 'event', key: 'discover.categories.today' },
 }
 
 function catName(cat: string) {

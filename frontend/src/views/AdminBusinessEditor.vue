@@ -196,6 +196,7 @@ async function saveBusiness() {
 const CATEGORY_EMOJI: Record<string, string> = {
   'Restaurante': '🍽️', 'Hotel': '🏨', 'Café': '☕',
   'Comercio': '🏪', 'Turismo': '🌄', 'Bebidas': '🍹',
+  'Actividades de Hoy': '📅',
 }
 const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''] || '📍');
 </script>
@@ -248,6 +249,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                 <option value="Bebidas">Bar / Bebidas</option>
                 <option value="Comercio">Comercio</option>
                 <option value="Turismo">Turismo</option>
+                <option value="Actividades de Hoy">Actividades de Hoy</option>
               </select>
             </div>
             <div class="input-box">
