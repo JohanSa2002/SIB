@@ -24,7 +24,7 @@ let observer: IntersectionObserver | null = null
 
 // ── Categorías con emoji e ícono material
 const CATEGORY_META: Record<string, { emoji: string; icon: string; key: string }> = {
-  'Todas':       { emoji: '✨', icon: 'apps', key: 'discover.categories.all' },
+  'Todas':       { emoji: '⭐', icon: 'grade', key: 'discover.categories.all' },
   'Restaurante': { emoji: '🍽️', icon: 'restaurant', key: 'discover.categories.restaurant' },
   'Hotel':       { emoji: '🏨', icon: 'hotel', key: 'discover.categories.hotel' },
   'Café':        { emoji: '☕', icon: 'local_cafe', key: 'discover.categories.cafe' },
@@ -118,7 +118,7 @@ const filteredBusinesses = computed(() => {
 })
 
 const featuredBusinesses = computed(() =>
-  businesses.value.slice(0, 3)
+  businesses.value.filter(b => b.is_featured).slice(0, 5)
 )
 
 const gridBusinesses = computed(() => {
@@ -298,6 +298,10 @@ function resetFilters() {
                   @click="handleExplore(biz)"
                 >
                   <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="feat-card__img" />
+                  <div class="feat-card__premium-tag">
+                    <span class="material-icons notranslate" translate="no" style="font-size: 0.8rem;">workspace_premium</span>
+                    {{ t('common.premium') }}
+                  </div>
                   <div class="feat-card__overlay">
                     <span class="feat-card__badge">
                       {{ catEmoji(biz.category || '') }} {{ catName(biz.category || '') }}
@@ -600,7 +604,31 @@ function resetFilters() {
   scroll-snap-align: start;
   background: var(--card-bg);
   box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s;
+  border: 1px solid rgba(254, 231, 21, 0.15);
+}
+.feat-card:hover { 
+  transform: translateY(-4px) scale(1.02); 
+  border-color: rgba(254, 231, 21, 0.6);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4), 0 0 15px rgba(254, 231, 21, 0.2);
+}
+.feat-card__premium-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #fee715;
+  color: #101820;
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  text-transform: uppercase;
 }
 .feat-card:active { transform: scale(0.97); }
 
@@ -609,6 +637,10 @@ function resetFilters() {
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 12s linear;
+}
+.feat-card:hover .feat-card__img {
+  transform: scale(1.15);
 }
 
 .feat-card__overlay {

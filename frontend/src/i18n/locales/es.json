@@ -10,7 +10,8 @@
     "back": "Volver",
     "all": "Todos",
     "retry": "Reintentar",
-    "notice": "Aviso"
+    "notice": "Aviso",
+    "premium": "Destacado"
   },
   "navigation": {
     "map": "Mapa",
@@ -236,11 +237,11 @@
     "exploreWithoutFilters": "Explora sin filtros para descubrir todo",
     "sections": {
       "byArea": "🗺️ Por Área",
-      "featured": "✨ Populares",
+      "featured": "✨ Destacados",
       "allPlaces": "🎒 Todas las actividades"
     },
     "categories": {
-      "all": "Todas",
+      "all": "Destacados",
       "restaurant": "Gastronomía",
       "hotel": "Hospedaje",
       "cafe": "Cafeterías",

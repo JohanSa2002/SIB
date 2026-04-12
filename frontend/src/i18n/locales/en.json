@@ -9,7 +9,8 @@
     "notAvailable": "Not available",
     "back": "Back",
     "all": "All",
-    "retry": "Retry"
+    "retry": "Retry",
+    "premium": "Featured"
   },
   "navigation": {
     "map": "Map",
@@ -234,11 +235,11 @@
     "exploreWithoutFilters": "Explore without filters to discover everything",
     "sections": {
       "byArea": "🗺️ By Area",
-      "featured": "✨ Featured",
-      "allPlaces": "🏙️ All places"
+      "featured": "✨ Recommended",
+      "allPlaces": "🏙️ All activities"
     },
     "categories": {
-      "all": "All",
+      "all": "Featured",
       "restaurant": "Restaurant",
       "hotel": "Hotel",
       "cafe": "Cafe",
