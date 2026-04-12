@@ -15,7 +15,7 @@ const route = useRoute()
 const authStore = useAuthStore()
 
 // State
-const activeTab = ref<'promotions' | 'businesses' | 'shuttles'>('businesses')
+const activeTab = ref<'promotions' | 'businesses' | 'activities' | 'shuttles'>('businesses')
 const coupons = ref<Coupon[]>([])
 const businesses = ref<Business[]>([])
 const shuttles = ref<Shuttle[]>([])
@@ -23,7 +23,11 @@ const isLoading = ref(true)
 const searchQuery = ref('')
 const categoryFilter = ref('Todas')
 
-const categories = ['Todas', 'Restaurante', 'Turismo', 'Bebidas', 'Comercio']
+const BUSINESS_CATEGORIES = ['Restaurante', 'Hotel', 'Café', 'Bebidas', 'Comercio']
+const ACTIVITY_CATEGORIES = ['Turismo', 'Actividades de Hoy']
+
+const categories = ['Todas', 'Restaurante', 'Hotel', 'Café', 'Bebidas', 'Comercio']
+const activityCategories = ['Todas', 'Turismo', 'Actividades de Hoy']
 
 // Modals
 const showModal = ref(false)
@@ -90,10 +94,12 @@ watch(() => route.hash, () => checkHash())
 function checkHash() {
   if (route.hash === '#businesses') {
     activeTab.value = 'businesses'
+  } else if (route.hash === '#activities') {
+    activeTab.value = 'activities'
   } else if (route.hash === '#shuttles') {
     activeTab.value = 'shuttles'
   } else {
-    activeTab.value = 'promotions'
+    activeTab.value = 'businesses'
   }
 }
 
@@ -119,7 +125,18 @@ const filteredShuttles = computed(() => {
 
 const filteredBusinesses = computed(() => {
   return businesses.value.filter(b => {
-    const matchesSearch = b.name.toLowerCase().includes(searchQuery.value.toLowerCase()) || 
+    if (!BUSINESS_CATEGORIES.includes(b.category)) return false
+    const matchesSearch = b.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+                          (b.address?.toLowerCase().includes(searchQuery.value.toLowerCase()) ?? false)
+    const matchesCategory = categoryFilter.value === 'Todas' || b.category === categoryFilter.value
+    return matchesSearch && matchesCategory
+  })
+})
+
+const filteredActivities = computed(() => {
+  return businesses.value.filter(b => {
+    if (!ACTIVITY_CATEGORIES.includes(b.category)) return false
+    const matchesSearch = b.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
                           (b.address?.toLowerCase().includes(searchQuery.value.toLowerCase()) ?? false)
     const matchesCategory = categoryFilter.value === 'Todas' || b.category === categoryFilter.value
     return matchesSearch && matchesCategory
@@ -308,10 +325,13 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div class="tabs-container">
       <div class="tabs-buttons">
 
-        <button :class="['tab-btn', { active: activeTab === 'businesses' }]" @click="activeTab = 'businesses'">
-          Negocios y Actividades
+        <button :class="['tab-btn', { active: activeTab === 'businesses' }]" @click="activeTab = 'businesses'; categoryFilter = 'Todas'">
+          Negocios
         </button>
-        <button :class="['tab-btn', { active: activeTab === 'shuttles' }]" @click="activeTab = 'shuttles'">
+        <button :class="['tab-btn', { active: activeTab === 'activities' }]" @click="activeTab = 'activities'; categoryFilter = 'Todas'">
+          Actividades
+        </button>
+        <button :class="['tab-btn', { active: activeTab === 'shuttles' }]" @click="activeTab = 'shuttles'; categoryFilter = 'Todas'">
           Viajes Turísticos
         </button>
       </div>
@@ -328,6 +348,18 @@ async function toggleCouponStatus(coupon: Coupon) {
               <div class="stat-label">Activos</div>
             </div>
           </div>
+          <div v-else-if="activeTab === 'businesses'" class="stats-group">
+            <div class="stat-mini">
+              <div class="stat-value">{{ filteredBusinesses.length }}</div>
+              <div class="stat-label">Negocios</div>
+            </div>
+          </div>
+          <div v-else-if="activeTab === 'activities'" class="stats-group">
+            <div class="stat-mini">
+              <div class="stat-value">{{ filteredActivities.length }}</div>
+              <div class="stat-label">Actividades</div>
+            </div>
+          </div>
           <div v-else-if="activeTab === 'shuttles'" class="stats-group">
             <div class="stat-mini">
               <div class="stat-value">{{ shuttles.length }}</div>
@@ -340,10 +372,13 @@ async function toggleCouponStatus(coupon: Coupon) {
           </div>
         </div>
 
-
         <button v-if="activeTab === 'businesses'" class="primary-btn" @click="openCreateBusinessModal">
           <span class="material-icons notranslate" translate="no">add</span>
-          Crear Actividad / Negocio
+          Nuevo Negocio
+        </button>
+        <button v-if="activeTab === 'activities'" class="primary-btn" @click="openCreateBusinessModal">
+          <span class="material-icons notranslate" translate="no">add</span>
+          Nueva Actividad
         </button>
         <button v-if="activeTab === 'shuttles'" class="primary-btn" @click="$router.push('/admin/shuttles')">
           <span class="material-icons notranslate" translate="no">rocket_launch</span>
@@ -352,16 +387,16 @@ async function toggleCouponStatus(coupon: Coupon) {
       </div>
     </div>
 
-    <!-- Global Search Bar (Visible in Promos/Businesses) -->
+    <!-- Global Search Bar -->
     <div class="search-filter-bar">
         <div class="search-box">
             <span class="material-icons notranslate" translate="no">search</span>
-            <input v-model="searchQuery" type="text" :placeholder="activeTab === 'businesses' ? 'Buscar negocio o actividad...' : 'Buscar shuttle...'">
+            <input v-model="searchQuery" type="text" :placeholder="activeTab === 'shuttles' ? 'Buscar shuttle...' : activeTab === 'activities' ? 'Buscar actividad...' : 'Buscar negocio...'">
         </div>
-        <div class="filter-box">
+        <div class="filter-box" v-if="activeTab !== 'shuttles'">
             <span class="material-icons notranslate" translate="no">filter_alt</span>
             <select v-model="categoryFilter">
-                <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+                <option v-for="cat in (activeTab === 'activities' ? activityCategories : categories)" :key="cat" :value="cat">{{ cat }}</option>
             </select>
         </div>
     </div>
@@ -442,15 +477,15 @@ async function toggleCouponStatus(coupon: Coupon) {
         <span class="material-icons spin notranslate" translate="no">refresh</span>
         Cargando datos...
       </div>
-      <div v-else-if="businesses.length === 0" class="empty-state">
+      <div v-else-if="filteredBusinesses.length === 0" class="empty-state">
         <span class="material-icons notranslate" translate="no">store_front</span>
-        <p>Aún no has registrado ningún negocio local o actividad.</p>
+        <p>Aún no has registrado ningún negocio local.</p>
       </div>
       <div v-else class="table-card">
         <table class="coupons-table">
           <thead>
             <tr>
-              <th>Negocio / Actividad Turística</th>
+              <th>Negocio</th>
               <th class="text-center">Categoría</th>
               <th class="text-center">Área</th>
               <th class="text-center">Contacto</th>
@@ -483,6 +518,63 @@ async function toggleCouponStatus(coupon: Coupon) {
                     <span class="material-icons notranslate" translate="no">edit</span>
                   </button>
                   <button class="icon-btn delete" @click="deleteBusiness(biz.id)">
+                    <span class="material-icons notranslate" translate="no">delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Activities Tab -->
+    <div v-if="activeTab === 'activities'">
+      <div v-if="isLoading" class="loading-state">
+        <span class="material-icons spin notranslate" translate="no">refresh</span>
+        Cargando datos...
+      </div>
+      <div v-else-if="filteredActivities.length === 0" class="empty-state">
+        <span class="material-icons notranslate" translate="no">local_activity</span>
+        <p>Aún no has registrado ninguna actividad o tour.</p>
+      </div>
+      <div v-else class="table-card">
+        <table class="coupons-table">
+          <thead>
+            <tr>
+              <th>Actividad / Tour</th>
+              <th class="text-center">Categoría</th>
+              <th class="text-center">Área</th>
+              <th class="text-center">Contacto</th>
+              <th class="text-center">Dirección</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="act in filteredActivities" :key="act.id">
+              <td>
+                <div class="title-cell">
+                  <div class="coupon-header-cell">
+                    <AppImage :src="act.image_url" type="business" imgClass="coupon-mini-img" />
+                    <strong>{{ act.name }}</strong>
+                  </div>
+                </div>
+              </td>
+              <td class="text-center"><span class="badge">{{ act.category }}</span></td>
+              <td class="text-center"><span class="badge area-badge">{{ act.area }}</span></td>
+              <td class="text-center">
+                <div class="contact-info align-center">
+                  <span v-if="act.phone"><span class="material-icons notranslate" translate="no">phone</span> {{ act.phone }}</span>
+                  <span v-if="act.social_media" class="social-tag"><span class="material-icons notranslate" translate="no">share</span> {{ act.social_media }}</span>
+                </div>
+              </td>
+              <td class="address-cell text-center">{{ act.address }}</td>
+              <td class="text-center">
+                <div class="action-buttons justify-center">
+                  <button class="icon-btn edit" @click="openEditBusinessModal(act)">
+                    <span class="material-icons notranslate" translate="no">edit</span>
+                  </button>
+                  <button class="icon-btn delete" @click="deleteBusiness(act.id)">
                     <span class="material-icons notranslate" translate="no">delete</span>
                   </button>
                 </div>
