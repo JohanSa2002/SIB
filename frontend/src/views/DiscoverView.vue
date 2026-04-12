@@ -118,7 +118,7 @@ const filteredBusinesses = computed(() => {
 })
 
 const featuredBusinesses = computed(() =>
-  businesses.value.filter(b => b.is_featured).slice(0, 5)
+  businesses.value.filter(b => b.is_featured).slice(0, 4)
 )
 
 const gridBusinesses = computed(() => {
@@ -290,7 +290,7 @@ function resetFilters() {
             <!-- ── FEATURED CAROUSEL ── -->
             <div v-if="featuredBusinesses.length > 0" class="featured-section">
               <p class="section-label">{{ t('discover.sections.featured') }}</p>
-              <div class="feat-scroll">
+              <div class="feat-list">
                 <div
                   v-for="biz in featuredBusinesses"
                   :key="biz.id"
@@ -574,38 +574,23 @@ function resetFilters() {
 ───────────────────────────── */
 .featured-section { margin-bottom: 1.75rem; }
 
-.feat-scroll {
+.feat-list {
   display: flex;
-  gap: 0.875rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  /* allow cards to extend slightly past container edge */
-  margin: 0 -1.25rem;
-  padding: 0 1.25rem 0.25rem;
-  scroll-padding: 0 1.25rem;
-}
-.feat-scroll::-webkit-scrollbar { display: none; }
-.feat-scroll::after {
-  content: '';
-  flex-shrink: 0;
-  width: 1.25rem;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .feat-card {
   position: relative;
-  flex-shrink: 0;
-  width: 260px;
-  height: 160px;
+  width: 100%;
+  height: 180px;
   border-radius: 1.25rem;
   overflow: hidden;
   cursor: pointer;
-  scroll-snap-align: start;
   background: var(--card-bg);
   box-shadow: 0 8px 24px rgba(0,0,0,0.25);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s;
-  border: 1px solid rgba(254, 231, 21, 0.15);
+  border: 1.5px solid rgba(254, 231, 21, 0.15);
 }
 .feat-card:hover { 
   transform: translateY(-4px) scale(1.02); 
