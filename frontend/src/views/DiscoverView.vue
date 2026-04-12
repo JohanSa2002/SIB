@@ -580,6 +580,7 @@ function resetFilters() {
   /* allow cards to extend slightly past container edge */
   margin: 0 -1.25rem;
   padding: 0 1.25rem 0.25rem;
+  scroll-padding: 0 1.25rem;
 }
 .feat-scroll::-webkit-scrollbar { display: none; }
 .feat-scroll::after {
