@@ -105,7 +105,7 @@
     "promo": "PROMO",
     "search": "Search",
     "disclaimer": {
-      "title": "Estimation Notice",
+      "title": "NOTICE",
       "message": "Times shown are estimates based on the scheduled route, not live GPS tracking.",
       "recommendation": "We recommend arriving at least 5 minutes before the estimated time.",
       "btn": "Got it"

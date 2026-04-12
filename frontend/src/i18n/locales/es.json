@@ -107,7 +107,7 @@
     "search": "Buscar",
     "noBusesAvailable": "Ya no hay buses disponibles en el horario",
     "disclaimer": {
-      "title": "Aviso de Estimación",
+      "title": "AVISO",
       "message": "Los tiempos mostrados son estimaciones basadas en el recorrido programado, no es GPS en vivo.",
       "recommendation": "Te recomendamos llegar al menos 5 minutos antes de la hora estimada.",
       "btn": "Entendido"

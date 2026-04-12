@@ -723,9 +723,9 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
       <div v-if="showMapDisclaimer" class="disclaimer-overlay" @click="closeMapDisclaimer">
         <div class="disclaimer-modal" @click.stop>
           <div class="disclaimer-icon">
-            <span class="material-icons notranslate">info_outline</span>
+            <span class="material-icons notranslate">info</span>
           </div>
-          <h3>{{ t('map.disclaimer.title') }}</h3>
+          <h3 class="disclaimer-title">{{ t('map.disclaimer.title') }}</h3>
           <p class="disclaimer-msg">{{ t('map.disclaimer.message') }}</p>
           <div class="disclaimer-tip">
              <span class="material-icons notranslate">access_time</span>
@@ -934,15 +934,18 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   margin: 0 auto 20px;
 }
 .disclaimer-icon .material-icons {
-  font-size: 32px;
+  font-size: 38px;
   color: var(--active-color);
 }
 
-.disclaimer-modal h3 {
-  margin: 0 0 12px;
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--text-primary);
+.disclaimer-title {
+  margin: 0 0 16px;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--active-color);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: 'Orbitron', sans-serif; /* Si existe, si no usa la default pesada */
 }
 
 .disclaimer-msg {
