@@ -1,13 +1,15 @@
 import { supabase } from '@/supabase';
+import type { BusTier } from '@/types';
 
 export const schedulesService = {
-    async getRouteSchedules(routeId: string, onlyPublished = true) {
+    async getRouteSchedules(routeId: string, onlyPublished = true, busTier?: BusTier) {
         let query = supabase.from('bus_schedules')
             .select('*')
             .eq('route_id', routeId)
             .order('departure_time', { ascending: true })
 
         if (onlyPublished) query = query.eq('is_published', true)
+        if (busTier) query = query.eq('bus_tier', busTier)
         const { data, error } = await query
         if (error) throw new Error(error.message)
         return data

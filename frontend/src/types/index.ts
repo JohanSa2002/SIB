@@ -3,6 +3,7 @@
 export type RouteStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE'
 export type StopType = 'TERMINAL' | 'REGULAR' | 'EXPRESS_ONLY'
 export type ScheduleType = 'weekday' | 'weekend' | 'holiday'
+export type BusTier = 'full' | 'normal' | 'reduced'
 
 export interface Route {
     id: string
@@ -18,6 +19,7 @@ export interface Route {
     estimated_duration_minutes?: number
     average_speed_kmh?: number
     status: RouteStatus
+    active_bus_tier: BusTier
     created_at?: string
     updated_at?: string
 }
@@ -61,6 +63,7 @@ export interface BusSchedule {
     departure_time: string
     frequency_minutes?: number
     schedule_type: ScheduleType
+    bus_tier: BusTier
     is_active: boolean
     is_published: boolean
     dias_operacion?: string[] | null

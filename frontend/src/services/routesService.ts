@@ -1,11 +1,11 @@
 /** Service for route-related API calls */
 import { supabase } from '@/supabase'
-import type { Route, BusStop } from '@/types'
+import type { Route, BusStop, BusTier } from '@/types'
 
 export const routesService = {
     /** Get all routes with optional filtering */
     async getAllRoutes(filters?: { originCity?: string, destinationCity?: string }): Promise<Route[]> {
-        let query = supabase.from('routes').select('id, name, description, color, direction, origin_city, destination_city, distance_km, estimated_duration_minutes, average_speed_kmh, status, created_at, updated_at')
+        let query = supabase.from('routes').select('id, name, description, color, direction, origin_city, destination_city, distance_km, estimated_duration_minutes, average_speed_kmh, status, active_bus_tier, created_at, updated_at')
 
         if (filters?.originCity?.trim()) {
             query = query.ilike('origin_city', `%${filters.originCity.trim()}%`)
@@ -21,7 +21,7 @@ export const routesService = {
 
     /** Get a single route by ID */
     async getRouteById(id: string): Promise<Route> {
-        const { data, error } = await supabase.from('routes').select('id, name, description, color, direction, origin_city, destination_city, distance_km, estimated_duration_minutes, average_speed_kmh, status, created_at, updated_at').eq('id', id).single()
+        const { data, error } = await supabase.from('routes').select('id, name, description, color, direction, origin_city, destination_city, distance_km, estimated_duration_minutes, average_speed_kmh, status, active_bus_tier, created_at, updated_at').eq('id', id).single()
         if (error) throw new Error(error.message)
         return data as Route
     },
@@ -88,6 +88,12 @@ export const routesService = {
 
         if (error) throw new Error(error.message)
         return updatedRoute as Route
+    },
+
+    /** Set the active bus tier for a route (Admin) */
+    async updateRouteTier(id: string, tier: BusTier): Promise<void> {
+        const { error } = await supabase.from('routes').update({ active_bus_tier: tier }).eq('id', id)
+        if (error) throw new Error(error.message)
     },
 
     /** Delete a route (Admin) */

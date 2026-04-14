@@ -23,6 +23,32 @@
       </div>
 
       <div v-if="selectedRouteId" class="schedules-content">
+
+        <!-- Switcher de tier activo -->
+        <div class="tier-switcher-card glass-morphism">
+          <div class="tier-switcher-label">
+            <span class="material-icons notranslate" translate="no">directions_bus</span>
+            <span>Flota activa (visible para pasajeros)</span>
+          </div>
+          <div class="tier-switcher">
+            <button
+              v-for="tier in TIERS"
+              :key="tier.value"
+              class="tier-btn"
+              :class="{ 'tier-btn--active': currentRouteTier === tier.value }"
+              :disabled="isSavingTier"
+              @click="changeTier(tier.value)"
+            >
+              <span class="tier-bus-icons">{{ tier.icons }}</span>
+              <span class="tier-btn-label">{{ tier.label }}</span>
+            </button>
+          </div>
+          <p v-if="isSavingTier" class="tier-saving-msg">
+            <span class="material-icons spin notranslate" translate="no" style="font-size:1rem">refresh</span>
+            Guardando...
+          </p>
+        </div>
+
         <div class="actions-header">
           <h2 class="section-title">Horarios Configurados</h2>
           <button class="add-btn premium-btn" @click="showAddForm = true">
@@ -57,6 +83,17 @@
                     <option value="weekday">Día de Semana</option>
                     <option value="weekend">Fin de Semana</option>
                     <option value="holiday">Feriado</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Flota</label>
+                <div class="input-wrapper">
+                  <span class="material-icons notranslate" translate="no">directions_bus</span>
+                  <select v-model="form.bus_tier">
+                    <option value="full">Flota Completa</option>
+                    <option value="normal">Normal</option>
+                    <option value="reduced">Reducido</option>
                   </select>
                 </div>
               </div>
@@ -99,8 +136,13 @@
             >
               <div class="card-left">
                 <div class="time-display">{{ formatTo12Hour(schedule.departure_time) }}</div>
-                <div class="type-tag" :class="schedule.schedule_type">
-                  {{ translateType(schedule.schedule_type) }}
+                <div class="tags-row">
+                  <div class="type-tag" :class="schedule.schedule_type">
+                    {{ translateType(schedule.schedule_type) }}
+                  </div>
+                  <div class="type-tag tier-tag" :class="schedule.bus_tier">
+                    {{ translateTier(schedule.bus_tier) }}
+                  </div>
                 </div>
               </div>
               
@@ -140,6 +182,19 @@ import { useRouter } from 'vue-router'
 import { routesService } from '@/services/routesService'
 import { schedulesService } from '@/services/schedulesService'
 import { formatTo12Hour } from '@/utils/timeFormatter'
+import type { BusTier } from '@/types'
+
+const TIERS: { value: BusTier; label: string; icons: string }[] = [
+  { value: 'full',    label: 'Completa', icons: '🚌🚌🚌' },
+  { value: 'normal',  label: 'Normal',   icons: '🚌🚌' },
+  { value: 'reduced', label: 'Reducido', icons: '🚌' },
+]
+
+const TIER_LABELS: Record<BusTier, string> = {
+  full:    'Flota Completa',
+  normal:  'Normal',
+  reduced: 'Reducido',
+}
 
 const router = useRouter()
 const routes = ref<any[]>([])
@@ -148,11 +203,14 @@ const schedules = ref<any[]>([])
 const showAddForm = ref(false)
 const editingSchedule = ref<any>(null)
 const isLoadingSchedules = ref(false)
+const currentRouteTier = ref<BusTier>('full')
+const isSavingTier = ref(false)
 
 const form = ref({
   departure_time: '06:00',
   frequency_minutes: 30,
   schedule_type: 'weekday',
+  bus_tier: 'full' as BusTier,
   is_published: true,
   is_active: true
 })
@@ -176,14 +234,34 @@ async function loadSchedules() {
     return
   }
   isLoadingSchedules.value = true
+  // Sync current tier from the selected route object
+  const selectedRoute = routes.value.find((r: any) => r.id === selectedRouteId.value)
+  currentRouteTier.value = (selectedRoute?.active_bus_tier as BusTier) ?? 'full'
   try {
-    // Get all schedules including drafts (false for onlyPublished)
+    // Admin ve TODOS los horarios sin filtrar por tier ni published
     const data = await schedulesService.getRouteSchedules(selectedRouteId.value, false)
     schedules.value = data || []
   } catch (e) {
     console.error('Error loading schedules', e)
   } finally {
     isLoadingSchedules.value = false
+  }
+}
+
+async function changeTier(tier: BusTier) {
+  if (tier === currentRouteTier.value || isSavingTier.value) return
+  isSavingTier.value = true
+  try {
+    await routesService.updateRouteTier(selectedRouteId.value, tier)
+    currentRouteTier.value = tier
+    // Actualizar la copia local en el array de rutas para consistencia
+    const idx = routes.value.findIndex((r: any) => r.id === selectedRouteId.value)
+    if (idx !== -1) routes.value[idx] = { ...routes.value[idx], active_bus_tier: tier }
+  } catch (e) {
+    console.error('Error cambiando tier:', e)
+    alert('Error al cambiar la flota activa')
+  } finally {
+    isSavingTier.value = false
   }
 }
 
@@ -196,12 +274,17 @@ function translateType(type: string) {
   return map[type] || type
 }
 
+function translateTier(tier: string) {
+  return TIER_LABELS[tier as BusTier] ?? tier
+}
+
 function editSchedule(schedule: any) {
   editingSchedule.value = schedule
   form.value = {
     departure_time: schedule.departure_time,
     frequency_minutes: schedule.frequency_minutes,
     schedule_type: schedule.schedule_type,
+    bus_tier: schedule.bus_tier ?? 'full',
     is_published: schedule.is_published,
     is_active: schedule.is_active
   }
@@ -219,6 +302,7 @@ function resetForm() {
     departure_time: '06:00',
     frequency_minutes: 30,
     schedule_type: 'weekday',
+    bus_tier: 'full',
     is_published: true,
     is_active: true
   }
@@ -517,6 +601,84 @@ async function handleDelete(id: string) {
 .type-tag.weekday { background: rgba(52, 152, 219, 0.1); color: #3498db; }
 .type-tag.weekend { background: rgba(155, 89, 182, 0.1); color: #9b59b2; }
 .type-tag.holiday { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tier-tag.full    { background: rgba(34, 197, 94, 0.12);  color: #22c55e; }
+.tier-tag.normal  { background: rgba(234, 179, 8, 0.12);  color: #eab308; }
+.tier-tag.reduced { background: rgba(239, 68, 68, 0.12);  color: #ef4444; }
+
+/* ── Tier switcher ── */
+.tier-switcher-card {
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+
+.tier-switcher-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.tier-switcher-label .material-icons { color: var(--active-color); font-size: 1.1rem; }
+
+.tier-switcher {
+  display: flex;
+  gap: 8px;
+}
+
+.tier-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tier-btn:hover:not(:disabled) {
+  border-color: var(--active-color);
+  color: var(--text-primary);
+}
+
+.tier-btn--active {
+  border-color: var(--active-color);
+  background: rgba(254, 231, 21, 0.08);
+  color: var(--active-color);
+  box-shadow: 0 0 16px rgba(254, 231, 21, 0.15);
+}
+
+.tier-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.tier-bus-icons { font-size: 1.25rem; line-height: 1; }
+
+.tier-btn-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.tier-saving-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
 
 .status-indicator {
   display: flex;

@@ -1,7 +1,7 @@
 /** Pinia store for schedule management */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import type { BusSchedule } from '@/types'
+import type { BusSchedule, BusTier } from '@/types'
 import { schedulesService } from '@/services/schedulesService'
 
 export const useScheduleStore = defineStore('schedule', () => {
@@ -24,12 +24,12 @@ export const useScheduleStore = defineStore('schedule', () => {
         if (_safetyTimer) { clearTimeout(_safetyTimer); _safetyTimer = null }
     }
 
-    async function loadRouteSchedules(routeId: string, isBackground = false) {
+    async function loadRouteSchedules(routeId: string, isBackground = false, busTier?: BusTier) {
         if (!isBackground) isLoading.value = true
         error.value = null
         if (!isBackground) _startSafetyTimer()
         try {
-            schedules.value = await schedulesService.getRouteSchedules(routeId)
+            schedules.value = await schedulesService.getRouteSchedules(routeId, true, busTier)
         } catch (e) {
             error.value = e instanceof Error ? e.message : 'Failed to load schedules'
             console.error('Error loading schedules:', e)

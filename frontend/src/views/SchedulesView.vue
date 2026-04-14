@@ -7,6 +7,7 @@ import { analyticsService } from '@/services/analyticsService'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
+import type { BusTier } from '@/types'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -133,6 +134,17 @@ const filteredSchedules = computed(() => {
   }).sort((a, b) => (a.departure_time || '').localeCompare(b.departure_time || ''))
 })
 
+// ── Tier activo de la ruta seleccionada
+const TIER_LABEL: Record<BusTier, string> = {
+  full:    'Flota Completa',
+  normal:  'Normal',
+  reduced: 'Reducido',
+}
+
+function getActiveTier(routeId: string): BusTier | undefined {
+  return routeStore.allRoutes.find(r => r.id === routeId)?.active_bus_tier
+}
+
 // ── Seleccionar ruta
 function pickRoute(id: string, name: string) {
   dropdownOpen.value = false
@@ -143,11 +155,11 @@ function pickRoute(id: string, name: string) {
     entity_name: name,
     properties: { route_id: id }
   })
-  
+
   // SIB | Solo actualizamos estado local (Independiente del mapa)
   localSelectedRouteId.value = id
   localSelectedRouteName.value = name
-  scheduleStore.loadRouteSchedules(id)
+  scheduleStore.loadRouteSchedules(id, false, getActiveTier(id))
 }
 
 // goToMap removed per request
@@ -162,7 +174,7 @@ function handleOutsideClick(e: MouseEvent) {
 async function fetchData(isBackground = false) {
   await routeStore.loadRoutes(undefined, false, isBackground)
   if (localSelectedRouteId.value) {
-    await scheduleStore.loadRouteSchedules(localSelectedRouteId.value, isBackground)
+    await scheduleStore.loadRouteSchedules(localSelectedRouteId.value, isBackground, getActiveTier(localSelectedRouteId.value))
   }
 }
 
@@ -187,7 +199,7 @@ onMounted(async () => {
     if (mapRoute) {
        localSelectedRouteId.value = mapRoute.id
        localSelectedRouteName.value = mapRoute.name
-       scheduleStore.loadRouteSchedules(mapRoute.id)
+       scheduleStore.loadRouteSchedules(mapRoute.id, false, getActiveTier(mapRoute.id))
     }
   }
 })
@@ -293,11 +305,19 @@ onUnmounted(() => {
     <!-- ── CONTENIDO con ruta seleccionada ── -->
     <template v-else>
 
-      <!-- Badge EN VIVO -->
+      <!-- Badge EN VIVO + tier activo -->
       <div class="live-badge-wrap">
         <div class="live-badge">
           <span class="live-dot"></span>
           <span>{{ t('schedules.upcoming') }}</span>
+        </div>
+        <div
+          v-if="localSelectedRouteId && getActiveTier(localSelectedRouteId)"
+          class="tier-badge"
+          :class="`tier-badge--${getActiveTier(localSelectedRouteId)}`"
+        >
+          <span class="material-icons notranslate" translate="no" style="font-size:0.875rem">directions_bus</span>
+          {{ TIER_LABEL[getActiveTier(localSelectedRouteId)!] }}
         </div>
       </div>
 
@@ -919,4 +939,20 @@ onUnmounted(() => {
 .spinner-sm { width: 1rem; height: 1rem; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Tier badge (vista pasajero) ── */
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.tier-badge--full    { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
+.tier-badge--normal  { background: rgba(234, 179, 8, 0.12); color: #eab308; }
+.tier-badge--reduced { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
 </style>
