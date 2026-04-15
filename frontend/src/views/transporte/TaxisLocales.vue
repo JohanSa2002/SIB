@@ -210,7 +210,7 @@ function getShiftLabel(shift: string) {
         <div
           v-for="taxi in visibleTaxis"
           :key="taxi.id"
-          v-memo="[taxi.id, taxi.has_camera, taxi.is_accessible]"
+          v-memo="[taxi.id, taxi.has_camera, taxi.is_accessible, activeTooltip]"
           class="taxi-card glass-effect"
           role="listitem"
         >
