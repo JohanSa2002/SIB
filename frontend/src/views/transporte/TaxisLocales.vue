@@ -68,9 +68,7 @@ onMounted(async () => {
     observer.observe(observerTarget.value)
   }
 
-  if (taxiStore.taxis.length === 0) {
-    await fetchData()
-  }
+  await fetchData()
 })
 
 onUnmounted(() => {
@@ -212,7 +210,7 @@ function getShiftLabel(shift: string) {
         <div
           v-for="taxi in visibleTaxis"
           :key="taxi.id"
-          v-memo="[taxi.id]"
+          v-memo="[taxi.id, taxi.has_camera, taxi.is_accessible]"
           class="taxi-card glass-effect"
           role="listitem"
         >
