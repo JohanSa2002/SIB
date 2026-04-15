@@ -141,6 +141,7 @@ export interface Taxi {
     rating?: number
     english_speaking?: boolean
     is_accessible?: boolean // Facilidad para personas con discapacidad
+    has_camera?: boolean    // Sistema de vigilancia a bordo
     image_url?: string
     is_active: boolean
     created_at?: string

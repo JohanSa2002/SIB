@@ -13,6 +13,13 @@ import TransportFilterSelect from '@/components/transporte/TransportFilterSelect
 const { t } = useI18n()
 const taxiStore = useTaxiStore()
 
+const activeTooltip = ref<string | null>(null)
+
+function toggleTooltip(key: string, event: Event) {
+  event.stopPropagation()
+  activeTooltip.value = activeTooltip.value === key ? null : key
+}
+
 const selectedZone = ref('all')
 const selectedShift = ref('all')
 const onlyEnglish = ref(false)
@@ -49,6 +56,7 @@ function handleRefocus() {
 onMounted(async () => {
   analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'TaxisLocales' })
   window.addEventListener('app-refocus', handleRefocus)
+  document.addEventListener('click', () => { activeTooltip.value = null })
 
   observer = new IntersectionObserver((entries) => {
     if (entries[0]?.isIntersecting) {
@@ -67,6 +75,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener('app-refocus', handleRefocus)
+  document.removeEventListener('click', () => { activeTooltip.value = null })
   if (observer) observer.disconnect()
 })
 
@@ -227,14 +236,36 @@ function getShiftLabel(shift: string) {
             <div class="driver-info">
               <div class="name-row">
                 <h3 class="driver-name">{{ taxi.owner_name }}</h3>
-                <span
+                <div
                   v-if="taxi.is_accessible"
-                  class="material-icons accessible-icon notranslate"
-                  :title="'Accesible para personas con discapacidad'"
-                  translate="no"
-                  aria-label="Vehículo accesible"
-                  role="img"
-                >accessible</span>
+                  class="badge-icon-wrap"
+                  @click="toggleTooltip(`${taxi.id}-accessible`, $event)"
+                >
+                  <span
+                    class="material-icons accessible-icon notranslate"
+                    translate="no"
+                    aria-label="Vehículo accesible"
+                    role="img"
+                  >accessible</span>
+                  <div v-if="activeTooltip === `${taxi.id}-accessible`" class="badge-tooltip">
+                    Vehículo adaptado para personas con discapacidad
+                  </div>
+                </div>
+                <div
+                  v-if="taxi.has_camera"
+                  class="badge-icon-wrap"
+                  @click="toggleTooltip(`${taxi.id}-camera`, $event)"
+                >
+                  <span
+                    class="material-icons camera-icon notranslate"
+                    translate="no"
+                    aria-label="Sistema de vigilancia a bordo"
+                    role="img"
+                  >videocam</span>
+                  <div v-if="activeTooltip === `${taxi.id}-camera`" class="badge-tooltip">
+                    Cuenta con sistema de cámara de vigilancia a bordo
+                  </div>
+                </div>
               </div>
               <div class="driver-meta">
                 <div class="rating-stars" :aria-label="`Calificación ${(taxi.rating || 5).toFixed(1)} de 5`">
@@ -497,6 +528,7 @@ function getShiftLabel(shift: string) {
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.25rem;
+  overflow: visible;
 }
 
 .driver-name {
@@ -510,10 +542,50 @@ function getShiftLabel(shift: string) {
   text-overflow: ellipsis;
 }
 
+.badge-icon-wrap {
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
 .accessible-icon {
   font-size: 1.125rem;
   color: #3b82f6;
-  flex-shrink: 0;
+  display: block;
+}
+
+.camera-icon {
+  font-size: 1.125rem;
+  color: #8b5cf6;
+  display: block;
+}
+
+.badge-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-primary, #1a1a2e);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.625rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 10;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.badge-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--border-color);
 }
 
 .driver-meta {

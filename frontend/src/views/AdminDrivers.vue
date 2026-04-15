@@ -50,6 +50,7 @@
           <span v-if="taxi.vehicle_type" class="tag">{{ taxi.vehicle_type }}</span>
           <span v-if="taxi.english_speaking" class="tag tag--blue">EN</span>
           <span v-if="taxi.is_accessible" class="tag tag--teal">♿</span>
+          <span v-if="taxi.has_camera" class="tag tag--purple">📷</span>
         </div>
 
         <!-- Meta row -->
@@ -165,6 +166,10 @@
                       <span>Accesible</span>
                     </label>
                     <label class="flag-item">
+                      <input v-model="taxiForm.has_camera" type="checkbox">
+                      <span>Cámara de vigilancia</span>
+                    </label>
+                    <label class="flag-item">
                       <input v-model="taxiForm.is_active" type="checkbox">
                       <span>Activo en directorio</span>
                     </label>
@@ -223,6 +228,7 @@ const taxiForm = reactive({
   rating: 5.0,
   english_speaking: false,
   is_accessible: false,
+  has_camera: false,
   is_active: true
 })
 
@@ -255,7 +261,7 @@ function closeModal() {
   Object.assign(taxiForm, {
     owner_name: '', phone_number: '', license_plate: '', vehicle_type: '',
     corregimiento: '', shifts: [], cooperative: '', rating: 5.0,
-    english_speaking: false, is_accessible: false, is_active: true
+    english_speaking: false, is_accessible: false, has_camera: false, is_active: true
   })
 }
 
@@ -275,6 +281,7 @@ function editTaxi(taxi: any) {
     rating: taxi.rating || 5.0,
     english_speaking: taxi.english_speaking || false,
     is_accessible: taxi.is_accessible || false,
+    has_camera: taxi.has_camera || false,
     is_active: taxi.is_active
   })
   photoFile.value = null
