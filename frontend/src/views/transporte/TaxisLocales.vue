@@ -68,7 +68,7 @@ onMounted(async () => {
     observer.observe(observerTarget.value)
   }
 
-  await fetchData()
+  fetchData()
 })
 
 onUnmounted(() => {
@@ -246,7 +246,7 @@ function getShiftLabel(shift: string) {
                     role="img"
                   >accessible</span>
                   <div v-if="activeTooltip === `${taxi.id}-accessible`" class="badge-tooltip">
-                    Vehículo adaptado para personas con discapacidad
+                    {{ t('taxi.accessibleLabel') }}
                   </div>
                 </div>
                 <div
@@ -261,7 +261,7 @@ function getShiftLabel(shift: string) {
                     role="img"
                   >videocam</span>
                   <div v-if="activeTooltip === `${taxi.id}-camera`" class="badge-tooltip">
-                    Cuenta con sistema de cámara de vigilancia a bordo
+                    {{ t('taxi.cameraLabel') }}
                   </div>
                 </div>
               </div>

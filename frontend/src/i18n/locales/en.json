@@ -176,7 +176,9 @@
     "dayShift": "Day",
     "afternoonShift": "Afternoon",
     "nightShift": "Night",
-    "errorLoading": "Error loading transport section"
+    "errorLoading": "Error loading transport section",
+    "accessibleLabel": "Accessible for people with disabilities",
+    "cameraLabel": "Security cameras on board"
   },
   "shuttle": {
     "title": "Tourist Trips & Shuttles",
