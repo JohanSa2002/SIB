@@ -56,7 +56,6 @@ function handleRefocus() {
 onMounted(async () => {
   analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'TaxisLocales' })
   window.addEventListener('app-refocus', handleRefocus)
-  document.addEventListener('click', () => { activeTooltip.value = null })
 
   observer = new IntersectionObserver((entries) => {
     if (entries[0]?.isIntersecting) {
@@ -73,7 +72,6 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener('app-refocus', handleRefocus)
-  document.removeEventListener('click', () => { activeTooltip.value = null })
   if (observer) observer.disconnect()
 })
 
@@ -234,36 +232,28 @@ function getShiftLabel(shift: string) {
             <div class="driver-info">
               <div class="name-row">
                 <h3 class="driver-name">{{ taxi.owner_name }}</h3>
-                <div
+                <button
                   v-if="taxi.is_accessible"
-                  class="badge-icon-wrap"
-                  @click="toggleTooltip(`${taxi.id}-accessible`, $event)"
+                  class="badge-chip"
+                  :class="{ 'badge-chip--open': activeTooltip === `${taxi.id}-accessible` }"
+                  @click.stop="toggleTooltip(`${taxi.id}-accessible`, $event)"
+                  :aria-label="t('taxi.accessibleLabel')"
+                  type="button"
                 >
-                  <span
-                    class="material-icons accessible-icon notranslate"
-                    translate="no"
-                    aria-label="Vehículo accesible"
-                    role="img"
-                  >accessible</span>
-                  <div v-if="activeTooltip === `${taxi.id}-accessible`" class="badge-tooltip">
-                    {{ t('taxi.accessibleLabel') }}
-                  </div>
-                </div>
-                <div
+                  <span class="material-icons notranslate" translate="no" aria-hidden="true">accessible</span>
+                  <span v-if="activeTooltip === `${taxi.id}-accessible`" class="badge-chip-label">{{ t('taxi.accessibleLabel') }}</span>
+                </button>
+                <button
                   v-if="taxi.has_camera"
-                  class="badge-icon-wrap"
-                  @click="toggleTooltip(`${taxi.id}-camera`, $event)"
+                  class="badge-chip badge-chip--purple"
+                  :class="{ 'badge-chip--open': activeTooltip === `${taxi.id}-camera` }"
+                  @click.stop="toggleTooltip(`${taxi.id}-camera`, $event)"
+                  :aria-label="t('taxi.cameraLabel')"
+                  type="button"
                 >
-                  <span
-                    class="material-icons camera-icon notranslate"
-                    translate="no"
-                    aria-label="Sistema de vigilancia a bordo"
-                    role="img"
-                  >videocam</span>
-                  <div v-if="activeTooltip === `${taxi.id}-camera`" class="badge-tooltip">
-                    {{ t('taxi.cameraLabel') }}
-                  </div>
-                </div>
+                  <span class="material-icons notranslate" translate="no" aria-hidden="true">videocam</span>
+                  <span v-if="activeTooltip === `${taxi.id}-camera`" class="badge-chip-label">{{ t('taxi.cameraLabel') }}</span>
+                </button>
               </div>
               <div class="driver-meta">
                 <div class="rating-stars" :aria-label="`Calificación ${(taxi.rating || 5).toFixed(1)} de 5`">
@@ -526,7 +516,6 @@ function getShiftLabel(shift: string) {
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.25rem;
-  overflow: visible;
 }
 
 .driver-name {
@@ -540,50 +529,38 @@ function getShiftLabel(shift: string) {
   text-overflow: ellipsis;
 }
 
-.badge-icon-wrap {
-  position: relative;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.accessible-icon {
-  font-size: 1.125rem;
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.4rem;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 99px;
   color: #3b82f6;
-  display: block;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, padding 0.15s ease;
+  line-height: 1;
 }
 
-.camera-icon {
-  font-size: 1.125rem;
+.badge-chip--purple {
+  background: rgba(139, 92, 246, 0.12);
+  border-color: rgba(139, 92, 246, 0.35);
   color: #8b5cf6;
-  display: block;
 }
 
-.badge-tooltip {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--bg-primary, #1a1a2e);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 0.625rem;
-  padding: 0.375rem 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+.badge-chip .material-icons {
+  font-size: 1rem;
+}
+
+.badge-chip-label {
+  font-size: 0.7rem;
+  font-weight: 700;
   white-space: nowrap;
-  z-index: 10;
-  pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-.badge-tooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 5px solid transparent;
-  border-top-color: var(--border-color);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .driver-meta {
