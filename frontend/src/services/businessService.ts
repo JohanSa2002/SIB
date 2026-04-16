@@ -2,7 +2,7 @@
 import { supabase } from '@/supabase'
 import type { Business } from '@/types'
 
-const SELECT_FIELDS = 'id, name, address, phone, image_url, social_media, category, latitude, longitude, area, description, website, supplier_name, supplier_description, schedule, whatsapp, instagram, facebook, gallery_images, updated_at, is_featured, parent_business_id'
+const SELECT_FIELDS = 'id, name, name_en, address, phone, image_url, social_media, category, latitude, longitude, area, description, description_en, website, supplier_name, supplier_description, supplier_description_en, schedule, whatsapp, instagram, facebook, gallery_images, updated_at, is_featured, parent_business_id'
 
 export const businessService = {
     /** Helper to upload file to supabase storage */

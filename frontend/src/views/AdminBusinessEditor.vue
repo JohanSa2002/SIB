@@ -39,6 +39,7 @@ const galleryPreviews = ref<string[]>([]); // previews locales URL.createObjectU
 // Business state
 const businessForm = ref<Partial<Business>>({
   name: '',
+  name_en: '',
   address: '',
   phone: '',
   image_url: '',
@@ -46,12 +47,14 @@ const businessForm = ref<Partial<Business>>({
   category: 'Restaurante',
   area: 'Boquete',
   description: '',
+  description_en: '',
   website: '',
   schedule: '',
   whatsapp: '',
   facebook: '',
   supplier_name: '',
   supplier_description: '',
+  supplier_description_en: '',
   is_featured: false,
   parent_business_id: null,
   gallery_images: []
@@ -134,17 +137,20 @@ async function saveBusiness() {
   try {
     const formData = new FormData();
     formData.append('name', businessForm.value.name || '');
+    formData.append('name_en', businessForm.value.name_en || '');
     formData.append('category', businessForm.value.category || 'Restaurante');
     formData.append('address', businessForm.value.address || '');
     formData.append('phone', businessForm.value.phone || '');
     formData.append('area', businessForm.value.area || 'Boquete');
     formData.append('description', businessForm.value.description || '');
+    formData.append('description_en', businessForm.value.description_en || '');
     formData.append('website', businessForm.value.website || '');
     formData.append('schedule', businessForm.value.schedule || '');
     formData.append('whatsapp', businessForm.value.whatsapp || '');
     formData.append('instagram', businessForm.value.instagram || '');
     formData.append('supplier_name', businessForm.value.supplier_name || '');
     formData.append('supplier_description', businessForm.value.supplier_description || '');
+    formData.append('supplier_description_en', businessForm.value.supplier_description_en || '');
     formData.append('is_featured', String(businessForm.value.is_featured === true));
     
     if (businessForm.value.parent_business_id) {
@@ -225,6 +231,13 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               <input v-model="businessForm.name" type="text" placeholder="Ej: Tour Gastronómico / Restaurante La Casona" required>
             </div>
             <div class="input-box">
+              <label>Name (English)</label>
+              <input v-model="businessForm.name_en" type="text" placeholder="E.g.: Gastronomic Tour / La Casona Restaurant">
+            </div>
+          </div>
+
+          <div class="form-group grid-row">
+            <div class="input-box">
               <label>Imagen de Portada</label>
               <div class="file-upload-wrapper">
                 <input type="file" @change="handleImageChange" accept="image/*" id="file-input">
@@ -277,9 +290,19 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
 
           <div class="form-group">
             <label>Descripción de la Actividad</label>
-            <textarea 
-              v-model="businessForm.description" 
+            <textarea
+              v-model="businessForm.description"
               placeholder="Describe el ambiente, la especialidad, qué lo hace único..."
+              rows="3"
+              class="nexus-textarea"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Description (English)</label>
+            <textarea
+              v-model="businessForm.description_en"
+              placeholder="Describe the atmosphere, specialty, what makes it unique..."
               rows="3"
               class="nexus-textarea"
             ></textarea>
@@ -327,9 +350,19 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
           
           <div class="form-group" style="margin-bottom: 12px;">
             <label>Quiénes Somos (Información del Proveedor)</label>
-            <textarea 
-              v-model="businessForm.supplier_description" 
+            <textarea
+              v-model="businessForm.supplier_description"
               placeholder="Habla sobre la experiencia de la empresa que ofrece el servicio..."
+              rows="2"
+              class="nexus-textarea"
+            ></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>About Us (English)</label>
+            <textarea
+              v-model="businessForm.supplier_description_en"
+              placeholder="Tell us about the experience of the company offering the service..."
               rows="2"
               class="nexus-textarea"
             ></textarea>

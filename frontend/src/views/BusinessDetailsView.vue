@@ -11,7 +11,7 @@ import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const business = ref<Business | null>(null)
@@ -19,6 +19,16 @@ const coupons = ref<Coupon[]>([])
 const isLoading = ref(true)
 const fetchError = ref(false)
 const carouselIndex = ref(0)
+
+const bizName = computed(() =>
+  (locale.value === 'en' && business.value?.name_en) ? business.value.name_en : (business.value?.name ?? '')
+)
+const bizDescription = computed(() =>
+  (locale.value === 'en' && business.value?.description_en) ? business.value.description_en : (business.value?.description ?? null)
+)
+const bizSupplierDescription = computed(() =>
+  (locale.value === 'en' && business.value?.supplier_description_en) ? business.value.supplier_description_en : (business.value?.supplier_description ?? null)
+)
 
 // Gallery: mezcla imagen principal + gallery_images
 const galleryImages = computed(() => {
@@ -225,7 +235,7 @@ const hasSocials = computed(() =>
           <span class="material-icons hero-cat-icon notranslate" translate="no">{{ catIcon(business.category) }}</span>
           {{ business.category }}
         </span>
-        <h1 class="hero-name">{{ business.name }}</h1>
+        <h1 class="hero-name">{{ bizName }}</h1>
       </div>
 
       <!-- Gold rule at bottom -->
@@ -235,12 +245,12 @@ const hasSocials = computed(() =>
     <!-- ══════════════════════════════════════════ -->
     <!-- SECTION 2 · ACTIVITY DETAILS (ABOUT)      -->
     <!-- ══════════════════════════════════════════ -->
-    <section v-if="business.description || quickInfoPills.length" class="biz-section">
-      <div v-if="business.description" class="section-header section-header--tight">
+    <section v-if="bizDescription || quickInfoPills.length" class="biz-section">
+      <div v-if="bizDescription" class="section-header section-header--tight">
         <span class="section-accent"></span>
         <h2 class="section-title">{{ t('business.about') }}</h2>
       </div>
-      <p v-if="business.description" class="about-text about-text--main">{{ business.description }}</p>
+      <p v-if="bizDescription" class="about-text about-text--main">{{ bizDescription }}</p>
 
       <!-- QUICK INFO PILLS -->
       <div v-if="quickInfoPills.length" class="pills-scroll-wrap pills-scroll-wrap--flush">
@@ -323,8 +333,8 @@ const hasSocials = computed(() =>
       </div>
       
       <!-- QUIÉNES SOMOS DEL PROVEEDOR -->
-      <p v-if="business.supplier_description" class="about-text about-text--supplier">
-        {{ business.supplier_description }}
+      <p v-if="bizSupplierDescription" class="about-text about-text--supplier">
+        {{ bizSupplierDescription }}
       </p>
 
       <div class="socials-grid">

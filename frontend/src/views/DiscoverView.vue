@@ -9,7 +9,11 @@ import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
 
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+function bizName(b: Business) {
+  return (locale.value === 'en' && b.name_en) ? b.name_en : b.name
+}
 const businesses  = ref<Business[]>([])
 const isLoading   = ref(false)
 const error       = ref<string | null>(null)
@@ -346,7 +350,7 @@ function resetFilters() {
                   <span class="biz-card__cat-badge">{{ catEmoji(biz.category || '') }}</span>
                 </div>
                 <div class="biz-card__info">
-                  <p class="biz-card__name">{{ biz.name }}</p>
+                  <p class="biz-card__name">{{ bizName(biz) }}</p>
                   <p v-if="biz.area" class="biz-card__area">
                     <span class="material-icons notranslate" translate="no">location_on</span>
                     {{ biz.area }}
@@ -390,7 +394,7 @@ function resetFilters() {
                     <span class="feat-card__badge">
                       {{ catEmoji(biz.category || '') }} {{ catName(biz.category || '') }}
                     </span>
-                    <p class="feat-card__name">{{ biz.name }}</p>
+                    <p class="feat-card__name">{{ bizName(biz) }}</p>
                     <p v-if="biz.area" class="feat-card__area">
                       <span class="material-icons notranslate" translate="no">location_on</span>
                       {{ biz.area }}
@@ -415,7 +419,7 @@ function resetFilters() {
                     <span class="biz-card__cat-badge">{{ catEmoji(biz.category || '') }}</span>
                   </div>
                   <div class="biz-card__info">
-                    <p class="biz-card__name">{{ biz.name }}</p>
+                    <p class="biz-card__name">{{ bizName(biz) }}</p>
                     <p v-if="biz.area" class="biz-card__area">
                       <span class="material-icons notranslate" translate="no">location_on</span>
                       {{ biz.area }}

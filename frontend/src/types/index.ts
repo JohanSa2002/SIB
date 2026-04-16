@@ -102,9 +102,12 @@ export interface Business {
     longitude?: number | null
     area?: string | null
     description?: string | null
+    description_en?: string | null
+    name_en?: string | null
     website?: string | null
-    supplier_name?: string | null  // Name of the business/operator
-    supplier_description?: string | null // Info about the business/operator
+    supplier_name?: string | null
+    supplier_description?: string | null
+    supplier_description_en?: string | null
     is_featured?: boolean          // To show on Map
     parent_business_id?: string | null // Link to parent company/business
     // Template/Mold fields
