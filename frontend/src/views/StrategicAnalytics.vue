@@ -477,8 +477,8 @@ onMounted(async () => {
     ] = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_active', true),
       // In a production app with >1M rows we might use a group-by RPC
-      // Obtenemos los últimos 2000 eventos ordenados por fecha para asegurar que vemos lo más reciente
-      supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(2000),
+      // Obtenemos los últimos 5000 eventos ordenados por fecha para asegurar que vemos lo más reciente
+      supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(5000),
       supabase.from('businesses').select('name'),
       supabase.from('shuttles').select('company_name, vehicle_type'),
       supabase.from('coupons').select('title, businesses(name)')
