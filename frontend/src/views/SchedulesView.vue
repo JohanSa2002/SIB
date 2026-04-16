@@ -51,7 +51,7 @@ function getBusStatus(timeStr: string): 'departing' | 'ontime' | 'upcoming' | 'p
 // ── Calcular si el horario es "hoy" o "mañana" según tipo de día
 const normalizar = (s: string | null | undefined) => (s || "").toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-function getScheduleDay(schedule: any): 'today' | 'tomorrow' | 'other' {
+function getScheduleDay(schedule: any): 'today' | 'tomorrow' | 'both' | 'other' {
   const now = new Date()
   const tomorrow = new Date(now)
   tomorrow.setDate(now.getDate() + 1)
@@ -66,14 +66,15 @@ function getScheduleDay(schedule: any): 'today' | 'tomorrow' | 'other' {
       const dNorm = normalizar(d)
       return dNorm === 'todos' || dNorm === hoyStr
     })
-    if (isToday) return 'today'
-
     const isTomorrow = diasOP.some(d => {
       const dNorm = normalizar(d)
       return dNorm === 'todos' || dNorm === mañanaStr
     })
-    if (isTomorrow) return 'tomorrow'
 
+    // SIB | 'both' = corre hoy Y mañana (p.ej. dias_operacion=['todos'] o incluye ambos días)
+    if (isToday && isTomorrow) return 'both'
+    if (isToday) return 'today'
+    if (isTomorrow) return 'tomorrow'
     return 'other'
   }
 
@@ -84,49 +85,53 @@ function getScheduleDay(schedule: any): 'today' | 'tomorrow' | 'other' {
 
   const todayType = getDayType(now)
   const tomorrowType = getDayType(tomorrow)
-  const type = (schedule.schedule_type as string) || 'todos'
-  
-  if (type === todayType || type === 'todos') return 'today'
-  if (type === tomorrowType || type === 'todos') return 'tomorrow'
-  if (type === 'holiday') return 'other'
-  
+  const types = ((schedule.schedule_type as string) || 'weekday').split(',').map((t: string) => t.trim())
+
+  // SIB | 'todos' o combinación weekday+weekend corre todos los días
+  if (types.includes('todos') || (types.includes('weekday') && types.includes('weekend'))) return 'both'
+
+  const matchesToday    = types.includes(todayType)
+  const matchesTomorrow = types.includes(tomorrowType)
+
+  if (matchesToday && matchesTomorrow) return 'both'
+  if (matchesToday)    return 'today'
+  if (matchesTomorrow) return 'tomorrow'
+  if (types.includes('holiday')) return 'other'
+
   return 'other'
 }
 
 function getDayLabel(schedule: any): string {
-  const type = schedule.schedule_type || 'todos'
+  const types = ((schedule.schedule_type as string) || 'weekday').split(',').map((t: string) => t.trim())
   const now = new Date()
   const todayType = (now.getDay() === 0 || now.getDay() === 6) ? 'weekend' : 'weekday'
-  
-  if (type === 'todos') return t('coupons.active') // Or add "Daily" to JSON
-  if (type === todayType) return t('schedules.today') || 'Hoy'
+
+  if (types.includes('todos') || (types.includes('weekday') && types.includes('weekend'))) return t('coupons.active')
+  if (types.includes(todayType)) return t('schedules.today') || 'Hoy'
   return t('schedules.tomorrow') || 'Mañana'
 }
 
 // ── Filtrado de horarios
 const filteredSchedules = computed(() => {
   const now = new Date()
-  const tomorrow = new Date(now)
-  tomorrow.setDate(now.getDate() + 1)
-  
   const hhmmAhora = now.getHours() * 100 + now.getMinutes()
 
   return scheduleStore.schedules.filter(s => {
     const dayStatus = getScheduleDay(s)
     
-    // Filtro Hoy: Es hoy Y no ha pasado (o es de los que dice salir en este rango)
+    // Filtro Hoy: Es hoy (o corre ambos días) Y no ha pasado la hora
     if (dayFilter.value === 'today') {
       const [hStr, mStr] = (s.departure_time || '00:00').split(':')
       const h = parseInt(hStr || '0')
       const m = parseInt(mStr || '0')
       const hhmmSched = h * 100 + m
       const isPassed = hhmmSched < hhmmAhora - 2 // margen de 2 min
-      return dayStatus === 'today' && !isPassed
+      return (dayStatus === 'today' || dayStatus === 'both') && !isPassed
     }
 
-    // Filtro Mañana: Es mañana (sin importar si pasó la hora hoy)
+    // SIB | Filtro Mañana: Incluye horarios exclusivos de mañana Y los que corren todos los días ('both')
     if (dayFilter.value === 'tomorrow') {
-      return dayStatus === 'tomorrow'
+      return dayStatus === 'tomorrow' || dayStatus === 'both'
     }
 
     // Filtro Todos: Mostrar todo
@@ -360,7 +365,7 @@ onUnmounted(() => {
           <!-- Info -->
           <div class="card-info">
             <div class="card-top-row">
-              <span class="day-tag" :class="dayFilter === 'today' ? `day-tag--${getScheduleDay(schedule)}` : 'day-tag--tomorrow'">
+              <span class="day-tag" :class="dayFilter === 'today' ? `day-tag--${getScheduleDay(schedule) === 'both' ? 'today' : getScheduleDay(schedule)}` : (dayFilter === 'all' ? `day-tag--${getScheduleDay(schedule) === 'both' ? 'today' : getScheduleDay(schedule)}` : 'day-tag--tomorrow')">
                 {{ dayFilter === 'tomorrow' ? t('schedules.tomorrow') : (dayFilter === 'all' ? getDayLabel(schedule) : getDayLabel(schedule)) }}
               </span>
               <span v-if="i === 0 && getBusStatus(schedule.departure_time) === 'departing'" class="departing-pulse">{{ t('schedules.departing') || 'SALIENDO' }}</span>
@@ -368,7 +373,7 @@ onUnmounted(() => {
             <p class="route-name">{{ localSelectedRouteName }}</p>
             <p class="card-detail">
               <span class="material-icons card-detail-icon notranslate" translate="no">schedule</span>
-              {{ DAY_TYPES[schedule.schedule_type] || schedule.schedule_type }}
+              {{ ((schedule.schedule_type as string) || 'weekday').split(',').map((t: string) => DAY_TYPES[t.trim()] || t.trim()).join(' · ') }}
             </p>
           </div>
 

@@ -75,15 +75,19 @@
                   <input v-model.number="form.frequency_minutes" type="number" placeholder="30">
                 </div>
               </div>
-              <div class="form-group">
-                <label>Tipo de Día</label>
-                <div class="input-wrapper">
-                  <span class="material-icons notranslate" translate="no">calendar_today</span>
-                  <select v-model="form.schedule_type">
-                    <option value="weekday">Día de Semana</option>
-                    <option value="weekend">Fin de Semana</option>
-                    <option value="holiday">Feriado</option>
-                  </select>
+              <div class="form-group form-group--checks">
+                <label>Tipo de Día <span class="label-hint">(puedes seleccionar varios)</span></label>
+                <div class="day-type-checks">
+                  <label v-for="opt in DAY_TYPE_OPTIONS" :key="opt.value" class="day-type-check">
+                    <input
+                      type="checkbox"
+                      :value="opt.value"
+                      v-model="form.schedule_types"
+                      class="retro-checkbox"
+                    >
+                    <span class="material-icons notranslate day-type-icon" translate="no">{{ opt.icon }}</span>
+                    {{ opt.label }}
+                  </label>
                 </div>
               </div>
               <div class="form-group">
@@ -137,8 +141,13 @@
               <div class="card-left">
                 <div class="time-display">{{ formatTo12Hour(schedule.departure_time) }}</div>
                 <div class="tags-row">
-                  <div class="type-tag" :class="schedule.schedule_type">
-                    {{ translateType(schedule.schedule_type) }}
+                  <div
+                    v-for="t in (schedule.schedule_type || 'weekday').split(',')"
+                    :key="t"
+                    class="type-tag"
+                    :class="t.trim()"
+                  >
+                    {{ translateType(t.trim()) }}
                   </div>
                   <div class="type-tag tier-tag" :class="schedule.bus_tier">
                     {{ translateTier(schedule.bus_tier) }}
@@ -184,6 +193,12 @@ import { schedulesService } from '@/services/schedulesService'
 import { formatTo12Hour } from '@/utils/timeFormatter'
 import type { BusTier } from '@/types'
 
+const DAY_TYPE_OPTIONS = [
+  { value: 'weekday', label: 'Día de Semana',  icon: 'work'        },
+  { value: 'weekend', label: 'Fin de Semana',  icon: 'weekend'     },
+  { value: 'holiday', label: 'Feriado',         icon: 'celebration' },
+]
+
 const TIERS: { value: BusTier; label: string; icons: string }[] = [
   { value: 'full',    label: 'Completa', icons: '🚌🚌🚌' },
   { value: 'normal',  label: 'Normal',   icons: '🚌🚌' },
@@ -209,7 +224,7 @@ const isSavingTier = ref(false)
 const form = ref({
   departure_time: '06:00',
   frequency_minutes: 30,
-  schedule_type: 'weekday',
+  schedule_types: ['weekday'] as string[],
   bus_tier: 'full' as BusTier,
   is_published: true,
   is_active: true
@@ -283,7 +298,7 @@ function editSchedule(schedule: any) {
   form.value = {
     departure_time: schedule.departure_time,
     frequency_minutes: schedule.frequency_minutes,
-    schedule_type: schedule.schedule_type,
+    schedule_types: (schedule.schedule_type || 'weekday').split(',').map((t: string) => t.trim()),
     bus_tier: schedule.bus_tier ?? 'full',
     is_published: schedule.is_published,
     is_active: schedule.is_active
@@ -301,7 +316,7 @@ function resetForm() {
   form.value = {
     departure_time: '06:00',
     frequency_minutes: 30,
-    schedule_type: 'weekday',
+    schedule_types: ['weekday'],
     bus_tier: 'full',
     is_published: true,
     is_active: true
@@ -309,12 +324,18 @@ function resetForm() {
 }
 
 async function saveSchedule() {
+  if (form.value.schedule_types.length === 0) {
+    alert('Selecciona al menos un tipo de día')
+    return
+  }
+  const { schedule_types, ...rest } = form.value
+  const payload = { ...rest, schedule_type: schedule_types.join(',') }
   try {
     if (editingSchedule.value) {
-      await schedulesService.updateSchedule(editingSchedule.value.id, form.value)
+      await schedulesService.updateSchedule(editingSchedule.value.id, payload)
     } else {
       await schedulesService.createSchedule({
-        ...form.value,
+        ...payload,
         route_id: selectedRouteId.value
       })
     }
@@ -322,7 +343,7 @@ async function saveSchedule() {
     cancelForm()
   } catch (e: any) {
     console.error('Save error details:', e.response?.data || e)
-    const errorMsg = e.response?.data?.detail 
+    const errorMsg = e.response?.data?.detail
       ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : JSON.stringify(e.response.data.detail))
       : 'Error de conexión con el servidor'
     alert('Error al guardar: ' + errorMsg)
@@ -779,4 +800,53 @@ async function handleDelete(id: string) {
 
 .fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* ── Multi-select day type checkboxes ── */
+.form-group--checks {
+  grid-column: 1 / -1;
+}
+
+.label-hint {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.day-type-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.day-type-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: border-color 0.18s, background 0.18s;
+  user-select: none;
+}
+
+.day-type-check:hover {
+  border-color: var(--active-color);
+}
+
+.day-type-check:has(.retro-checkbox:checked) {
+  border-color: var(--active-color);
+  background: rgba(254, 231, 21, 0.07);
+  color: var(--active-color);
+}
+
+.day-type-icon {
+  font-size: 1.1rem;
+}
 </style>
