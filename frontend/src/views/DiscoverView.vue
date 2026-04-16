@@ -15,24 +15,32 @@ const isLoading   = ref(false)
 const error       = ref<string | null>(null)
 const searchQuery = ref('')
 const selectedCategory = ref('Todas')
-const selectedArea     = ref('Todas')
+const selectedDate     = ref('Todas')
+const openDropdown     = ref<'category' | 'date' | null>(null)
 
 // Infinite Scroll
 const displayLimit = ref(12)
 const observerTarget = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
-// ── Categorías con emoji e ícono material
-const CATEGORY_META: Record<string, { emoji: string; icon: string; key: string }> = {
-  'Todas':       { emoji: '⭐', icon: 'grade', key: 'discover.categories.all' },
-  'Restaurante': { emoji: '🍽️', icon: 'restaurant', key: 'discover.categories.restaurant' },
-  'Hotel':       { emoji: '🏨', icon: 'hotel', key: 'discover.categories.hotel' },
-  'Café':        { emoji: '☕', icon: 'local_cafe', key: 'discover.categories.cafe' },
-  'Comercio':    { emoji: '🏪', icon: 'store', key: 'discover.categories.commerce' },
-  'Turismo':     { emoji: '🌄', icon: 'landscape', key: 'discover.categories.tourism' },
-  'Bebidas':     { emoji: '🍹', icon: 'local_bar', key: 'discover.categories.drinks' },
-  'Actividades de Hoy': { emoji: '📅', icon: 'event', key: 'discover.categories.today' },
+// ── Categorías con emoji
+const CATEGORY_META: Record<string, { emoji: string; key: string }> = {
+  'Todas':       { emoji: '⭐', key: 'discover.categories.all' },
+  'Restaurante': { emoji: '🍽️', key: 'discover.categories.restaurant' },
+  'Hotel':       { emoji: '🏨', key: 'discover.categories.hotel' },
+  'Café':        { emoji: '☕', key: 'discover.categories.cafe' },
+  'Comercio':    { emoji: '🏪', key: 'discover.categories.commerce' },
+  'Turismo':     { emoji: '🌄', key: 'discover.categories.tourism' },
+  'Bebidas':     { emoji: '🍹', key: 'discover.categories.drinks' },
+  'Actividades de Hoy': { emoji: '📅', key: 'discover.categories.today' },
 }
+
+// ── Opciones de fecha
+const DATE_OPTIONS = [
+  { value: 'Todas',  label: 'Todas las fechas', icon: 'calendar_today' },
+  { value: 'Hoy',    label: 'Hoy',              icon: 'today' },
+  { value: 'Semana', label: 'Esta semana',       icon: 'date_range' },
+]
 
 function catName(cat: string) {
   const meta = CATEGORY_META[cat]
@@ -41,6 +49,31 @@ function catName(cat: string) {
 
 function catEmoji(cat: string) {
   return CATEGORY_META[cat]?.emoji ?? '📍'
+}
+
+const dateLabel = computed(() =>
+  DATE_OPTIONS.find(o => o.value === selectedDate.value)?.label ?? 'Fecha'
+)
+
+function toggleDropdown(which: 'category' | 'date') {
+  openDropdown.value = openDropdown.value === which ? null : which
+}
+
+function selectCategory(cat: string) {
+  selectedCategory.value = cat
+  openDropdown.value = null
+}
+
+function selectDate(val: string) {
+  selectedDate.value = val
+  openDropdown.value = null
+}
+
+function handleDocClick(e: MouseEvent) {
+  const target = e.target as HTMLElement
+  if (!target.closest('.dropdown-wrap')) {
+    openDropdown.value = null
+  }
 }
 
 async function loadBusinesses(silent = false) {
@@ -68,6 +101,7 @@ onMounted(() => {
   analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'Discover' })
   loadBusinesses()
   window.addEventListener('app-refocus', handleRefocus)
+  document.addEventListener('click', handleDocClick, true)
 
   observer = new IntersectionObserver((entries) => {
     if (entries[0]?.isIntersecting) {
@@ -82,12 +116,13 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('app-refocus', handleRefocus)
+  document.removeEventListener('click', handleDocClick, true)
   if (observer) {
     observer.disconnect()
   }
 })
 
-watch([selectedCategory, selectedArea, searchQuery], () => {
+watch([selectedCategory, selectedDate, searchQuery], () => {
   displayLimit.value = 12
 })
 
@@ -97,18 +132,31 @@ const categories = computed<string[]>(() => {
   return ['Todas', ...Array.from(cats)]
 })
 
-const areas = computed<string[]>(() => {
-  const ars = new Set(businesses.value.map(b => b.area || '').filter(Boolean))
-  const sorted = Array.from(ars).sort()
-  return ['Todas', ...sorted]
-})
+function matchesDate(b: Business): boolean {
+  if (selectedDate.value === 'Todas') return true
+  if (!b.created_at) return selectedDate.value === 'Todas'
+
+  const created = new Date(b.created_at)
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+
+  if (selectedDate.value === 'Hoy') {
+    return created >= startOfToday
+  }
+  if (selectedDate.value === 'Semana') {
+    const startOfWeek = new Date(startOfToday)
+    startOfWeek.setDate(startOfToday.getDate() - 7)
+    return created >= startOfWeek
+  }
+  return true
+}
 
 const filteredBusinesses = computed(() => {
   let list = businesses.value
   if (selectedCategory.value !== 'Todas')
     list = list.filter(b => b.category === selectedCategory.value)
-  if (selectedArea.value !== 'Todas')
-    list = list.filter(b => b.area === selectedArea.value)
+  if (selectedDate.value !== 'Todas')
+    list = list.filter(matchesDate)
   if (searchQuery.value.trim())
     list = list.filter(b =>
       b.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
@@ -123,13 +171,13 @@ const featuredBusinesses = computed(() =>
 )
 
 const gridBusinesses = computed(() => {
-  const hasFilter = selectedCategory.value !== 'Todas' || selectedArea.value !== 'Todas' || searchQuery.value.trim()
+  const hasFilter = selectedCategory.value !== 'Todas' || selectedDate.value !== 'Todas' || searchQuery.value.trim()
   if (hasFilter) return filteredBusinesses.value.slice(0, displayLimit.value)
   return businesses.value.slice(3, Math.max(3, displayLimit.value + 3))
 })
 
 const isFiltering = computed(() =>
-  selectedCategory.value !== 'Todas' || selectedArea.value !== 'Todas' || searchQuery.value.trim() !== ''
+  selectedCategory.value !== 'Todas' || selectedDate.value !== 'Todas' || searchQuery.value.trim() !== ''
 )
 
 function handleExplore(biz: Business) {
@@ -144,7 +192,7 @@ function handleExplore(biz: Business) {
 
 function resetFilters() {
   selectedCategory.value = 'Todas'
-  selectedArea.value = 'Todas'
+  selectedDate.value = 'Todas'
   searchQuery.value = ''
 }
 </script>
@@ -173,33 +221,68 @@ function resetFilters() {
       </div>
     </header>
 
-    <!-- ── FILTER CHIPS ── -->
+    <!-- ── FILTER DROPDOWNS ── -->
     <div class="filter-bar">
-      <!-- Category chips -->
-      <div class="chips-scroll">
+      <!-- Category dropdown -->
+      <div class="dropdown-wrap">
         <button
-          v-for="cat in categories"
-          :key="cat"
-          class="chip"
-          :class="{ 'chip--active': selectedCategory === cat }"
-          @click="selectedCategory = cat"
+          class="dropdown-btn"
+          :class="{ 'dropdown-btn--active': selectedCategory !== 'Todas' }"
+          @click="toggleDropdown('category')"
         >
-          <span class="chip-emoji">{{ catEmoji(cat) }}</span>
-          <span>{{ catName(cat) }}</span>
+          <span class="dropdown-btn__emoji">{{ catEmoji(selectedCategory) }}</span>
+          <span class="dropdown-btn__label">{{ catName(selectedCategory) }}</span>
+          <span class="material-icons dropdown-btn__arrow notranslate" translate="no"
+            :class="{ 'dropdown-btn__arrow--open': openDropdown === 'category' }">
+            expand_more
+          </span>
         </button>
+        <Transition name="dd">
+          <div v-if="openDropdown === 'category'" class="dropdown-menu">
+            <button
+              v-for="cat in categories"
+              :key="cat"
+              class="dropdown-item"
+              :class="{ 'dropdown-item--active': selectedCategory === cat }"
+              @click="selectCategory(cat)"
+            >
+              <span class="dropdown-item__emoji">{{ catEmoji(cat) }}</span>
+              <span>{{ catName(cat) }}</span>
+              <span v-if="selectedCategory === cat" class="material-icons dropdown-item__check notranslate" translate="no">check</span>
+            </button>
+          </div>
+        </Transition>
       </div>
 
-      <!-- Area chips (only shown if there are multiple areas) -->
-      <div v-if="areas.length > 2" class="chips-scroll chips-scroll--areas">
+      <!-- Date dropdown -->
+      <div class="dropdown-wrap">
         <button
-          v-for="area in areas"
-          :key="area"
-          class="chip chip--sm"
-          :class="{ 'chip--active': selectedArea === area }"
-          @click="selectedArea = area"
+          class="dropdown-btn"
+          :class="{ 'dropdown-btn--active': selectedDate !== 'Todas' }"
+          @click="toggleDropdown('date')"
         >
-          {{ area === 'Todas' ? t('discover.allAreas') : area }}
+          <span class="material-icons dropdown-btn__icon notranslate" translate="no">event</span>
+          <span class="dropdown-btn__label">{{ dateLabel }}</span>
+          <span class="material-icons dropdown-btn__arrow notranslate" translate="no"
+            :class="{ 'dropdown-btn__arrow--open': openDropdown === 'date' }">
+            expand_more
+          </span>
         </button>
+        <Transition name="dd">
+          <div v-if="openDropdown === 'date'" class="dropdown-menu">
+            <button
+              v-for="opt in DATE_OPTIONS"
+              :key="opt.value"
+              class="dropdown-item"
+              :class="{ 'dropdown-item--active': selectedDate === opt.value }"
+              @click="selectDate(opt.value)"
+            >
+              <span class="material-icons dropdown-item__icon notranslate" translate="no">{{ opt.icon }}</span>
+              <span>{{ opt.label }}</span>
+              <span v-if="selectedDate === opt.value" class="material-icons dropdown-item__check notranslate" translate="no">check</span>
+            </button>
+          </div>
+        </Transition>
       </div>
     </div>
 
@@ -429,65 +512,114 @@ function resetFilters() {
 }
 
 /* ─────────────────────────────
-   FILTER CHIPS BAR
+   FILTER DROPDOWNS BAR
 ───────────────────────────── */
 .filter-bar {
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
-  padding: 0.625rem 0 0.75rem;
+  padding: 0.625rem 1.25rem;
   position: sticky;
   top: 0;
   z-index: 100;
   display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.625rem;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
-.chips-scroll {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding: 0 1.25rem;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+/* Dropdown wrapper — provides position context */
+.dropdown-wrap {
+  position: relative;
+  flex: 1;
 }
-.chips-scroll::-webkit-scrollbar { display: none; }
 
-.chips-scroll--areas { padding-top: 0; }
-
-.chip {
-  display: inline-flex;
+/* Trigger button */
+.dropdown-btn {
+  width: 100%;
+  display: flex;
   align-items: center;
-  gap: 0.3125rem;
-  padding: 0.4375rem 0.875rem;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
   background: var(--bg-primary);
   border: 1.5px solid var(--border-color);
-  border-radius: 99px;
+  border-radius: 0.75rem;
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--text-secondary);
   cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background 0.18s, border-color 0.18s, color 0.18s;
   font-family: inherit;
+  transition: border-color 0.18s, color 0.18s, background 0.18s;
+  white-space: nowrap;
+  overflow: hidden;
 }
-.chip:active { transform: scale(0.96); }
-
-.chip--active {
-  background: var(--active-color);
+.dropdown-btn--active {
   border-color: var(--active-color);
-  color: #101820;
+  color: var(--active-color);
+  background: var(--active-bg);
+}
+.dropdown-btn:active { transform: scale(0.97); }
+
+.dropdown-btn__emoji { font-size: 1rem; line-height: 1; flex-shrink: 0; }
+.dropdown-btn__icon  { font-size: 1.05rem !important; flex-shrink: 0; }
+.dropdown-btn__label { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.dropdown-btn__arrow {
+  font-size: 1.1rem !important;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+  margin-left: auto;
+}
+.dropdown-btn__arrow--open { transform: rotate(180deg); }
+
+/* Dropdown menu panel */
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 0.375rem;
+  z-index: 200;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
 }
 
-.chip--sm {
-  padding: 0.3125rem 0.75rem;
-  font-size: 0.75rem;
+/* Individual option */
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  background: none;
+  border: none;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.dropdown-item:hover  { background: var(--hover-bg); color: var(--text-primary); }
+.dropdown-item--active {
+  background: var(--active-bg);
+  color: var(--active-color);
 }
 
-.chip-emoji { font-size: 0.9375rem; line-height: 1; }
+.dropdown-item__emoji { font-size: 1rem; line-height: 1; }
+.dropdown-item__icon  { font-size: 1rem !important; }
+.dropdown-item__check { font-size: 1rem !important; margin-left: auto; }
+
+/* Dropdown open/close animation */
+.dd-enter-active { transition: opacity 0.15s ease, transform 0.15s ease; }
+.dd-leave-active { transition: opacity 0.1s ease, transform 0.1s ease; }
+.dd-enter-from, .dd-leave-to { opacity: 0; transform: translateY(-6px); }
 
 /* ─────────────────────────────
    SKELETON

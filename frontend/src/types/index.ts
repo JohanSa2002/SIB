@@ -113,6 +113,7 @@ export interface Business {
     instagram?: string | null      // @handle
     facebook?: string | null       // page URL or username
     gallery_images?: string[]      // carousel photo URLs
+    created_at?: string
     updated_at?: string
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute } from "vue-router";
 import { useI18n } from 'vue-i18n'
 import MainLayout from "./components/layouts/MainLayout.vue";
@@ -39,6 +39,8 @@ const isSplashScreen = computed(() => route.name === 'splash')
 const isAuthScreen = computed(() => {
   return route.path === '/login' || route.path === '/register' || route.name === 'auth'
 })
+
+const isReconnecting = ref(false)
 
 let lastHiddenAt: number | null = null
 let refocusDebounceTimer: ReturnType<typeof setTimeout> | null = null
@@ -109,7 +111,7 @@ function forceResetAllLoadingStates() {
   }
 }
 
-function handleVisibilityChange() {
+async function handleVisibilityChange() {
   if (document.visibilityState === 'hidden') {
     lastHiddenAt = Date.now()
     return
@@ -122,8 +124,10 @@ function handleVisibilityChange() {
       // el OS congele el JS thread y los fetch queden colgados)
       if (secondsAway > 3) {
         forceResetAllLoadingStates()
+        isReconnecting.value = true
       }
-      dispatchRefocus(`visibilitychange tras ${secondsAway.toFixed(1)}s`)
+      await dispatchRefocus(`visibilitychange tras ${secondsAway.toFixed(1)}s`)
+      isReconnecting.value = false
     }
     lastHiddenAt = null
   }
@@ -131,26 +135,30 @@ function handleVisibilityChange() {
 
 // Fallback: 'pageshow' se dispara al volver desde el bfcache (back-forward cache)
 // Muy común en Safari/iOS cuando se abre un link externo y se regresa
-function handlePageShow(event: PageTransitionEvent) {
+async function handlePageShow(event: PageTransitionEvent) {
   if (event.persisted) {
     // La página fue restaurada desde bfcache — siempre necesita refocus
     forceResetAllLoadingStates()
-    dispatchRefocus('pageshow persisted (bfcache)')
+    isReconnecting.value = true
+    await dispatchRefocus('pageshow persisted (bfcache)')
+    isReconnecting.value = false
   }
 }
 
 // Fallback: 'focus' en window cubre casos donde visibilitychange no se dispara
 // (algunos navegadores Android al volver de otra app)
 let windowFocusTimer: ReturnType<typeof setTimeout> | null = null
-function handleWindowFocus() {
+async function handleWindowFocus() {
   // Solo si la pestaña estuvo oculta antes
   if (lastHiddenAt !== null) {
     const secondsAway = (Date.now() - lastHiddenAt) / 1000
     if (secondsAway > 1) {
       if (secondsAway > 3) {
         forceResetAllLoadingStates()
+        isReconnecting.value = true
       }
-      dispatchRefocus(`window focus tras ${secondsAway.toFixed(1)}s`)
+      await dispatchRefocus(`window focus tras ${secondsAway.toFixed(1)}s`)
+      isReconnecting.value = false
     }
     lastHiddenAt = null
   }
@@ -194,6 +202,17 @@ onUnmounted(() => {
     <p>¡Nueva versión disponible!</p>
     <button @click="reloadPWA">Actualizar ahora</button>
   </div>
+
+  <!-- Overlay de reconexión al volver del background (teléfono apagado / suspendido) -->
+  <Transition name="reconnect">
+    <div v-if="isReconnecting" class="reconnect-overlay">
+      <div class="reconnect-content">
+        <img src="/icono.png" alt="SIBU" class="reconnect-logo" />
+        <div class="reconnect-spinner"></div>
+        <p class="reconnect-label">Reconectando...</p>
+      </div>
+    </div>
+  </Transition>
 
   <MainLayout v-if="!isSplashScreen && !isAuthScreen && !isLandingPage">
     <RouterView v-slot="{ Component }">
@@ -370,5 +389,55 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--active-color);
+}
+
+/* Reconnect overlay */
+.reconnect-overlay {
+  position: fixed;
+  inset: 0;
+  background: #101820;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reconnect-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.reconnect-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.reconnect-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(254, 231, 21, 0.25);
+  border-top-color: #fee715;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.reconnect-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  margin: 0;
+}
+
+.reconnect-enter-active {
+  transition: opacity 0.15s ease;
+}
+.reconnect-leave-active {
+  transition: opacity 0.4s ease;
+}
+.reconnect-enter-from,
+.reconnect-leave-to {
+  opacity: 0;
 }
 </style>
