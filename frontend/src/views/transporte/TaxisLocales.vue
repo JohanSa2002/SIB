@@ -516,6 +516,7 @@ function getShiftLabel(shift: string) {
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.25rem;
+  overflow: hidden;
 }
 
 .driver-name {
@@ -527,6 +528,8 @@ function getShiftLabel(shift: string) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .badge-chip {
@@ -558,7 +561,7 @@ function getShiftLabel(shift: string) {
   font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
-  max-width: 140px;
+  max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
