@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="strategic-analytics">
     <div class="header-section">
       <div class="top-row">
@@ -477,7 +477,8 @@ onMounted(async () => {
     ] = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_active', true),
       // In a production app with >1M rows we might use a group-by RPC
-      supabase.from('analytics_events').select('*'),
+      // Obtenemos los últimos 2000 eventos ordenados por fecha para asegurar que vemos lo más reciente
+      supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(2000),
       supabase.from('businesses').select('name'),
       supabase.from('shuttles').select('company_name, vehicle_type'),
       supabase.from('coupons').select('title, businesses(name)')
@@ -589,7 +590,7 @@ onMounted(async () => {
     stats.value = {
       shuttles: shuttleStats,
       businesses: bizStats,
-      top_stops: [], // Legacy logic can still go here if stops tracking is added
+      top_stops: [], 
       users: {
         registered_active: userCount || 0,
         patterns: { registered: {}, guests: {} }
@@ -600,6 +601,17 @@ onMounted(async () => {
         total_biz_views
       }
     }
+
+    // Ordenar negocios por actividad total (vistas + social + calls) descendente
+    const sortedBiz = Object.entries(stats.value.businesses)
+      .sort(([, a]: any, [, b]: any) => {
+        const totalA = (a.views || 0) + (a.social || 0) + (a.calls || 0);
+        const totalB = (b.views || 0) + (b.social || 0) + (b.calls || 0);
+        return totalB - totalA;
+      });
+    
+    stats.value.businesses = Object.fromEntries(sortedBiz);
+
   } catch (error) { console.error('Error fetching analytics:', error); } finally { loading.value = false; }
 });
 

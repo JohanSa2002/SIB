@@ -30,6 +30,14 @@ onMounted(async () => {
 
     if (sbError) throw sbError
     shuttle.value = data
+
+    // Log view event
+    analyticsService.logEvent({
+      event_name: 'view_details',
+      entity_type: 'shuttle',
+      entity_id: data.id,
+      entity_name: data.company_name || `${data.origin}-${data.destination}`
+    })
   } catch (e: any) {
     error.value = t('shuttle.errorLoading')
     console.error('SIBU | Error cargando shuttle:', e)
