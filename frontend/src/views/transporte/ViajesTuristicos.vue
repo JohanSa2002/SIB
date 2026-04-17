@@ -17,9 +17,9 @@ const shuttleCategoryFilter = ref('all')
 const shuttleTypeFilter = ref('all')
 
 const categoryOptions = computed(() => [
-  { value: 'all', label: t('shuttle.allAreas') || 'Todas', icon: 'grid_view' },
-  { value: 'local', label: t('shuttle.local') || 'Local', icon: 'place' },
-  { value: 'interprovincial', label: t('shuttle.interprovincial') || 'Interprovincial', icon: 'route' },
+  { value: 'all', label: t('shuttle.allAreas'), icon: 'grid_view' },
+  { value: 'local', label: t('shuttle.local'), icon: 'place' },
+  { value: 'interprovincial', label: t('shuttle.interprovincial'), icon: 'route' },
 ])
 
 const typeOptions = computed(() => [

@@ -40,11 +40,11 @@ const CATEGORY_META: Record<string, { emoji: string; key: string }> = {
 }
 
 // ── Opciones de fecha
-const DATE_OPTIONS = [
-  { value: 'Todas',  label: 'Todas las fechas', icon: 'calendar_today' },
-  { value: 'Hoy',    label: 'Hoy',              icon: 'today' },
-  { value: 'Semana', label: 'Esta semana',       icon: 'date_range' },
-]
+const DATE_OPTIONS = computed(() => [
+  { value: 'Todas',  label: t('discover.dateFilter.all'),   icon: 'calendar_today' },
+  { value: 'Hoy',    label: t('discover.dateFilter.today'), icon: 'today' },
+  { value: 'Semana', label: t('discover.dateFilter.week'),  icon: 'date_range' },
+])
 
 function catName(cat: string) {
   const meta = CATEGORY_META[cat]
@@ -56,7 +56,7 @@ function catEmoji(cat: string) {
 }
 
 const dateLabel = computed(() =>
-  DATE_OPTIONS.find(o => o.value === selectedDate.value)?.label ?? 'Fecha'
+  DATE_OPTIONS.value.find((o: { value: string; label: string; icon: string }) => o.value === selectedDate.value)?.label ?? t('discover.dateFilter.label')
 )
 
 function toggleDropdown(which: 'category' | 'date') {

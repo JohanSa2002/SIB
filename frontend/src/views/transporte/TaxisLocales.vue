@@ -146,7 +146,7 @@ function getShiftLabel(shift: string) {
         <input
           v-model="searchQuery"
           type="search"
-          placeholder="Buscar conductor..."
+          :placeholder="t('taxi.searchPlaceholder')"
           class="search-input"
           aria-label="Buscar conductor"
         />

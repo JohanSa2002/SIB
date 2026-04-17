@@ -3,7 +3,7 @@
     class="favorite-btn" 
     :class="{ 'is-favorite': isFavorited, 'is-loading': isLoading }"
     @click.stop="handleToggle"
-    :title="isFavorited ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+    :title="isFavorited ? t('favorites.removeFromFavorites') : t('favorites.addToFavorites')"
   >
     <span class="material-icons heart-icon notranslate" translate="no">
       {{ isFavorited ? 'favorite' : 'favorite_border' }}
@@ -13,6 +13,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useAuthStore } from '@/stores/auth'
 import { analyticsService } from '@/services/analyticsService'
@@ -24,6 +25,7 @@ const props = defineProps<{
   itemImage?: string
 }>()
 
+const { t } = useI18n()
 const favoritesStore = useFavoritesStore()
 const authStore = useAuthStore()
 const isLoading = ref(false)
@@ -48,7 +50,7 @@ watch(
 
 async function handleToggle() {
   if (!authStore.isAuthenticated) {
-    alert('Debes iniciar sesión para agregar favoritos')
+    alert(t('favorites.loginRequired'))
     return
   }
 

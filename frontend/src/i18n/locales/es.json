@@ -75,7 +75,10 @@
     "count": "{count} guardado | {count} guardados",
     "removeTitle": "Quitar de favoritos",
     "availability": "Ver disponibilidad",
-    "details": "Ver detalles →"
+    "details": "Ver detalles →",
+    "loginRequired": "Debes iniciar sesión para agregar favoritos",
+    "addToFavorites": "Agregar a favoritos",
+    "removeFromFavorites": "Quitar de favoritos"
   },
   "header": {
     "title": "SIB",
@@ -111,7 +114,8 @@
       "message": "Los tiempos mostrados son estimaciones basadas en el recorrido programado, no es GPS en vivo.",
       "recommendation": "Te recomendamos llegar al menos 5 minutos antes de la hora estimada.",
       "btn": "Entendido"
-    }
+    },
+    "returnToLocation": "Volver a Mi Ubicación"
   },
   "schedules": {
     "title": "Horarios",
@@ -180,7 +184,8 @@
     "nightShift": "Noche",
     "errorLoading": "Error al cargar la sección de transporte",
     "accessibleLabel": "Accesible para discapacitados",
-    "cameraLabel": "Cámaras de seguridad"
+    "cameraLabel": "Cámaras de seguridad",
+    "searchPlaceholder": "Buscar conductor..."
   },
   "shuttle": {
     "title": "Viajes Turísticos & Shuttles",
@@ -257,6 +262,12 @@
       "culture": "Cultura",
       "wellness": "Bienestar",
       "nature": "Naturaleza"
+    },
+    "dateFilter": {
+      "label": "Fecha",
+      "all": "Todas las fechas",
+      "today": "Hoy",
+      "week": "Esta semana"
     },
     "auth": {
       "title": "¡Actividades únicas!",

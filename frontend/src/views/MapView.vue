@@ -637,7 +637,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
               >
                 <div class="btn-content">
                   <span class="material-icons notranslate" translate="no">my_location</span>
-                  <span v-if="isMapMoved" class="btn-text">Volver a Mi Ubicación</span>
+                  <span v-if="isMapMoved" class="btn-text">{{ t('map.returnToLocation') }}</span>
                 </div>
               </button>
             </Transition>

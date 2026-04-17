@@ -74,7 +74,10 @@
     "count": "{count} saved | {count} saved",
     "removeTitle": "Remove from favorites",
     "availability": "Check availability",
-    "details": "View details →"
+    "details": "View details →",
+    "loginRequired": "You must be logged in to add favorites",
+    "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites"
   },
   "header": {
     "title": "SIB",
@@ -109,7 +112,8 @@
       "message": "Times shown are estimates based on the scheduled route, not live GPS tracking.",
       "recommendation": "We recommend arriving at least 5 minutes before the estimated time.",
       "btn": "Got it"
-    }
+    },
+    "returnToLocation": "Return to My Location"
   },
   "schedules": {
     "title": "Schedules",
@@ -178,7 +182,8 @@
     "nightShift": "Night",
     "errorLoading": "Error loading transport section",
     "accessibleLabel": "Accessible for people with disabilities",
-    "cameraLabel": "Security cameras on board"
+    "cameraLabel": "Security cameras on board",
+    "searchPlaceholder": "Search driver..."
   },
   "shuttle": {
     "title": "Tourist Trips & Shuttles",
@@ -255,6 +260,12 @@
       "culture": "Culture",
       "wellness": "Wellness",
       "nature": "Nature"
+    },
+    "dateFilter": {
+      "label": "Date",
+      "all": "All dates",
+      "today": "Today",
+      "week": "This week"
     },
     "auth": {
       "title": "Exclusive places!",
