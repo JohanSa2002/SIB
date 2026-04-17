@@ -86,7 +86,7 @@ onMounted(async () => {
             }
         } catch (e) {
             console.error(e);
-            showMessage.value = { text: 'Error cargando negocio', type: 'error' };
+            showMessage.value = { text: 'Error cargando actividad', type: 'error' };
         } finally {
             isLoading.value = false;
         }
