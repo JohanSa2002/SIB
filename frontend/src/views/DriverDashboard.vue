@@ -43,7 +43,7 @@
             <span>{{ driverProfile?.license_plate || '---' }}</span>
           </div>
         </div>
-        <button class="secondary-btn" @click="editProfile" :disabled="!isVerified">Editar Perfil</button>
+        <button class="secondary-btn" @click="editProfile" :disabled="!isVerified">{{ t('driver.editProfile') }}</button>
       </div>
 
       <!-- Real-time Availability Card -->
@@ -79,9 +79,11 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { authService } from '@/services/authService'
 import { telemetryService } from '@/services/telemetryService'
 
+const { t } = useI18n()
 const router = useRouter()
 const userName = localStorage.getItem('user_name') || 'Conductor'
 const isVerified = ref(false)
@@ -136,7 +138,7 @@ async function toggleService() {
 
 async function startService() {
   if (!navigator.geolocation) {
-    alert('Tu navegador no soporta geolocalización')
+    alert(t('driver.geolocationUnsupported'))
     return
   }
 
@@ -169,7 +171,7 @@ async function startService() {
       console.error('Geolocation error', error)
       isLocating.value = false
       if (error.code === error.PERMISSION_DENIED) {
-        alert('Debes permitir el acceso a la ubicación para usar esta función')
+        alert(t('driver.geolocationDenied'))
         stopService()
       }
     },
@@ -200,7 +202,7 @@ function stopService() {
 }
 
 function editProfile() {
-  alert('Función de edición de perfil próximamente')
+  alert(t('driver.editProfileComingSoon'))
 }
 </script>
 

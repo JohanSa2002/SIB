@@ -4,7 +4,7 @@
       <div class="header">
         <button class="back-link" @click="router.push('/admin')">
           <span class="material-icons notranslate" translate="no">arrow_back</span>
-          Volver al Panel
+          {{ t('schedules.admin.backToPanel') }}
         </button>
         <h1 class="premium-title">Gestión de Horarios</h1>
       </div>
@@ -14,7 +14,7 @@
         <div class="input-w-icon">
           <span class="material-icons notranslate" translate="no">route</span>
           <select v-model="selectedRouteId" @change="loadSchedules" class="premium-select">
-            <option value="">-- Selecciona una ruta para gestionar --</option>
+            <option value="">{{ t('schedules.admin.selectRouteOption') }}</option>
             <option v-for="route in routes" :key="route.id" :value="route.id">
               {{ route.name }} ({{ route.origin_city }} &rarr; {{ route.destination_city }})
             </option>
@@ -28,7 +28,7 @@
         <div class="tier-switcher-card glass-morphism">
           <div class="tier-switcher-label">
             <span class="material-icons notranslate" translate="no">directions_bus</span>
-            <span>Flota activa (visible para pasajeros)</span>
+            <span>{{ t('schedules.admin.activeFleet') }}</span>
           </div>
           <div class="tier-switcher">
             <button
@@ -45,38 +45,38 @@
           </div>
           <p v-if="isSavingTier" class="tier-saving-msg">
             <span class="material-icons spin notranslate" translate="no" style="font-size:1rem">refresh</span>
-            Guardando...
+            {{ t('schedules.admin.saving') }}
           </p>
         </div>
 
         <div class="actions-header">
           <h2 class="section-title">Horarios Configurados</h2>
           <button class="add-btn premium-btn" @click="showAddForm = true">
-            <span class="material-icons notranslate" translate="no">add</span> Nuevo Horario
+            <span class="material-icons notranslate" translate="no">add</span> {{ t('schedules.admin.newSchedule') }}
           </button>
         </div>
 
         <!-- Add/Edit form -->
         <Transition name="fade">
           <div v-if="showAddForm || editingSchedule" class="schedule-form-card glass-morphism active-border">
-            <h3 class="form-title">{{ editingSchedule ? 'Editar Horario' : 'Agregar Nuevo Horario' }}</h3>
+            <h3 class="form-title">{{ editingSchedule ? t('schedules.admin.editSchedule') : t('schedules.admin.addNewSchedule') }}</h3>
             <div class="form-grid">
               <div class="form-group">
-                <label>Hora de Salida</label>
+                <label>{{ t('schedules.admin.departureTimeLabel') }}</label>
                 <div class="input-wrapper">
                   <span class="material-icons notranslate" translate="no">schedule</span>
                   <input v-model="form.departure_time" type="time" required>
                 </div>
               </div>
               <div class="form-group">
-                <label>Frecuencia (min)</label>
+                <label>{{ t('schedules.admin.frequencyLabel') }}</label>
                 <div class="input-wrapper">
                   <span class="material-icons notranslate" translate="no">update</span>
                   <input v-model.number="form.frequency_minutes" type="number" placeholder="30">
                 </div>
               </div>
               <div class="form-group form-group--checks">
-                <label>Tipo de Día <span class="label-hint">(puedes seleccionar varios)</span></label>
+                <label>{{ t('schedules.admin.dayTypeLabel') }} <span class="label-hint">{{ t('schedules.admin.dayTypeHint') }}</span></label>
                 <div class="day-type-checks">
                   <label v-for="opt in DAY_TYPE_OPTIONS" :key="opt.value" class="day-type-check">
                     <input
@@ -91,32 +91,32 @@
                 </div>
               </div>
               <div class="form-group">
-                <label>Flota</label>
+                <label>{{ t('schedules.admin.fleetLabel') }}</label>
                 <div class="input-wrapper">
                   <span class="material-icons notranslate" translate="no">directions_bus</span>
                   <select v-model="form.bus_tier">
-                    <option value="full">Flota Completa</option>
-                    <option value="normal">Normal</option>
-                    <option value="reduced">Reducido</option>
+                    <option value="full">{{ t('schedules.admin.fleetOptions.full') }}</option>
+                    <option value="normal">{{ t('schedules.admin.fleetOptions.normal') }}</option>
+                    <option value="reduced">{{ t('schedules.admin.fleetOptions.reduced') }}</option>
                   </select>
                 </div>
               </div>
               <div class="form-group toggle-group">
                 <label class="switch-label">
-                  <span>Publicado</span>
+                  <span>{{ t('schedules.admin.publishedLabel') }}</span>
                   <input v-model="form.is_published" type="checkbox" class="retro-checkbox">
                 </label>
               </div>
               <div class="form-group toggle-group">
                 <label class="switch-label">
-                  <span>Activo (Operativo)</span>
+                  <span>{{ t('schedules.admin.activeLabel') }}</span>
                   <input v-model="form.is_active" type="checkbox" class="retro-checkbox">
                 </label>
               </div>
             </div>
             <div class="form-actions">
-              <button class="btn-secondary" @click="cancelForm">Cancelar</button>
-              <button class="btn-primary" @click="saveSchedule">Guardar Horario</button>
+              <button class="btn-secondary" @click="cancelForm">{{ t('schedules.admin.cancel') }}</button>
+              <button class="btn-primary" @click="saveSchedule">{{ t('schedules.admin.saveSchedule') }}</button>
             </div>
           </div>
         </Transition>
@@ -125,11 +125,11 @@
         <div class="schedules-list">
           <div v-if="isLoadingSchedules" class="loader-container">
             <span class="material-icons spin notranslate" translate="no">refresh</span>
-            <p>Cargando horarios...</p>
+            <p>{{ t('schedules.admin.loadingSchedules') }}</p>
           </div>
           <div v-else-if="schedules.length === 0" class="empty-state glass-morphism">
             <span class="material-icons notranslate" translate="no">event_busy</span>
-            <p>No hay horarios configurados para esta ruta.</p>
+            <p>{{ t('schedules.admin.noSchedulesForRoute') }}</p>
           </div>
           <div v-else class="grid-container">
             <div 
@@ -158,13 +158,13 @@
               <div class="card-right">
                 <div class="status-indicator">
                   <span class="dot" :class="{ 'online': schedule.is_published }"></span>
-                  {{ schedule.is_published ? 'Publicado' : 'Borrador' }}
+                  {{ schedule.is_published ? t('schedules.admin.published') : t('schedules.admin.draft') }}
                 </div>
                 <div class="action-buttons">
-                  <button class="icon-btn edit-btn" @click="editSchedule(schedule)" title="Editar">
+                  <button class="icon-btn edit-btn" @click="editSchedule(schedule)" :title="t('schedules.admin.edit')">
                     <span class="material-icons notranslate" translate="no">edit</span>
                   </button>
-                  <button class="icon-btn delete-btn" @click="handleDelete(schedule.id)" title="Eliminar">
+                  <button class="icon-btn delete-btn" @click="handleDelete(schedule.id)" :title="t('schedules.admin.delete')">
                     <span class="material-icons notranslate" translate="no">delete</span>
                   </button>
                 </div>
@@ -178,8 +178,8 @@
         <div class="icon-circle">
           <span class="material-icons notranslate" translate="no">list_alt</span>
         </div>
-        <h3>Gestión de Despachos</h3>
-        <p>Selecciona una ruta del menú superior para administrar los horarios de salida y frecuencia.</p>
+        <h3>{{ t('schedules.admin.dispatchTitle') }}</h3>
+        <p>{{ t('schedules.admin.dispatchDesc') }}</p>
       </div>
     </div>
   </div>
@@ -188,28 +188,25 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { routesService } from '@/services/routesService'
 import { schedulesService } from '@/services/schedulesService'
 import { formatTo12Hour } from '@/utils/timeFormatter'
 import type { BusTier } from '@/types'
 
-const DAY_TYPE_OPTIONS = [
-  { value: 'weekday', label: 'Día de Semana',  icon: 'work'        },
-  { value: 'weekend', label: 'Fin de Semana',  icon: 'weekend'     },
-  { value: 'holiday', label: 'Feriado',         icon: 'celebration' },
-]
+const { t } = useI18n()
 
-const TIERS: { value: BusTier; label: string; icons: string }[] = [
-  { value: 'full',    label: 'Completa', icons: '🚌🚌🚌' },
-  { value: 'normal',  label: 'Normal',   icons: '🚌🚌' },
-  { value: 'reduced', label: 'Reducido', icons: '🚌' },
-]
+const DAY_TYPE_OPTIONS = computed(() => [
+  { value: 'weekday', label: t('schedules.admin.dayTypes.weekday'), icon: 'work'        },
+  { value: 'weekend', label: t('schedules.admin.dayTypes.weekend'), icon: 'weekend'     },
+  { value: 'holiday', label: t('schedules.admin.dayTypes.holiday'), icon: 'celebration' },
+])
 
-const TIER_LABELS: Record<BusTier, string> = {
-  full:    'Flota Completa',
-  normal:  'Normal',
-  reduced: 'Reducido',
-}
+const TIERS = computed((): { value: BusTier; label: string; icons: string }[] => [
+  { value: 'full',    label: t('schedules.admin.tiers.full'),    icons: '🚌🚌🚌' },
+  { value: 'normal',  label: t('schedules.admin.tiers.normal'),  icons: '🚌🚌' },
+  { value: 'reduced', label: t('schedules.admin.tiers.reduced'), icons: '🚌' },
+])
 
 const router = useRouter()
 const routes = ref<any[]>([])
@@ -274,7 +271,7 @@ async function changeTier(tier: BusTier) {
     if (idx !== -1) routes.value[idx] = { ...routes.value[idx], active_bus_tier: tier }
   } catch (e) {
     console.error('Error cambiando tier:', e)
-    alert('Error al cambiar la flota activa')
+    alert(t('schedules.admin.errorChangingFleet'))
   } finally {
     isSavingTier.value = false
   }
@@ -282,15 +279,20 @@ async function changeTier(tier: BusTier) {
 
 function translateType(type: string) {
   const map: Record<string, string> = {
-    'weekday': 'Día de Semana',
-    'weekend': 'Fin de Semana',
-    'holiday': 'Feriado'
+    'weekday': t('schedules.admin.dayTypes.weekday'),
+    'weekend': t('schedules.admin.dayTypes.weekend'),
+    'holiday': t('schedules.admin.dayTypes.holiday')
   }
   return map[type] || type
 }
 
 function translateTier(tier: string) {
-  return TIER_LABELS[tier as BusTier] ?? tier
+  const tierLabels: Record<string, string> = {
+    full:    t('schedules.admin.tiers.fullLabel'),
+    normal:  t('schedules.admin.tiers.normal'),
+    reduced: t('schedules.admin.tiers.reduced'),
+  }
+  return tierLabels[tier] ?? tier
 }
 
 function editSchedule(schedule: any) {
@@ -325,7 +327,7 @@ function resetForm() {
 
 async function saveSchedule() {
   if (form.value.schedule_types.length === 0) {
-    alert('Selecciona al menos un tipo de día')
+    alert(t('schedules.admin.errorNoDayType'))
     return
   }
   const { schedule_types, ...rest } = form.value
@@ -346,12 +348,12 @@ async function saveSchedule() {
     const errorMsg = e.response?.data?.detail
       ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : JSON.stringify(e.response.data.detail))
       : 'Error de conexión con el servidor'
-    alert('Error al guardar: ' + errorMsg)
+    alert(t('schedules.admin.errorSaving') + errorMsg)
   }
 }
 
 async function handleDelete(id: string) {
-  if (!confirm('¿Estás seguro de eliminar este horario?')) return
+  if (!confirm(t('schedules.admin.confirmDelete'))) return
   try {
     await schedulesService.deleteSchedule(id)
     await loadSchedules()
@@ -359,8 +361,8 @@ async function handleDelete(id: string) {
     console.error('Delete error:', e.response?.data || e)
     const errorMsg = e.response?.data?.detail 
       ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : JSON.stringify(e.response.data.detail))
-      : 'Error al eliminar el registro'
-    alert('Error: ' + errorMsg)
+      : t('schedules.admin.errorDeletingRecord')
+    alert(t('schedules.admin.errorDeleting') + errorMsg)
   }
 }
 </script>

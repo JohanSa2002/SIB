@@ -1,10 +1,10 @@
 <template>
   <div class="admin-routes" :class="{ 'with-map': selectedRoute }">
     <div class="header">
-        <button class="back-link" @click="handleBack">&larr; Volver</button>
+        <button class="back-link" @click="handleBack">{{ t('admin.back') }}</button>
         <h1>Gestión de Rutas</h1>
         <button v-if="!selectedRoute" class="add-button" @click="createRoute">
-            <span class="material-icons notranslate" translate="no">add</span> Nueva Ruta
+            <span class="material-icons notranslate" translate="no">add</span> {{ t('admin.newRoute') }}
         </button>
     </div>
 
@@ -14,7 +14,7 @@
             <div id="route-map" class="route-map"></div>
             <div class="map-hint">
                 <span class="material-icons notranslate" translate="no">info</span>
-                Haz clic en el mapa para crear una nueva parada en las coordenadas seleccionadas. Puedes añadir paradas registradas desde la lista a la derecha.
+                {{ t('admin.mapHint') }}
             </div>
         </div>
 
@@ -26,28 +26,28 @@
                 <div v-if="isCreating" class="create-route-form nexus-glass">
                     <div class="form-header">
                         <span class="material-icons notranslate" translate="no">route</span>
-                        <h3>Nueva Ruta</h3>
+                        <h3>{{ t('admin.newRoute') }}</h3>
                     </div>
                     
                     <div class="form-body">
                         <div class="form-group">
-                            <label>Punto de Salida</label>
+                            <label>{{ t('admin.departurePoint') }}</label>
                             <input v-model="newRouteForm.origin" type="text" placeholder="Ej: David">
                         </div>
                         <div class="form-group">
-                            <label>Punto de Llegada</label>
+                            <label>{{ t('admin.arrivalPoint') }}</label>
                             <input v-model="newRouteForm.destination" type="text" placeholder="Ej: Boquete">
                         </div>
                         <div class="form-group">
-                            <label>Nombre de Ruta (Auto)</label>
+                            <label>{{ t('admin.routeNameAuto') }}</label>
                             <input :value="computedRouteName" disabled type="text" placeholder="Salida - Llegada">
                         </div>
                     </div>
 
                     <div class="form-footer">
-                        <button class="cancel-btn" @click="isCreating = false">Cancelar</button>
+                        <button class="cancel-btn" @click="isCreating = false">{{ t('admin.cancel') }}</button>
                         <button class="save-btn" :disabled="!isFormValid" @click="confirmCreateRoute">
-                            <span class="material-icons notranslate" translate="no">save</span> Guardar Ruta
+                            <span class="material-icons notranslate" translate="no">save</span> {{ t('admin.saveRoute') }}
                         </button>
                     </div>
                 </div>
@@ -61,7 +61,7 @@
                     </div>
                     <span class="material-icons notranslate" translate="no">chevron_right</span>
                 </div>
-                <div v-if="routes.length === 0 && !isCreating" class="empty-state">No hay rutas registradas.</div>
+                <div v-if="routes.length === 0 && !isCreating" class="empty-state">{{ t('admin.noRoutesRegistered') }}</div>
             </div>
 
             <!-- Single Route Editor -->
@@ -69,41 +69,41 @@
                 <div class="editor-header">
                     <h2>Editar: {{ selectedRoute.name }}</h2>
                     <div class="editor-actions">
-                        <button class="delete-route-btn" @click="deleteRoute">Eliminar Ruta</button>
-                        <button class="close-btn" @click="selectedRoute = null">Cerrar</button>
+                        <button class="delete-route-btn" @click="deleteRoute">{{ t('admin.deleteRoute') }}</button>
+                        <button class="close-btn" @click="selectedRoute = null">{{ t('admin.close') }}</button>
                     </div>
                 </div>
 
                 <div class="editor-scroll">
                     <section class="form-section">
-                        <h3>Información Básica</h3>
+                        <h3>{{ t('admin.basicInfo') }}</h3>
                         <div class="route-details-form">
                             <div class="form-group">
-                                <label>Nombre de la Ruta</label>
+                                <label>{{ t('admin.routeName') }}</label>
                                 <input v-model="selectedRoute.name" @change="updateRouteDetails" type="text" placeholder="Ej: Boquete - David">
                             </div>
                             <div class="form-group">
-                                <label>Origen</label>
+                                <label>{{ t('admin.origin') }}</label>
                                 <input v-model="selectedRoute.origin_city" @change="updateRouteDetails" type="text" placeholder="David">
                             </div>
                             <div class="form-group">
-                                <label>Destino</label>
+                                <label>{{ t('admin.destination') }}</label>
                                 <input v-model="selectedRoute.destination_city" @change="updateRouteDetails" type="text" placeholder="Boquete">
                             </div>
                             <div class="form-group">
-                                <label>Velocidad Promedio (km/h)</label>
+                                <label>{{ t('admin.avgSpeed') }}</label>
                                 <input v-model.number="selectedRoute.average_speed_kmh" @change="updateRouteDetails" type="number" placeholder="30">
                             </div>
                             <div class="form-group">
-                                <label>Estado</label>
+                                <label>{{ t('admin.status') }}</label>
                                 <select v-model="selectedRoute.status" @change="updateRouteDetails">
-                                    <option value="active">Activa</option>
-                                    <option value="inactive">Inactiva</option>
-                                    <option value="maintenance">Mantenimiento</option>
+                                    <option value="active">{{ t('admin.statusActive') }}</option>
+                                    <option value="inactive">{{ t('admin.statusInactive') }}</option>
+                                    <option value="maintenance">{{ t('admin.statusMaintenance') }}</option>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Color de Línea</label>
+                                <label>{{ t('admin.lineColor') }}</label>
                                 <input v-model="selectedRoute.color" @change="updateRouteDetails" type="color">
                             </div>
                         </div>
@@ -113,10 +113,10 @@
                             <div class="form-group origin-stop-group">
                                 <label>
                                     <span class="material-icons md-16 notranslate" translate="no">trip_origin</span>
-                                    Parada de Inicio (donde sale el bus)
+                                    {{ t('admin.originStop') }}
                                 </label>
                                 <select v-model="selectedRoute.origin_stop_id" @change="updateRouteDetails">
-                                    <option :value="null">— Sin definir —</option>
+                                    <option :value="null">{{ t('admin.undefined') }}</option>
                                     <option v-for="stop in routeStops" :key="stop.id" :value="stop.id">
                                         {{ stop.name }}
                                     </option>
@@ -125,10 +125,10 @@
                             <div class="form-group dest-stop-group">
                                 <label>
                                     <span class="material-icons md-16 notranslate" translate="no">place</span>
-                                    Parada de Fin (destino final)
+                                    {{ t('admin.destStop') }}
                                 </label>
                                 <select v-model="selectedRoute.destination_stop_id" @change="updateRouteDetails">
-                                    <option :value="null">— Sin definir —</option>
+                                    <option :value="null">{{ t('admin.undefined') }}</option>
                                     <option v-for="stop in routeStops" :key="stop.id" :value="stop.id">
                                         {{ stop.name }}
                                     </option>
@@ -140,18 +140,18 @@
                     
                     <section class="stops-section">
                         <div class="section-header">
-                            <h3>Paradas en la Ruta ({{ routeStops.length }})</h3>
-                            <button class="save-changes-btn" @click="selectedRoute = null">Guardar Todo</button>
+                            <h3>{{ t('admin.stopsInRoute') }} ({{ routeStops.length }})</h3>
+                            <button class="save-changes-btn" @click="selectedRoute = null">{{ t('admin.saveAll') }}</button>
                         </div>
                         
                         <div class="add-stop-inline">
                             <select v-model="newStopId">
-                                <option value="">Selecciona una parada para añadir...</option>
+                                <option value="">{{ t('admin.selectStopToAdd') }}</option>
                                 <option v-for="stop in availableStops" :key="stop.id" :value="stop.id">
                                     {{ stop.name }}
                                 </option>
                             </select>
-                            <button @click="addStop" :disabled="!newStopId" class="add-btn">Añadir</button>
+                            <button @click="addStop" :disabled="!newStopId" class="add-btn">{{ t('admin.add') }}</button>
                         </div>
                         
                         <div class="stops-list-editor">
@@ -165,7 +165,7 @@
                                 </div>
                                 <div class="stop-edit-fields">
                                     <div class="input-with-label">
-                                        <label>Espera (min)</label>
+                                        <label>{{ t('admin.waitMinutes') }}</label>
                                         <input 
                                             v-model.number="stop.stop_delay_minutes" 
                                             type="number" 
@@ -187,7 +187,7 @@
                                 </div>
                             </div>
                             <div v-if="routeStops.length === 0" class="no-stops">
-                                No hay paradas en esta ruta. Usa el mapa o el buscador superior.
+                                {{ t('admin.noStopsInRoute') }}
                             </div>
                         </div>
                     </section>
@@ -201,11 +201,13 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { routesService } from '@/services/routesService'
 import { busStopsService } from '@/services/busStopsService'
 import { useGoogleMaps } from '@/composables/useGoogleMaps'
 import type { Route, BusStop } from '@/types'
 
+const { t } = useI18n()
 const router = useRouter()
 const routes = ref<Route[]>([])
 const allStops = ref<BusStop[]>([])
@@ -315,7 +317,7 @@ async function initRouteMap() {
                     await addExistingStop(newStop.id)
                 } catch (err: any) {
                     console.error("Error creating map stop:", err)
-                    alert('Error creando parada: ' + (err.message || 'Error desconocido'))
+                    alert(t('admin.errorCreatingStop', { error: err.message || 'Error desconocido' }))
                 }
             }
         })
@@ -399,22 +401,22 @@ async function confirmCreateRoute() {
         
         if (err.response?.status === 401) {
             // El interceptor ya redirige al login, pero mostramos aviso
-            alert('Tu sesión ha expirado. Serás redirigido al inicio de sesión.')
+            alert(t('admin.sessionExpired'))
             return
         } else if (err.response?.status === 403) {
-            alert('No tienes permisos de administrador para crear rutas.')
+            alert(t('admin.noPermission'))
             return
         } else if (!err.response && err.request) {
             // Network Error - servidor no respondió
-            alert('No se pudo conectar al servidor. Si es la primera solicitud del día, el servidor puede tardar ~30 segundos en iniciar. Por favor, intenta de nuevo en un momento.')
+            alert(t('admin.serverUnavailable'))
             return
         }
-        
-        const errorMsg = err.response?.data?.detail 
-            || err.response?.data?.message 
-            || err.message 
+
+        const errorMsg = err.response?.data?.detail
+            || err.response?.data?.message
+            || err.message
             || 'Error desconocido'
-        alert(`No se pudo crear la ruta: ${errorMsg}`)
+        alert(t('admin.errorCreatingRoute', { error: errorMsg }))
     }
 }
 
@@ -459,7 +461,7 @@ async function addExistingStop(stopId: string) {
         routeStops.value = await routesService.getRouteStops(selectedRoute.value.id)
     } catch (err: any) {
         console.error('Error adding stop:', err)
-        alert('Error al añadir parada: ' + (err.response?.data?.detail || err.message))
+        alert(t('admin.errorAddingStop', { error: err.response?.data?.detail || err.message }))
     }
 }
 
@@ -480,7 +482,7 @@ async function moveStop(stop: BusStop, index: number, direction: number) {
 
 async function removeStop(stop: BusStop) {
     if (!selectedRoute.value) return
-    if (confirm(`Borrar ${stop.name} de la ruta?`)) {
+    if (confirm(t('admin.confirmRemoveStop', { name: stop.name }))) {
         await routesService.removeStopFromRoute(selectedRoute.value.id, stop.id)
         routeStops.value = await routesService.getRouteStops(selectedRoute.value.id)
     }
@@ -488,14 +490,14 @@ async function removeStop(stop: BusStop) {
 
 async function deleteRoute() {
     if (!selectedRoute.value) return
-    if (confirm(`Estás SEGURO de que quieres eliminar la ruta ${selectedRoute.value.name}? Esta acción es permanente.`)) {
+    if (confirm(t('admin.confirmDeleteRoute', { name: selectedRoute.value.name }))) {
         try {
             await routesService.deleteRoute(selectedRoute.value.id)
             selectedRoute.value = null
             routes.value = await routesService.getAllRoutes()
         } catch (err: any) {
             console.error('Error deleting route:', err)
-            alert('No se pudo eliminar la ruta: ' + (err.response?.data?.detail || err.message))
+            alert(t('admin.errorDeletingRoute', { error: err.response?.data?.detail || err.message }))
         }
     }
 }
@@ -509,7 +511,12 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 function translateStatus(s: string) {
-    return { active: 'Activa', inactive: 'Inactiva', maintenance: 'Mantenimiento' }[s] || s
+    const map: Record<string, string> = {
+        active: t('admin.statusActive'),
+        inactive: t('admin.statusInactive'),
+        maintenance: t('admin.statusMaintenance')
+    }
+    return map[s] || s
 }
 </script>
 

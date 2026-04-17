@@ -1,14 +1,14 @@
 <template>
   <div class="admin-bus-stops">
     <div class="header">
-        <button class="back-link" @click="router.push('/admin')">&larr; Volver al Panel</button>
+        <button class="back-link" @click="router.push('/admin')">{{ t('admin.backToPanel') }}</button>
         <h1>Gestionar Paradas</h1>
         <button class="add-button" @click="openCreate">
-            <span class="material-icons notranslate" translate="no">add</span> Nueva Parada
+            <span class="material-icons notranslate" translate="no">add</span> {{ t('admin.newStop') }}
         </button>
     </div>
 
-    <div v-if="isLoading">Cargando paradas...</div>
+    <div v-if="isLoading">{{ t('admin.loadingStops') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     
     <div v-else class="stops-list">
@@ -17,9 +17,9 @@
                 <h3>{{ stop.name }}</h3>
                 <p>{{ stop.city }} - {{ translateType(stop.stop_type) }}</p>
                 <div class="badges">
-                    <span v-if="stop.has_shelter" class="badge">Con Techo</span>
-                    <span v-if="stop.has_seating" class="badge">Asientos</span>
-                    <span v-if="stop.is_accessible" class="badge">Accesible</span>
+                    <span v-if="stop.has_shelter" class="badge">{{ t('admin.withShelter') }}</span>
+                    <span v-if="stop.has_seating" class="badge">{{ t('admin.seating') }}</span>
+                    <span v-if="stop.is_accessible" class="badge">{{ t('admin.accessible') }}</span>
                 </div>
             </div>
             <div class="stop-actions">
@@ -49,11 +49,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { busStopsService } from '@/services/busStopsService'
 import type { BusStop } from '@/types'
 import { defineAsyncComponent } from 'vue'
 const BusStopEditor = defineAsyncComponent(() => import('@/components/BusStopEditor.vue'))
 
+const { t } = useI18n()
 const router = useRouter()
 const stops = ref<BusStop[]>([])
 const isLoading = ref(true)
@@ -69,7 +71,7 @@ async function loadStops() {
         const data = await busStopsService.getAllBusStops()
         stops.value = data || []
     } catch (e) {
-        error.value = 'Error al cargar las paradas'
+        error.value = t('admin.errorLoadingStops')
     } finally {
         isLoading.value = false
     }
@@ -77,12 +79,12 @@ async function loadStops() {
 
 function translateType(type: string) {
     const types: Record<string, string> = {
-        'REGULAR': 'Regular',
-        'TERMINAL': 'Terminal',
-        'EXPRESS_ONLY': 'Solo Expreso',
-        'regular': 'Regular',
-        'terminal': 'Terminal',
-        'express_only': 'Solo Expreso'
+        'REGULAR': t('admin.stopTypes.regular'),
+        'TERMINAL': t('admin.stopTypes.terminal'),
+        'EXPRESS_ONLY': t('admin.stopTypes.expressOnly'),
+        'regular': t('admin.stopTypes.regular'),
+        'terminal': t('admin.stopTypes.terminal'),
+        'express_only': t('admin.stopTypes.expressOnly')
     }
     return types[type] || type
 }
@@ -115,17 +117,17 @@ async function handleSave(data: any) {
         await loadStops()
         closeEditor()
     } catch (e) {
-        alert('Error al guardar la parada')
+        alert(t('admin.errorSavingStop'))
     }
 }
 
 async function confirmDelete(stop: BusStop) {
-    if (confirm(`¿Estás seguro de que quieres eliminar la parada ${stop.name}?`)) {
+    if (confirm(t('admin.confirmDeleteStop', { name: stop.name }))) {
         try {
             await busStopsService.deleteBusStop(stop.id)
             await loadStops()
         } catch (e) {
-            alert('Error al eliminar la parada')
+            alert(t('admin.errorDeletingStop'))
         }
     }
 }

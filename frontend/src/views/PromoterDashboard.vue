@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onActivated, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
 import { shuttlesService } from '@/services/shuttlesService'
@@ -11,6 +12,7 @@ import AppImage from '@/components/AppImage.vue'
 
 defineOptions({ name: 'PromoterDashboard' })
 
+const { t } = useI18n()
 const route = useRoute()
 const authStore = useAuthStore()
 
@@ -180,22 +182,22 @@ async function toggleShuttleStatus(shuttle: Shuttle) {
     if (error) throw error;
     await loadShuttles();
   } catch (e) {
-    alert('Error al actualizar estado del shuttle')
+    alert(t('promoter.errorUpdatingShuttleStatus'))
   }
 }
 
 async function deleteShuttle(id: string) {
-  if (confirm('¿Estás seguro de eliminar este transporte turístico?')) {
+  if (confirm(t('promoter.confirmDeleteShuttle'))) {
     try {
       const { error } = await supabase
         .from('shuttles')
         .delete()
         .eq('id', id);
-        
+
       if (error) throw error;
       await loadShuttles();
     } catch (e) {
-      alert('Error al eliminar shuttle')
+      alert(t('promoter.errorDeletingShuttle'))
     }
   }
 }
@@ -213,12 +215,12 @@ function openEditBusinessModal(biz: Business) {
 }
 
 async function deleteBusiness(id: string) {
-  if (confirm('¿Estás seguro de eliminar este negocio? Los cupones asociados podrían verse afectados.')) {
+  if (confirm(t('promoter.confirmDeleteBusiness'))) {
     try {
       await businessService.deleteBusiness(id)
       await loadBusinesses()
     } catch (e) {
-      alert('Error al eliminar')
+      alert(t('promoter.errorDeletingBusiness'))
     }
   }
 }
@@ -244,7 +246,7 @@ function openEditModal(coupon: Coupon) {
 async function saveCoupon() {
   try {
     if (!currentCoupon.value.title?.trim()) {
-      alert('El título es obligatorio')
+      alert(t('promoter.couponTitleRequired'))
       return
     }
 
@@ -281,17 +283,17 @@ async function saveCoupon() {
     await loadCoupons()
   } catch (e: any) {
     console.error('Error saving coupon:', e)
-    alert('Error al guardar el cupón.')
+    alert(t('promoter.errorSavingCoupon'))
   }
 }
 
 async function deleteCoupon(id: string) {
-  if (confirm('¿Estás seguro de eliminar este cupón?')) {
+  if (confirm(t('promoter.confirmDeleteCoupon'))) {
     try {
       await couponsService.deleteCoupon(id)
       await loadCoupons()
     } catch (e) {
-      alert('Error al eliminar')
+      alert(t('promoter.errorDeletingCoupon'))
     }
   }
 }
@@ -301,7 +303,7 @@ async function toggleCouponStatus(coupon: Coupon) {
     await couponsService.updateCoupon(coupon.id, { is_active: !coupon.is_active })
     await loadCoupons()
   } catch (e) {
-    alert('Error al actualizar estado')
+    alert(t('promoter.errorUpdatingStatus'))
   }
 }
 </script>
@@ -311,10 +313,10 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div class="dashboard-header">
       <div class="welcome-section">
         <button v-if="authStore.isAdmin" class="back-link" @click="$router.push('/admin')">
-           &larr; Volver al Panel
+           {{ t('promoter.backToPanel') }}
         </button>
         <button v-if="authStore.isAdmin" class="back-analytics" @click="$router.push('/admin/analytics')">
-           &larr; Ver Análisis y Datos
+           {{ t('promoter.backToAnalytics') }}
         </button>
         <h1>{{ authStore.isAdmin ? 'Gestión de Promociones' : 'Panel de Control' }}</h1>
         <p>Bienvenido, {{ userName }}. Gestiona tus negocios y promociones aquí.</p>
@@ -326,13 +328,13 @@ async function toggleCouponStatus(coupon: Coupon) {
       <div class="tabs-buttons">
 
         <button :class="['tab-btn', { active: activeTab === 'businesses' }]" @click="activeTab = 'businesses'; categoryFilter = 'Todas'">
-          Negocios
+          {{ t('promoter.tabBusinesses') }}
         </button>
         <button :class="['tab-btn', { active: activeTab === 'activities' }]" @click="activeTab = 'activities'; categoryFilter = 'Todas'">
-          Actividades
+          {{ t('promoter.tabActivities') }}
         </button>
         <button :class="['tab-btn', { active: activeTab === 'shuttles' }]" @click="activeTab = 'shuttles'; categoryFilter = 'Todas'">
-          Viajes Turísticos
+          {{ t('promoter.tabShuttles') }}
         </button>
       </div>
       
@@ -374,15 +376,15 @@ async function toggleCouponStatus(coupon: Coupon) {
 
         <button v-if="activeTab === 'businesses'" class="primary-btn" @click="openCreateBusinessModal">
           <span class="material-icons notranslate" translate="no">add</span>
-          Nuevo Negocio
+          {{ t('promoter.newBusiness') }}
         </button>
         <button v-if="activeTab === 'activities'" class="primary-btn" @click="openCreateBusinessModal">
           <span class="material-icons notranslate" translate="no">add</span>
-          Nueva Actividad
+          {{ t('promoter.newActivity') }}
         </button>
         <button v-if="activeTab === 'shuttles'" class="primary-btn" @click="$router.push('/admin/shuttles')">
           <span class="material-icons notranslate" translate="no">rocket_launch</span>
-          Nuevo Shuttle
+          {{ t('promoter.newShuttle') }}
         </button>
       </div>
     </div>
@@ -391,7 +393,7 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div class="search-filter-bar">
         <div class="search-box">
             <span class="material-icons notranslate" translate="no">search</span>
-            <input v-model="searchQuery" type="text" :placeholder="activeTab === 'shuttles' ? 'Buscar shuttle...' : activeTab === 'activities' ? 'Buscar actividad...' : 'Buscar negocio...'">
+            <input v-model="searchQuery" type="text" :placeholder="activeTab === 'shuttles' ? t('promoter.searchShuttle') : activeTab === 'activities' ? t('promoter.searchActivity') : t('promoter.searchBusiness')">
         </div>
         <div class="filter-box" v-if="activeTab !== 'shuttles'">
             <span class="material-icons notranslate" translate="no">filter_alt</span>
@@ -405,12 +407,12 @@ async function toggleCouponStatus(coupon: Coupon) {
       <div class="coupons-section">
         <div v-if="isLoading" class="loading-state">
           <span class="material-icons spin notranslate" translate="no">refresh</span>
-          Cargando promociones...
+          {{ t('promoter.loadingPromotions') }}
         </div>
 
         <div v-else-if="coupons.length === 0" class="empty-state">
           <span class="material-icons notranslate" translate="no">sentiment_dissatisfied</span>
-          <p>No hay cupones creados aún.</p>
+          <p>{{ t('promoter.noCoupons') }}</p>
         </div>
 
         <div v-else class="table-card">
@@ -451,7 +453,7 @@ async function toggleCouponStatus(coupon: Coupon) {
                     :class="['status-toggle', { active: coupon.is_active }]"
                     @click="toggleCouponStatus(coupon)"
                   >
-                    {{ coupon.is_active ? 'Activo' : 'Inactivo' }}
+                    {{ coupon.is_active ? t('promoter.statusActive') : t('promoter.statusInactive') }}
                   </button>
                 </td>
                 <td class="text-center">
@@ -475,11 +477,11 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div v-if="activeTab === 'businesses'">
       <div v-if="isLoading" class="loading-state">
         <span class="material-icons spin notranslate" translate="no">refresh</span>
-        Cargando datos...
+        {{ t('promoter.loadingData') }}
       </div>
       <div v-else-if="filteredBusinesses.length === 0" class="empty-state">
         <span class="material-icons notranslate" translate="no">store_front</span>
-        <p>Aún no has registrado ningún negocio local.</p>
+        <p>{{ t('promoter.noBusinesses') }}</p>
       </div>
       <div v-else class="table-card">
         <table class="coupons-table">
@@ -532,11 +534,11 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div v-if="activeTab === 'activities'">
       <div v-if="isLoading" class="loading-state">
         <span class="material-icons spin notranslate" translate="no">refresh</span>
-        Cargando datos...
+        {{ t('promoter.loadingData') }}
       </div>
       <div v-else-if="filteredActivities.length === 0" class="empty-state">
         <span class="material-icons notranslate" translate="no">local_activity</span>
-        <p>Aún no has registrado ninguna actividad o tour.</p>
+        <p>{{ t('promoter.noActivities') }}</p>
       </div>
       <div v-else class="table-card">
         <table class="coupons-table">
@@ -589,11 +591,11 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div v-if="activeTab === 'shuttles'">
       <div v-if="isLoading" class="loading-state">
         <span class="material-icons spin notranslate" translate="no">refresh</span>
-        Cargando datos...
+        {{ t('promoter.loadingData') }}
       </div>
       <div v-else-if="shuttles.length === 0" class="empty-state">
         <span class="material-icons notranslate" translate="no">directions_bus</span>
-        <p>No hay shuttles turísticos registrados.</p>
+        <p>{{ t('promoter.noShuttles') }}</p>
       </div>
       <div v-else class="table-card">
         <table class="coupons-table">
@@ -631,7 +633,7 @@ async function toggleCouponStatus(coupon: Coupon) {
                   :class="['status-toggle', { active: shuttle.is_active }]"
                   @click="toggleShuttleStatus(shuttle)"
                 >
-                  {{ shuttle.is_active ? 'Activo' : 'Inactivo' }}
+                  {{ shuttle.is_active ? t('promoter.statusActive') : t('promoter.statusInactive') }}
                 </button>
               </td>
               <td class="text-center">
@@ -653,7 +655,7 @@ async function toggleCouponStatus(coupon: Coupon) {
     <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
       <div class="modal-content">
         <div class="modal-header">
-          <h2>{{ isEditing ? 'Editar Cupón' : 'Nuevo Cupón' }}</h2>
+          <h2>{{ isEditing ? t('promoter.editCoupon') : t('promoter.newCoupon') }}</h2>
           <button class="close-btn" @click="showModal = false">
             <span class="material-icons notranslate" translate="no">close</span>
           </button>
@@ -724,7 +726,7 @@ async function toggleCouponStatus(coupon: Coupon) {
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="submit-btn">{{ isEditing ? 'Guardar Cambios' : 'Lanzar Promo' }}</button>
+            <button type="submit" class="submit-btn">{{ isEditing ? t('promoter.saveCouponChanges') : t('promoter.launchPromo') }}</button>
           </div>
         </form>
       </div>

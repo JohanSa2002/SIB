@@ -3,13 +3,13 @@
     <AdminPageHeader title="Taxis" subtitle="Directorio de conductores">
       <button class="btn-add" @click="openRegisterModal" aria-label="Agregar nuevo taxi">
         <span class="material-icons notranslate" translate="no" aria-hidden="true">add</span>
-        Nuevo taxi
+        {{ t('drivers.newTaxi') }}
       </button>
     </AdminPageHeader>
 
     <!-- Loading -->
-    <div v-if="isLoading" class="state-center" aria-busy="true" aria-label="Cargando...">
-      <LoadingBranded message="Cargando conductores..." icon="local_taxi" />
+    <div v-if="isLoading" class="state-center" aria-busy="true" :aria-label="t('drivers.loadingAriaLabel')">
+      <LoadingBranded :message="t('drivers.loadingDrivers')" icon="local_taxi" />
     </div>
 
     <!-- Grid -->
@@ -34,17 +34,17 @@
             </a>
           </div>
           <div class="card-actions">
-            <button class="icon-btn" @click.stop="editTaxi(taxi)" aria-label="Editar">
+            <button class="icon-btn" @click.stop="editTaxi(taxi)" :aria-label="t('drivers.editAriaLabel')">
               <span class="material-icons notranslate" translate="no" aria-hidden="true">edit</span>
             </button>
-            <button class="icon-btn icon-btn--danger" @click.stop="deleteTaxi(taxi)" aria-label="Eliminar">
+            <button class="icon-btn icon-btn--danger" @click.stop="deleteTaxi(taxi)" :aria-label="t('drivers.deleteAriaLabel')">
               <span class="material-icons notranslate" translate="no" aria-hidden="true">delete</span>
             </button>
           </div>
         </div>
 
         <!-- Tags row -->
-        <div class="card-tags" aria-label="Detalles del taxi">
+        <div class="card-tags" :aria-label="t('drivers.taxiDetailsAriaLabel')">
           <span class="tag tag--plate">{{ taxi.license_plate }}</span>
           <span v-if="taxi.corregimiento" class="tag">{{ taxi.corregimiento }}</span>
           <span v-if="taxi.vehicle_type" class="tag">{{ taxi.vehicle_type }}</span>
@@ -55,7 +55,7 @@
 
         <!-- Meta row -->
         <div class="card-meta">
-          <div class="shift-pills" aria-label="Horarios">
+          <div class="shift-pills" :aria-label="t('drivers.schedulesAriaLabel')">
             <span
               v-for="s in (taxi.shifts?.length ? taxi.shifts : (taxi.shift ? [taxi.shift] : []))"
               :key="s"
@@ -70,9 +70,9 @@
             <span
               class="status-dot"
               :class="taxi.is_active ? 'status-dot--active' : 'status-dot--inactive'"
-              :aria-label="taxi.is_active ? 'Activo' : 'Inactivo'"
+              :aria-label="taxi.is_active ? t('drivers.statusActive') : t('drivers.statusInactive')"
             >
-              {{ taxi.is_active ? 'Activo' : 'Inactivo' }}
+              {{ taxi.is_active ? t('drivers.statusActive') : t('drivers.statusInactive') }}
             </span>
           </div>
         </div>
@@ -82,10 +82,10 @@
     <!-- Empty -->
     <div v-else class="state-center" role="status">
       <span class="material-icons notranslate empty-icon icon-filled" translate="no" aria-hidden="true">local_taxi</span>
-      <p>No hay taxis en el directorio</p>
+      <p>{{ t('drivers.noTaxisInDirectory') }}</p>
       <button class="btn-add" @click="openRegisterModal">
         <span class="material-icons notranslate" translate="no" aria-hidden="true">add</span>
-        Agregar taxi
+        {{ t('drivers.addTaxi') }}
       </button>
     </div>
 
@@ -96,7 +96,7 @@
           <div class="modal-sheet">
             <div class="modal-header">
               <h2 class="modal-title">{{ modalTitle }}</h2>
-              <button class="modal-close" @click="closeModal" aria-label="Cerrar">
+              <button class="modal-close" @click="closeModal" :aria-label="t('drivers.closeAriaLabel')">
                 <span class="material-icons notranslate" translate="no" aria-hidden="true">close</span>
               </button>
             </div>
@@ -104,29 +104,29 @@
             <form @submit.prevent="saveTaxi" class="modal-body">
               <div class="form-grid">
                 <div class="form-field">
-                  <label for="f-name">Conductor *</label>
+                  <label for="f-name">{{ t('drivers.driverLabel') }}</label>
                   <input id="f-name" v-model="taxiForm.owner_name" type="text" placeholder="Juan Pérez" required autocomplete="name">
                 </div>
 
                 <div class="form-field">
-                  <label for="f-phone">Teléfono *</label>
+                  <label for="f-phone">{{ t('drivers.phoneLabel') }}</label>
                   <input id="f-phone" v-model="taxiForm.phone_number" type="tel" placeholder="+507 6123-4567" required autocomplete="tel">
                 </div>
 
                 <div class="form-field">
-                  <label for="f-plate">Placa *</label>
+                  <label for="f-plate">{{ t('drivers.plateLabel') }}</label>
                   <input id="f-plate" v-model="taxiForm.license_plate" type="text" placeholder="CHI-1234" required>
                 </div>
 
                 <div class="form-field">
-                  <label for="f-vehicle">Tipo de vehículo</label>
+                  <label for="f-vehicle">{{ t('drivers.vehicleTypeLabel') }}</label>
                   <input id="f-vehicle" v-model="taxiForm.vehicle_type" type="text" placeholder="Toyota Corolla / Van">
                 </div>
 
                 <div class="form-field">
-                  <label for="f-zone">Zona de servicio *</label>
+                  <label for="f-zone">{{ t('drivers.serviceZoneLabel') }}</label>
                   <select id="f-zone" v-model="taxiForm.corregimiento" required>
-                    <option value="">Seleccionar zona…</option>
+                    <option value="">{{ t('drivers.selectZone') }}</option>
                     <option value="Boquete">Boquete</option>
                     <option value="David - Boquete">David → Boquete</option>
                     <option value="Boquete - David">Boquete → David</option>
@@ -135,17 +135,17 @@
                 </div>
 
                 <div class="form-field">
-                  <label for="f-coop">Cooperativa</label>
+                  <label for="f-coop">{{ t('drivers.cooperativeLabel') }}</label>
                   <input id="f-coop" v-model="taxiForm.cooperative" type="text" placeholder="Cooperativa Boquete">
                 </div>
 
                 <div class="form-field">
-                  <label for="f-rating">Rating (1–5)</label>
+                  <label for="f-rating">{{ t('drivers.ratingLabel') }}</label>
                   <input id="f-rating" v-model.number="taxiForm.rating" type="number" min="1" max="5" step="0.1" placeholder="5.0">
                 </div>
 
                 <div class="form-field form-field--full">
-                  <label>Horarios de servicio</label>
+                  <label>{{ t('drivers.shiftsLabel') }}</label>
                   <div class="shift-check-group">
                     <label v-for="s in ['dia', 'tarde', 'noche', 'aeropuerto']" :key="s" class="shift-check">
                       <input type="checkbox" v-model="taxiForm.shifts" :value="s">
@@ -155,29 +155,29 @@
                 </div>
 
                 <div class="form-field form-field--full">
-                  <label>Opciones</label>
+                  <label>{{ t('drivers.optionsLabel') }}</label>
                   <div class="flag-row">
                     <label class="flag-item">
                       <input v-model="taxiForm.english_speaking" type="checkbox">
-                      <span>Habla inglés</span>
+                      <span>{{ t('drivers.speaksEnglish') }}</span>
                     </label>
                     <label class="flag-item">
                       <input v-model="taxiForm.is_accessible" type="checkbox">
-                      <span>Accesible</span>
+                      <span>{{ t('drivers.accessibleOption') }}</span>
                     </label>
                     <label class="flag-item">
                       <input v-model="taxiForm.has_camera" type="checkbox">
-                      <span>Cámara de vigilancia</span>
+                      <span>{{ t('drivers.hasCamera') }}</span>
                     </label>
                     <label class="flag-item">
                       <input v-model="taxiForm.is_active" type="checkbox">
-                      <span>Activo en directorio</span>
+                      <span>{{ t('drivers.activeInDirectory') }}</span>
                     </label>
                   </div>
                 </div>
 
                 <div class="form-field form-field--full">
-                  <label for="f-photo">Foto del conductor</label>
+                  <label for="f-photo">{{ t('drivers.photoLabel') }}</label>
                   <input id="f-photo" type="file" @change="handleTaxiFileChange" accept="image/*">
                 </div>
               </div>
@@ -185,10 +185,10 @@
               <p v-if="taxiError" class="form-error" role="alert">{{ taxiError }}</p>
 
               <div class="modal-footer">
-                <button type="button" class="btn-cancel" @click="closeModal">Cancelar</button>
+                <button type="button" class="btn-cancel" @click="closeModal">{{ t('drivers.cancel') }}</button>
                 <button type="submit" class="btn-save" :disabled="isSaving">
                   <span v-if="isSaving" class="material-icons notranslate spin" translate="no" aria-hidden="true">sync</span>
-                  {{ isSaving ? 'Guardando…' : 'Guardar' }}
+                  {{ isSaving ? t('drivers.saving') : t('drivers.save') }}
                 </button>
               </div>
             </form>
@@ -202,11 +202,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { supabase } from '@/supabase'
 import AppImage from '@/components/AppImage.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
+const { t } = useI18n()
 const router = useRouter()
 const isLoading = ref(false)
 const taxis = ref<any[]>([])
@@ -232,7 +234,7 @@ const taxiForm = reactive({
   is_active: true
 })
 
-const modalTitle = computed(() => editingTaxi.value ? 'Editar taxi' : 'Nuevo taxi')
+const modalTitle = computed(() => editingTaxi.value ? t('drivers.editTaxiTitle') : t('drivers.newTaxiTitle'))
 
 onMounted(loadData)
 
@@ -318,26 +320,29 @@ async function saveTaxi() {
     closeModal()
     await loadData()
   } catch (e: any) {
-    taxiError.value = e.message || 'Error al guardar'
+    taxiError.value = e.message || t('drivers.errorSaving')
   } finally {
     isSaving.value = false
   }
 }
 
 async function deleteTaxi(taxi: any) {
-  if (!confirm(`¿Eliminar a ${taxi.owner_name} del directorio?`)) return
+  if (!confirm(t('drivers.confirmDelete', { name: taxi.owner_name }))) return
   try {
     const { error } = await supabase.from('taxis').delete().eq('id', taxi.id)
     if (error) throw error
     await loadData()
   } catch {
-    alert('Error al eliminar el taxi')
+    alert(t('drivers.errorDeleting'))
   }
 }
 
 function getShiftLabel(shift: string) {
   const labels: Record<string, string> = {
-    dia: 'Día', tarde: 'Tarde', noche: 'Noche', aeropuerto: 'Aeropuerto'
+    dia: t('drivers.shifts.day'),
+    tarde: t('drivers.shifts.afternoon'),
+    noche: t('drivers.shifts.night'),
+    aeropuerto: t('drivers.shifts.airport')
   }
   return labels[shift] || shift
 }

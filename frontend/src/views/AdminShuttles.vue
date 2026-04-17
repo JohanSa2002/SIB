@@ -1,7 +1,10 @@
 ﻿<script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { supabase } from '@/supabase';
+
+const { t } = useI18n();
 
 const router = useRouter();
 const isLoading = ref(false);
@@ -88,7 +91,7 @@ async function saveShuttle() {
       throw insertError;
     }
 
-    showMessage.value = { text: '¡Viaje Turístico Desplegado!', type: 'success' };
+    showMessage.value = { text: t('shuttles.deployedSuccess'), type: 'success' };
     setTimeout(() => router.push('/admin'), 2000);
   } catch (error: any) {
     console.error('Error saving shuttle:', error);
@@ -121,11 +124,11 @@ async function saveShuttle() {
         <div class="nexus-form">
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>Nombre de la Empresa</label>
+              <label>{{ t('shuttles.companyNameLabel') }}</label>
               <input v-model="shuttleForm.company_name" type="text" placeholder="Ej: Chiriqui Transfers" />
             </div>
             <div class="input-box">
-              <label>Imagen del Transporte</label>
+              <label>{{ t('shuttles.transportImageLabel') }}</label>
               <div class="file-upload-wrapper">
                 <input type="file" @change="handleImageChange" accept="image/*" id="file-input" />
                 <label for="file-input" class="file-label">
@@ -139,34 +142,34 @@ async function saveShuttle() {
 
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>Origen</label>
+              <label>{{ t('shuttles.originLabel') }}</label>
               <input v-model="shuttleForm.origin" type="text" placeholder="Boquete" />
             </div>
             <div class="input-box">
-              <label>Destino</label>
+              <label>{{ t('shuttles.destinationLabel') }}</label>
               <input v-model="shuttleForm.destination" type="text" placeholder="Santa Catalina" />
             </div>
           </div>
 
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>Tipo de Vehículo</label>
+              <label>{{ t('shuttles.vehicleTypeLabel') }}</label>
               <input v-model="shuttleForm.vehicle_type" type="text" placeholder="Mini Van Compartida" />
             </div>
             <div class="input-box">
-              <label>Categoría</label>
+              <label>{{ t('shuttles.categoryLabel') }}</label>
               <select v-model="shuttleForm.category" class="nexus-select">
-                <option value="local">Evento Local / Interno</option>
-                <option value="interprovincial">Interprovincial (Fuera de provincia)</option>
+                <option value="local">{{ t('shuttles.categoryLocal') }}</option>
+                <option value="interprovincial">{{ t('shuttles.categoryInterprovincial') }}</option>
               </select>
             </div>
           </div>
 
           <div class="form-group">
-            <label>Descripción del Viaje</label>
-            <textarea 
-              v-model="shuttleForm.description" 
-              placeholder="Añade detalles sobre el itinerario, paradas, o qué incluye el viaje..."
+            <label>{{ t('shuttles.tripDescLabel') }}</label>
+            <textarea
+              v-model="shuttleForm.description"
+              :placeholder="t('shuttles.itineraryPlaceholder')"
               rows="3"
               class="nexus-textarea"
             ></textarea>
@@ -174,29 +177,29 @@ async function saveShuttle() {
 
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>Duración Estimada</label>
+              <label>{{ t('shuttles.estimatedDurationLabel') }}</label>
               <input v-model="shuttleForm.estimated_duration" type="text" placeholder="4.5 horas" />
             </div>
             <div class="input-box">
-              <label>Salidas</label>
+              <label>{{ t('shuttles.departuresLabel') }}</label>
               <input v-model="shuttleForm.departure_times" type="text" placeholder="Todos los días 8:00 AM" />
             </div>
           </div>
 
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>Precio por Persona ($)</label>
+              <label>{{ t('shuttles.pricePerPersonLabel') }}</label>
               <input v-model="shuttleForm.price_per_person" type="number" />
             </div>
             <div class="input-box">
-              <label>Precio Viaje Privado ($)</label>
+              <label>{{ t('shuttles.privateTripPriceLabel') }}</label>
               <input v-model="shuttleForm.price_private_trip" type="number" />
             </div>
           </div>
 
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>WhatsApp (Sin +)</label>
+              <label>{{ t('shuttles.whatsappLabel') }}</label>
               <div class="whatsapp-input">
                 <span class="prefix">+</span>
                 <input v-model="shuttleForm.contact_whatsapp" type="text" placeholder="50760000000" />
