@@ -92,6 +92,7 @@ export interface Coupon {
 
 export interface Business {
     id: string
+    record_type: 'business' | 'activity'
     name: string
     address?: string | null
     phone?: string | null

@@ -15,6 +15,8 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const business = ref<Business | null>(null)
+const parentBusiness = ref<Business | null>(null)
+const relatedActivities = ref<Business[]>([])
 const coupons = ref<Coupon[]>([])
 const isLoading = ref(true)
 const fetchError = ref(false)
@@ -59,6 +61,13 @@ async function fetchData() {
     ])
     business.value = bizData
     coupons.value = allCoupons.filter(c => c.business_id === id)
+
+    if (bizData.record_type === 'activity' && bizData.parent_business_id) {
+      parentBusiness.value = await businessService.getBusiness(bizData.parent_business_id)
+    } else if (bizData.record_type === 'business') {
+      relatedActivities.value = await businessService.getActivitiesByBusiness(id)
+    }
+
     startCarouselTimer()
     analyticsService.logEvent({
       event_name: 'view_details',
@@ -166,6 +175,10 @@ const quickInfoPills = computed(() => {
   return pills
 })
 
+const parentBizName = computed(() =>
+  (locale.value === 'en' && parentBusiness.value?.name_en) ? parentBusiness.value.name_en : (parentBusiness.value?.name ?? '')
+)
+
 // Social networks available
 const hasSocials = computed(() =>
   !!(business.value?.whatsapp || business.value?.instagram || business.value?.facebook || business.value?.latitude || business.value?.supplier_name || business.value?.supplier_description)
@@ -268,6 +281,33 @@ const hasSocials = computed(() =>
           </a>
         </div>
       </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- SECTION · NEGOCIO RELACIONADO (actividad) -->
+    <!-- ══════════════════════════════════════════ -->
+    <section v-if="parentBusiness" class="biz-section">
+      <div class="section-header section-header--tight">
+        <span class="section-accent"></span>
+        <h2 class="section-title">{{ t('business.relatedBusiness') }}</h2>
+      </div>
+      <button class="parent-biz-card" @click="router.push(`/discover/${parentBusiness.id}`)">
+        <AppImage
+          :src="parentBusiness.image_url"
+          type="business"
+          :alt="parentBizName"
+          imgClass="parent-biz-card__img"
+        />
+        <div class="parent-biz-card__info">
+          <p class="parent-biz-card__name">{{ parentBizName }}</p>
+          <p v-if="parentBusiness.category" class="parent-biz-card__cat">{{ parentBusiness.category }}</p>
+          <p v-if="parentBusiness.area" class="parent-biz-card__area">
+            <span class="material-icons notranslate" translate="no" style="font-size:0.85rem;vertical-align:-2px">location_on</span>
+            {{ parentBusiness.area }}
+          </p>
+        </div>
+        <span class="material-icons parent-biz-card__arrow notranslate" translate="no">chevron_right</span>
+      </button>
     </section>
 
     <!-- ══════════════════════════════════════════ -->
@@ -395,6 +435,36 @@ const hasSocials = computed(() =>
           <span class="social-label">{{ t('business.call') }}</span>
         </button>
 
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- SECTION · ACTIVIDADES DEL NEGOCIO         -->
+    <!-- ══════════════════════════════════════════ -->
+    <section v-if="relatedActivities.length > 0" class="biz-section">
+      <div class="section-header">
+        <span class="section-accent"></span>
+        <h2 class="section-title">{{ t('business.ourActivities') }}</h2>
+      </div>
+      <div class="activities-list">
+        <button
+          v-for="act in relatedActivities"
+          :key="act.id"
+          class="activity-row"
+          @click="router.push(`/discover/${act.id}`)"
+        >
+          <AppImage
+            :src="act.image_url"
+            type="business"
+            :alt="(locale === 'en' && act.name_en) ? act.name_en : act.name"
+            imgClass="activity-row__img"
+          />
+          <div class="activity-row__info">
+            <p class="activity-row__name">{{ (locale === 'en' && act.name_en) ? act.name_en : act.name }}</p>
+            <p v-if="act.category" class="activity-row__cat">{{ act.category }}</p>
+          </div>
+          <span class="material-icons activity-row__arrow notranslate" translate="no">chevron_right</span>
+        </button>
       </div>
     </section>
 
@@ -973,5 +1043,99 @@ const hasSocials = computed(() =>
   .car-dot, .car-dot-active { transition: none; transform: none; }
   .car-arrow { transition: none; }
   .hero-btn { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════
+   PARENT BUSINESS CARD (activity → business)
+═══════════════════════════════════════════════ */
+.parent-biz-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  background: var(--bg-card, rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 0.75rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+.parent-biz-card:active { background: rgba(255,255,255,0.08); }
+.parent-biz-card__img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.parent-biz-card__info { flex: 1; min-width: 0; }
+.parent-biz-card__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 0 2px;
+}
+.parent-biz-card__cat {
+  font-size: 0.75rem;
+  color: var(--color-primary, #f5c518);
+  margin: 0 0 2px;
+}
+.parent-biz-card__area {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.parent-biz-card__arrow {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   RELATED ACTIVITIES LIST (business → activities)
+═══════════════════════════════════════════════ */
+.activities-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  background: var(--bg-card, rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 0.75rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+.activity-row:active { background: rgba(255,255,255,0.08); }
+.activity-row__img {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.activity-row__info { flex: 1; min-width: 0; }
+.activity-row__name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 0 2px;
+}
+.activity-row__cat {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.activity-row__arrow {
+  color: var(--text-secondary);
+  flex-shrink: 0;
 }
 </style>

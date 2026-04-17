@@ -29,14 +29,14 @@ let observer: IntersectionObserver | null = null
 
 // ── Categorías con emoji
 const CATEGORY_META: Record<string, { emoji: string; key: string }> = {
-  'Todas':       { emoji: '⭐', key: 'discover.categories.all' },
-  'Restaurante': { emoji: '🍽️', key: 'discover.categories.restaurant' },
-  'Hotel':       { emoji: '🏨', key: 'discover.categories.hotel' },
-  'Café':        { emoji: '☕', key: 'discover.categories.cafe' },
-  'Comercio':    { emoji: '🏪', key: 'discover.categories.commerce' },
-  'Turismo':     { emoji: '🌄', key: 'discover.categories.tourism' },
-  'Bebidas':     { emoji: '🍹', key: 'discover.categories.drinks' },
+  'Todas':              { emoji: '⭐', key: 'discover.categories.all' },
+  'Turismo':            { emoji: '🌄', key: 'discover.categories.tourism' },
   'Actividades de Hoy': { emoji: '📅', key: 'discover.categories.today' },
+  'Aventura':           { emoji: '🏕️', key: 'discover.categories.adventure' },
+  'Gastronomía':        { emoji: '🍽️', key: 'discover.categories.gastronomy' },
+  'Cultura':            { emoji: '🎭', key: 'discover.categories.culture' },
+  'Bienestar':          { emoji: '🧘', key: 'discover.categories.wellness' },
+  'Naturaleza':         { emoji: '🌿', key: 'discover.categories.nature' },
 }
 
 // ── Opciones de fecha
@@ -86,7 +86,7 @@ async function loadBusinesses(silent = false) {
   }
   error.value = null
   try {
-    businesses.value = await businessService.getAllBusinesses()
+    businesses.value = await businessService.getActivities()
   } catch (e) {
     console.error('Error loading businesses:', e)
     if (businesses.value.length === 0) {

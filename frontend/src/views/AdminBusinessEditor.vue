@@ -38,13 +38,14 @@ const galleryPreviews = ref<string[]>([]); // previews locales URL.createObjectU
 
 // Business state
 const businessForm = ref<Partial<Business>>({
+  record_type: 'activity',
   name: '',
   name_en: '',
   address: '',
   phone: '',
   image_url: '',
   social_media: '',
-  category: 'Restaurante',
+  category: 'Turismo',
   area: 'Boquete',
   description: '',
   description_en: '',
@@ -136,6 +137,7 @@ async function saveBusiness() {
   
   try {
     const formData = new FormData();
+    formData.append('record_type', businessForm.value.record_type || 'activity');
     formData.append('name', businessForm.value.name || '');
     formData.append('name_en', businessForm.value.name_en || '');
     formData.append('category', businessForm.value.category || 'Restaurante');
@@ -225,9 +227,29 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
         </div>
 
         <div class="nexus-form">
+
+          <!-- TIPO DE REGISTRO -->
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="display:block; margin-bottom:8px; font-weight:600;">Tipo de registro *</label>
+            <div style="display:flex; gap:12px;">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:white;">
+                <input type="radio" v-model="businessForm.record_type" value="activity" style="width:16px;height:16px;">
+                🎯 Actividad
+              </label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:white;">
+                <input type="radio" v-model="businessForm.record_type" value="business" style="width:16px;height:16px;">
+                🏪 Negocio
+              </label>
+            </div>
+            <p style="font-size:0.72rem; color:#94a3b8; margin-top:6px;">
+              <strong>Actividad:</strong> aparece en Discover (tour, clase, evento, experiencia). &nbsp;
+              <strong>Negocio:</strong> lugar permanente (restaurante, hotel, tienda) al que se vinculan actividades.
+            </p>
+          </div>
+
           <div class="form-group grid-row">
             <div class="input-box">
-              <label>Nombre de la Actividad *</label>
+              <label>{{ businessForm.record_type === 'business' ? 'Nombre del Negocio *' : 'Nombre de la Actividad *' }}</label>
               <input v-model="businessForm.name" type="text" placeholder="Ej: Tour Gastronómico / Restaurante La Casona" required>
             </div>
             <div class="input-box">
@@ -256,13 +278,22 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
             <div class="input-box">
               <label>Categoría</label>
               <select v-model="businessForm.category" class="nexus-select">
-                <option value="Restaurante">Restaurante</option>
-                <option value="Hotel">Hotel</option>
-                <option value="Café">Café</option>
-                <option value="Bebidas">Bar / Bebidas</option>
-                <option value="Comercio">Comercio</option>
-                <option value="Turismo">Turismo</option>
-                <option value="Actividades de Hoy">Actividades de Hoy</option>
+                <template v-if="businessForm.record_type === 'business'">
+                  <option value="Restaurante">Restaurante</option>
+                  <option value="Hotel">Hotel</option>
+                  <option value="Café">Café</option>
+                  <option value="Bebidas">Bar / Bebidas</option>
+                  <option value="Comercio">Comercio</option>
+                </template>
+                <template v-else>
+                  <option value="Turismo">Turismo</option>
+                  <option value="Actividades de Hoy">Actividades de Hoy</option>
+                  <option value="Aventura">Aventura</option>
+                  <option value="Gastronomía">Gastronomía</option>
+                  <option value="Cultura">Cultura</option>
+                  <option value="Bienestar">Bienestar</option>
+                  <option value="Naturaleza">Naturaleza</option>
+                </template>
               </select>
             </div>
             <div class="input-box">
@@ -326,15 +357,15 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
 
           <div class="form-section-label mt-4">Detalles del Proveedor / Operador</div>
           
-          <div class="form-group" style="margin-top: 12px;">
-             <label>Empresa Matriz / Local Asociado (Opcional)</label>
+          <div v-if="businessForm.record_type === 'activity'" class="form-group" style="margin-top: 12px;">
+             <label>Negocio relacionado (Opcional)</label>
              <select v-model="businessForm.parent_business_id" class="nexus-select">
-                <option :value="null">-- Ninguna (Es un registro independiente o es una Empresa Matriz) --</option>
-                <option v-for="biz in parentOptions" :key="biz.id" :value="biz.id">
+                <option :value="null">-- Sin negocio asociado --</option>
+                <option v-for="biz in parentOptions.filter(b => b.record_type === 'business')" :key="biz.id" :value="biz.id">
                    {{ biz.name }} ({{ biz.category }})
                 </option>
              </select>
-             <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Útil si estás creando una 'Actividad' que pertenece a un 'Restaurante' o 'Local' existente en SIBU.</p>
+             <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Vincula esta actividad a un negocio existente. El usuario podrá navegar al negocio desde la actividad.</p>
           </div>
 
           <div class="form-group grid-row" style="margin-top: 12px;">

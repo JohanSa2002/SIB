@@ -250,13 +250,13 @@
     },
     "categories": {
       "all": "Destacados",
-      "restaurant": "Gastronomía",
-      "hotel": "Hospedaje",
-      "cafe": "Cafeterías",
-      "commerce": "Compras",
       "tourism": "Turismo",
-      "drinks": "Bar / Bebidas",
-      "today": "Actividades de Hoy"
+      "today": "Actividades de Hoy",
+      "adventure": "Aventura",
+      "gastronomy": "Gastronomía",
+      "culture": "Cultura",
+      "wellness": "Bienestar",
+      "nature": "Naturaleza"
     },
     "auth": {
       "title": "¡Actividades únicas!",
@@ -293,7 +293,11 @@
     "viewMap": "Ver en el Mapa",
     "call": "Llamar",
     "previous": "Anterior",
-    "next": "Siguiente"
+    "next": "Siguiente",
+    "photo": "Foto",
+    "of": "de",
+    "relatedBusiness": "🏪 Negocio relacionado",
+    "ourActivities": "🎯 Actividades"
   },
   "profile": {
     "title": "Perfil",

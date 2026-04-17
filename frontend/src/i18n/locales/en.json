@@ -248,13 +248,13 @@
     },
     "categories": {
       "all": "Featured",
-      "restaurant": "Restaurant",
-      "hotel": "Hotel",
-      "cafe": "Cafe",
-      "commerce": "Commerce",
       "tourism": "Tourism",
-      "drinks": "Bar / Drinks",
-      "today": "Today's Activities"
+      "today": "Today's Activities",
+      "adventure": "Adventure",
+      "gastronomy": "Food & Drink",
+      "culture": "Culture",
+      "wellness": "Wellness",
+      "nature": "Nature"
     },
     "auth": {
       "title": "Exclusive places!",
@@ -289,7 +289,11 @@
     "viewMap": "View on Map",
     "call": "Call",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "photo": "Photo",
+    "of": "of",
+    "relatedBusiness": "🏪 Related business",
+    "ourActivities": "🎯 Activities"
   },
   "profile": {
     "title": "Profile",
