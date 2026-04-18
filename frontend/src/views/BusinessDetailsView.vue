@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, onUnmounted } from 'vue'
+import { ref, onMounted, computed, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { businessService } from '@/services/businessService'
 import { couponsService } from '@/services/couponsService'
@@ -54,6 +54,10 @@ async function fetchData() {
   if (!id) return
   isLoading.value = true
   fetchError.value = false
+  business.value = null
+  parentBusiness.value = null
+  relatedActivities.value = []
+  coupons.value = []
   try {
     const [bizData, allCoupons] = await Promise.all([
       businessService.getBusiness(id),
@@ -85,6 +89,7 @@ async function fetchData() {
 }
 
 onMounted(fetchData)
+watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) fetchData() })
 
 const goBack = () => router.back()
 
@@ -313,7 +318,7 @@ const hasSocials = computed(() =>
           :src="parentBusiness.image_url"
           type="business"
           :alt="parentBizName"
-          imgClass="parent-biz-card__img"
+          wrapperClass="parent-biz-card__img"
         />
         <div class="parent-biz-card__info">
           <p class="parent-biz-card__name">{{ parentBizName }}</p>

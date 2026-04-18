@@ -236,7 +236,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
       <button class="back-btn" @click="router.back()">
         <span class="material-icons notranslate" translate="no">arrow_back</span>
       </button>
-      <h1>{{ isEditing ? 'Editar Actividad' : 'Nueva Actividad' }}</h1>
+      <h1>{{ isEditing ? 'Editor' : 'Nuevo Registro' }}</h1>
     </div>
 
     <div class="admin-grid-layout">
@@ -551,71 +551,119 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
           <!-- MOBILE PHONE MOCKUP -->
           <div class="phone-mockup">
             <div class="phone-content biz-page-preview custom-scrollbar">
-              
-              <section class="hero">
-                <img :src="previewImageUrl" class="hero-img" alt="Hero" />
-                <div class="hero-gradient"></div>
-                
-                <div class="hero-body">
-                  <span class="hero-cat">{{ catEmoji }} {{ businessForm.category }}</span>
-                  <h1 class="hero-name">{{ businessForm.name || 'Nombre de la Actividad' }}</h1>
-                </div>
-                <div class="hero-rule"></div>
-              </section>
 
-              <div class="pills-row-preview">
-                <div class="pill" v-if="businessForm.area"><span class="material-icons notranslate" translate="no">location_on</span> {{ businessForm.area }}</div>
-                <div class="pill" v-if="businessForm.schedule"><span class="material-icons notranslate" translate="no">schedule</span> {{ businessForm.schedule }}</div>
-                <div class="pill" v-if="businessForm.phone"><span class="material-icons notranslate" translate="no">phone</span> {{ businessForm.phone }}</div>
-              </div>
+              <!-- ── ACTIVITY PREVIEW ── -->
+              <template v-if="businessForm.record_type === 'activity'">
+                <section class="hero">
+                  <img :src="previewImageUrl" class="hero-img" alt="Hero" />
+                  <div class="hero-gradient"></div>
+                  <div class="hero-body">
+                    <span class="hero-cat">{{ catEmoji }} {{ businessForm.category }}</span>
+                    <h1 class="hero-name">{{ businessForm.name || 'Nombre de la Actividad' }}</h1>
+                  </div>
+                  <div class="hero-rule"></div>
+                </section>
 
-              <section class="biz-section">
-                <div class="section-header">
-                  <span class="section-accent"></span>
-                  <h2 class="section-title">Acerca de la Actividad</h2>
+                <div class="pills-row-preview">
+                  <div class="pill" v-if="businessForm.area"><span class="material-icons notranslate" translate="no">location_on</span> {{ businessForm.area }}</div>
+                  <div class="pill" v-if="businessForm.activity_type === 'weekly' && businessForm.recurrence_day != null">
+                    <span class="material-icons notranslate" translate="no">event_repeat</span>
+                    Todos los {{ ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][businessForm.recurrence_day] }}
+                  </div>
+                  <div class="pill" v-else-if="businessForm.start_date">
+                    <span class="material-icons notranslate" translate="no">event</span>
+                    {{ businessForm.start_date?.slice(5).replace('-','/') }}{{ businessForm.end_date ? ' – ' + businessForm.end_date.slice(5).replace('-','/') : '' }}
+                  </div>
+                  <div class="pill" v-if="businessForm.start_time">
+                    <span class="material-icons notranslate" translate="no">schedule</span>
+                    {{ businessForm.start_time }}{{ businessForm.end_time ? ' – ' + businessForm.end_time : '' }}
+                  </div>
                 </div>
-                <p class="biz-desc">{{ businessForm.description || 'Aquí aparecerá la descripción de la actividad. Un lugar espectacular o una experiencia inolvidable.' }}</p>
-              </section>
 
-              <!-- Gallery carousel preview (now second) -->
-              <section v-if="galleryPreviews.length > 0" class="biz-section">
-                <div class="section-header">
-                  <span class="section-accent"></span>
-                  <h2 class="section-title">📸 Galería</h2>
-                </div>
-                <div class="gallery-mini-carousel">
-                  <img
-                    v-for="(src, i) in galleryPreviews"
-                    :key="i"
-                    :src="src"
-                    class="gallery-mini-img"
-                    alt="Foto"
-                  />
-                </div>
-              </section>
+                <section class="biz-section">
+                  <div class="section-header">
+                    <span class="section-accent"></span>
+                    <h2 class="section-title">Acerca de la Actividad</h2>
+                  </div>
+                  <p class="biz-desc">{{ businessForm.description || 'Aquí aparecerá la descripción de la actividad.' }}</p>
+                </section>
 
-              <section class="biz-section">
-                <div class="section-header">
-                  <span class="section-accent"></span>
-                  <h2 class="section-title">{{ businessForm.supplier_name || 'Proveedor / Operador' }}</h2>
-                </div>
-                <p class="biz-desc mb-4" v-if="businessForm.supplier_description">{{ businessForm.supplier_description }}</p>
-                
-                <!-- Social links -->
-                <div class="social-links mt-4">
-                  <button class="social-btn social-wa" v-if="businessForm.whatsapp">
-                     <span class="material-icons notranslate" translate="no">chat</span> WhatsApp
-                  </button>
-                  <button class="social-btn social-ig" v-if="businessForm.instagram">
-                     <span class="material-icons notranslate" translate="no">photo_camera</span> Instagram
-                  </button>
-                </div>
-              </section>
+                <section v-if="galleryPreviews.length > 0" class="biz-section">
+                  <div class="section-header">
+                    <span class="section-accent"></span>
+                    <h2 class="section-title">📸 Galería</h2>
+                  </div>
+                  <div class="gallery-mini-carousel">
+                    <img v-for="(src, i) in galleryPreviews" :key="i" :src="src" class="gallery-mini-img" alt="Foto" />
+                  </div>
+                </section>
 
-              <!-- Sticky CTA -->
-              <div class="cta-bar">
-                <button class="cta-map"><span class="material-icons notranslate" translate="no">near_me</span> Ver en el Mapa</button>
-              </div>
+                <section v-if="businessForm.supplier_name || businessForm.whatsapp || businessForm.instagram" class="biz-section">
+                  <div class="section-header">
+                    <span class="section-accent"></span>
+                    <h2 class="section-title">{{ businessForm.supplier_name || 'Proveedor / Operador' }}</h2>
+                  </div>
+                  <p class="biz-desc mb-4" v-if="businessForm.supplier_description">{{ businessForm.supplier_description }}</p>
+                  <div class="social-links mt-4">
+                    <button class="social-btn social-wa" v-if="businessForm.whatsapp"><span class="material-icons notranslate" translate="no">chat</span> WhatsApp</button>
+                    <button class="social-btn social-ig" v-if="businessForm.instagram"><span class="material-icons notranslate" translate="no">photo_camera</span> Instagram</button>
+                  </div>
+                </section>
+              </template>
+
+              <!-- ── BUSINESS PREVIEW ── -->
+              <template v-else>
+                <section class="hero">
+                  <img :src="previewImageUrl" class="hero-img" alt="Hero" />
+                  <div class="hero-gradient"></div>
+                  <div class="hero-body">
+                    <span class="hero-cat">{{ catEmoji }} {{ businessForm.category }}</span>
+                    <h1 class="hero-name">{{ businessForm.name || 'Nombre del Negocio' }}</h1>
+                  </div>
+                  <div class="hero-rule"></div>
+                </section>
+
+                <div class="pills-row-preview">
+                  <div class="pill" v-if="businessForm.area"><span class="material-icons notranslate" translate="no">location_on</span> {{ businessForm.area }}</div>
+                  <div class="pill" v-if="businessForm.schedule"><span class="material-icons notranslate" translate="no">schedule</span> {{ businessForm.schedule }}</div>
+                  <div class="pill" v-if="businessForm.phone"><span class="material-icons notranslate" translate="no">phone</span> {{ businessForm.phone }}</div>
+                </div>
+
+                <section class="biz-section">
+                  <div class="section-header">
+                    <span class="section-accent"></span>
+                    <h2 class="section-title">Acerca del Negocio</h2>
+                  </div>
+                  <p class="biz-desc">{{ businessForm.description || 'Aquí aparecerá la descripción del negocio.' }}</p>
+                </section>
+
+                <section v-if="galleryPreviews.length > 0" class="biz-section">
+                  <div class="section-header">
+                    <span class="section-accent"></span>
+                    <h2 class="section-title">📸 Galería</h2>
+                  </div>
+                  <div class="gallery-mini-carousel">
+                    <img v-for="(src, i) in galleryPreviews" :key="i" :src="src" class="gallery-mini-img" alt="Foto" />
+                  </div>
+                </section>
+
+                <section class="biz-section">
+                  <div class="section-header">
+                    <span class="section-accent"></span>
+                    <h2 class="section-title">Contacto</h2>
+                  </div>
+                  <div class="social-links mt-4">
+                    <button class="social-btn social-wa" v-if="businessForm.whatsapp"><span class="material-icons notranslate" translate="no">chat</span> WhatsApp</button>
+                    <button class="social-btn social-ig" v-if="businessForm.instagram"><span class="material-icons notranslate" translate="no">photo_camera</span> Instagram</button>
+                    <button class="social-btn" v-if="businessForm.facebook" style="background:rgba(59,130,246,0.15);color:#60a5fa"><span class="material-icons notranslate" translate="no">public</span> Facebook</button>
+                  </div>
+                </section>
+
+                <div class="cta-bar">
+                  <button class="cta-map"><span class="material-icons notranslate" translate="no">near_me</span> Ver en el Mapa</button>
+                </div>
+              </template>
+
             </div>
           </div>
           <p class="preview-hint mt-3 text-center text-sm text-gray-400">Interactúa con el scroll para ver cómo luce el perfil</p>
