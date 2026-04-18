@@ -19,7 +19,7 @@ const isLoading   = ref(false)
 const error       = ref<string | null>(null)
 const searchQuery = ref('')
 const selectedCategory = ref('Todas')
-const selectedDate     = ref('Todas')
+const selectedDate     = ref('Hoy')
 const openDropdown     = ref<'category' | 'date' | null>(null)
 
 // Infinite Scroll
@@ -41,9 +41,9 @@ const CATEGORY_META: Record<string, { emoji: string; key: string }> = {
 
 // ── Opciones de fecha
 const DATE_OPTIONS = computed(() => [
-  { value: 'Todas',  label: t('discover.dateFilter.all'),   icon: 'calendar_today' },
   { value: 'Hoy',    label: t('discover.dateFilter.today'), icon: 'today' },
   { value: 'Semana', label: t('discover.dateFilter.week'),  icon: 'date_range' },
+  { value: 'Todas',  label: t('discover.dateFilter.all'),   icon: 'calendar_today' },
 ])
 
 function catName(cat: string) {
@@ -218,13 +218,13 @@ const featuredBusinesses = computed(() =>
 )
 
 const gridBusinesses = computed(() => {
-  const hasFilter = selectedCategory.value !== 'Todas' || selectedDate.value !== 'Todas' || searchQuery.value.trim()
+  const hasFilter = selectedCategory.value !== 'Todas' || selectedDate.value !== 'Hoy' || searchQuery.value.trim()
   if (hasFilter) return filteredBusinesses.value.slice(0, displayLimit.value)
   return businesses.value.slice(3, Math.max(3, displayLimit.value + 3))
 })
 
 const isFiltering = computed(() =>
-  selectedCategory.value !== 'Todas' || selectedDate.value !== 'Todas' || searchQuery.value.trim() !== ''
+  selectedCategory.value !== 'Todas' || selectedDate.value !== 'Hoy' || searchQuery.value.trim() !== ''
 )
 
 function handleExplore(biz: Business) {
@@ -239,7 +239,7 @@ function handleExplore(biz: Business) {
 
 function resetFilters() {
   selectedCategory.value = 'Todas'
-  selectedDate.value = 'Todas'
+  selectedDate.value = 'Hoy'
   searchQuery.value = ''
 }
 </script>
