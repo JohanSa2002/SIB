@@ -117,8 +117,12 @@ export interface Business {
     instagram?: string | null      // @handle
     facebook?: string | null       // page URL or username
     gallery_images?: string[]      // carousel photo URLs
-    start_date?: string | null     // Activity start date (YYYY-MM-DD)
-    end_date?: string | null       // Activity end date (YYYY-MM-DD)
+    activity_type?: 'once' | 'weekly' | null  // once = single event, weekly = fixed day each week
+    start_date?: string | null     // 'once': event start (YYYY-MM-DD)
+    end_date?: string | null       // 'once': event end; 'weekly': expiry date
+    recurrence_day?: number | null // 'weekly' only: 0=Sun, 1=Mon ... 6=Sat
+    start_time?: string | null     // HH:MM (24h)
+    end_time?: string | null       // HH:MM (24h)
     created_at?: string
     updated_at?: string
 }

@@ -136,40 +136,66 @@ const categories = computed<string[]>(() => {
   return ['Todas', ...Array.from(cats)]
 })
 
+const DAYS_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+
 function matchesDate(b: Business): boolean {
   if (selectedDate.value === 'Todas') return true
 
-  const now = new Date()
+  const now     = new Date()
   const todayStr = now.toISOString().slice(0, 10)
+  const todayDay = now.getDay()
 
-  const startOfWeek = new Date(now)
-  startOfWeek.setDate(now.getDate() - 7)
-  const weekStr = startOfWeek.toISOString().slice(0, 10)
+  const notExpired = !b.end_date || b.end_date >= todayStr
 
+  if (b.activity_type === 'weekly') {
+    if (!notExpired) return false
+    if (selectedDate.value === 'Hoy')    return b.recurrence_day === todayDay
+    if (selectedDate.value === 'Semana') return true // shows every week, still active
+    return true
+  }
+
+  // 'once' (default)
   const actStart = b.start_date ?? null
-  const actEnd   = b.end_date   ?? null
+  const actEnd   = b.end_date   ?? actStart
 
   if (selectedDate.value === 'Hoy') {
     if (!actStart) return false
-    const end = actEnd ?? actStart
-    return actStart <= todayStr && end >= todayStr
+    return actStart <= todayStr && (actEnd ?? todayStr) >= todayStr
   }
   if (selectedDate.value === 'Semana') {
     if (!actStart) return false
-    const end = actEnd ?? actStart
-    return actStart <= todayStr && end >= weekStr
+    const weekEnd = new Date(now)
+    weekEnd.setDate(now.getDate() + 7)
+    const weekEndStr = weekEnd.toISOString().slice(0, 10)
+    return actStart <= weekEndStr && (actEnd ?? actStart) >= todayStr
   }
   return true
 }
 
 function formatActivityDate(b: Business): string {
-  if (!b.start_date) return ''
-  const fmt = (d: string) => {
-    const [y, m, day] = d.split('-')
-    return `${day}/${m}/${y}`
+  const fmt = (d: string) => { const [, m, day] = d.split('-'); return `${day}/${m}` }
+  if (b.activity_type === 'weekly') {
+    if (b.recurrence_day == null) return ''
+    return `Todos los ${DAYS_ES[b.recurrence_day]}`
   }
+  if (!b.start_date) return ''
   if (!b.end_date || b.end_date === b.start_date) return fmt(b.start_date)
-  return `${fmt(b.start_date)} – ${fmt(b.end_date)}`
+  return `${fmt(b.start_date)} – ${fmt(b.end_date!)}`
+}
+
+function formatTime(t: string): string {
+  const [h, m] = t.split(':')
+  const hour = parseInt(h)
+  const ampm = hour >= 12 ? 'pm' : 'am'
+  const h12  = hour % 12 || 12
+  return `${h12}:${m}${ampm}`
+}
+
+function formatActivityTime(b: Business): string {
+  if (!b.start_time) return ''
+  const start = formatTime(b.start_time)
+  if (!b.end_time) return start
+  return `${start} – ${formatTime(b.end_time)}`
 }
 
 const filteredBusinesses = computed(() => {
@@ -368,9 +394,13 @@ function resetFilters() {
                 </div>
                 <div class="biz-card__info">
                   <p class="biz-card__name">{{ bizName(biz) }}</p>
-                  <p v-if="biz.start_date" class="biz-card__area">
+                  <p v-if="biz.start_date || biz.activity_type === 'weekly'" class="biz-card__area">
                     <span class="material-icons notranslate" translate="no">event</span>
                     {{ formatActivityDate(biz) }}
+                  </p>
+                  <p v-if="formatActivityTime(biz)" class="biz-card__area">
+                    <span class="material-icons notranslate" translate="no">schedule</span>
+                    {{ formatActivityTime(biz) }}
                   </p>
                   <p v-if="biz.area" class="biz-card__area">
                     <span class="material-icons notranslate" translate="no">location_on</span>
@@ -416,6 +446,10 @@ function resetFilters() {
                       {{ catEmoji(biz.category || '') }} {{ catName(biz.category || '') }}
                     </span>
                     <p class="feat-card__name">{{ bizName(biz) }}</p>
+                    <p v-if="formatActivityTime(biz)" class="feat-card__area">
+                      <span class="material-icons notranslate" translate="no">schedule</span>
+                      {{ formatActivityTime(biz) }}
+                    </p>
                     <p v-if="biz.area" class="feat-card__area">
                       <span class="material-icons notranslate" translate="no">location_on</span>
                       {{ biz.area }}
@@ -441,9 +475,13 @@ function resetFilters() {
                   </div>
                   <div class="biz-card__info">
                     <p class="biz-card__name">{{ bizName(biz) }}</p>
-                    <p v-if="biz.start_date" class="biz-card__area">
+                    <p v-if="biz.start_date || biz.activity_type === 'weekly'" class="biz-card__area">
                       <span class="material-icons notranslate" translate="no">event</span>
                       {{ formatActivityDate(biz) }}
+                    </p>
+                    <p v-if="formatActivityTime(biz)" class="biz-card__area">
+                      <span class="material-icons notranslate" translate="no">schedule</span>
+                      {{ formatActivityTime(biz) }}
                     </p>
                     <p v-if="biz.area" class="biz-card__area">
                       <span class="material-icons notranslate" translate="no">location_on</span>

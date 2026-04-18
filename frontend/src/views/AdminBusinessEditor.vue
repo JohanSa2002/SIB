@@ -59,8 +59,12 @@ const businessForm = ref<Partial<Business>>({
   is_featured: false,
   parent_business_id: null,
   gallery_images: [],
+  activity_type: 'once',
   start_date: null,
-  end_date: null
+  end_date: null,
+  recurrence_day: null,
+  start_time: null,
+  end_time: null
 });
 
 const previewImageUrl = ref('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=2074&auto=format&fit=crop');
@@ -164,8 +168,18 @@ async function saveBusiness() {
     }
 
     if (businessForm.value.record_type === 'activity') {
-        formData.append('start_date', businessForm.value.start_date || '');
-        formData.append('end_date', businessForm.value.end_date || '');
+        formData.append('activity_type', businessForm.value.activity_type || 'once');
+        formData.append('start_time', businessForm.value.start_time || '');
+        formData.append('end_time', businessForm.value.end_time || '');
+        if (businessForm.value.activity_type === 'once') {
+            formData.append('start_date', businessForm.value.start_date || '');
+            formData.append('end_date', businessForm.value.end_date || '');
+            formData.append('recurrence_day', '');
+        } else {
+            formData.append('recurrence_day', String(businessForm.value.recurrence_day ?? ''));
+            formData.append('end_date', businessForm.value.end_date || '');
+            formData.append('start_date', '');
+        }
     }
 
     if (businessForm.value.gallery_images?.length) {
@@ -327,14 +341,61 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
           </div>
 
           <!-- FECHAS (solo actividades) -->
-          <div v-if="businessForm.record_type === 'activity'" class="form-group grid-row">
-            <div class="input-box">
-              <label>📅 Fecha de inicio</label>
-              <input v-model="businessForm.start_date" type="date" class="nexus-input">
+          <div v-if="businessForm.record_type === 'activity'" class="form-group" style="margin-bottom:16px;">
+            <label style="display:block; margin-bottom:8px; font-weight:600;">Tipo de frecuencia</label>
+            <div style="display:flex; gap:12px; margin-bottom:12px;">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:white;">
+                <input type="radio" v-model="businessForm.activity_type" value="once" style="width:16px;height:16px;">
+                🗓️ Evento único
+              </label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:white;">
+                <input type="radio" v-model="businessForm.activity_type" value="weekly" style="width:16px;height:16px;">
+                🔁 Se repite cada semana
+              </label>
             </div>
-            <div class="input-box">
-              <label>📅 Fecha de fin <span style="color:#94a3b8; font-weight:400;">(opcional)</span></label>
-              <input v-model="businessForm.end_date" type="date" class="nexus-input">
+
+            <!-- Evento único -->
+            <div v-if="businessForm.activity_type === 'once'" class="grid-row">
+              <div class="input-box">
+                <label>📅 Fecha de inicio</label>
+                <input v-model="businessForm.start_date" type="date" class="nexus-input">
+              </div>
+              <div class="input-box">
+                <label>📅 Fecha de fin <span style="color:#94a3b8; font-weight:400;">(opcional)</span></label>
+                <input v-model="businessForm.end_date" type="date" class="nexus-input">
+              </div>
+            </div>
+
+            <!-- Repetición semanal -->
+            <div v-if="businessForm.activity_type === 'weekly'" class="grid-row">
+              <div class="input-box">
+                <label>📆 Día de la semana</label>
+                <select v-model="businessForm.recurrence_day" class="nexus-select">
+                  <option :value="0">Domingo</option>
+                  <option :value="1">Lunes</option>
+                  <option :value="2">Martes</option>
+                  <option :value="3">Miércoles</option>
+                  <option :value="4">Jueves</option>
+                  <option :value="5">Viernes</option>
+                  <option :value="6">Sábado</option>
+                </select>
+              </div>
+              <div class="input-box">
+                <label>📅 Fecha de caducidad <span style="color:#94a3b8; font-weight:400;">(opcional)</span></label>
+                <input v-model="businessForm.end_date" type="date" class="nexus-input">
+              </div>
+            </div>
+
+            <!-- Hora (aplica a ambos tipos) -->
+            <div class="grid-row" style="margin-top:12px;">
+              <div class="input-box">
+                <label>🕐 Hora de inicio <span style="color:#94a3b8; font-weight:400;">(opcional)</span></label>
+                <input v-model="businessForm.start_time" type="time" class="nexus-input">
+              </div>
+              <div class="input-box">
+                <label>🕐 Hora de fin <span style="color:#94a3b8; font-weight:400;">(opcional)</span></label>
+                <input v-model="businessForm.end_time" type="time" class="nexus-input">
+              </div>
             </div>
           </div>
 

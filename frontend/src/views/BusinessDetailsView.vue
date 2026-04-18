@@ -168,12 +168,22 @@ onUnmounted(() => {
 const quickInfoPills = computed(() => {
   if (!business.value) return []
   const pills = []
-  if (business.value.start_date) {
-    const fmt = (d: string) => { const [y,m,day] = d.split('-'); return `${day}/${m}/${y}` }
+  if (business.value.activity_type === 'weekly' && business.value.recurrence_day != null) {
+    const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado']
+    pills.push({ icon: 'event_repeat', text: `Todos los ${days[business.value.recurrence_day]}` })
+  } else if (business.value.start_date) {
+    const fmt = (d: string) => { const [,m,day] = d.split('-'); return `${day}/${m}` }
     const dateText = (!business.value.end_date || business.value.end_date === business.value.start_date)
       ? fmt(business.value.start_date)
-      : `${fmt(business.value.start_date)} – ${fmt(business.value.end_date)}`
+      : `${fmt(business.value.start_date)} – ${fmt(business.value.end_date!)}`
     pills.push({ icon: 'event', text: dateText })
+  }
+  if (business.value.start_time) {
+    const fmtT = (t: string) => { const [h,m] = t.split(':'); const hr = parseInt(h); return `${hr%12||12}:${m}${hr>=12?'pm':'am'}` }
+    const timeText = business.value.end_time
+      ? `${fmtT(business.value.start_time)} – ${fmtT(business.value.end_time)}`
+      : fmtT(business.value.start_time)
+    pills.push({ icon: 'schedule', text: timeText })
   }
   if (business.value.area)     pills.push({ icon: 'location_on', text: business.value.area })
   if (business.value.schedule) pills.push({ icon: 'schedule',    text: business.value.schedule })

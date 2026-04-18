@@ -2,7 +2,7 @@
 import { supabase } from '@/supabase'
 import type { Business } from '@/types'
 
-const SELECT_FIELDS = 'id, record_type, name, name_en, address, phone, image_url, social_media, category, latitude, longitude, area, description, description_en, website, supplier_name, supplier_description, supplier_description_en, schedule, whatsapp, instagram, facebook, gallery_images, updated_at, is_featured, parent_business_id, start_date, end_date'
+const SELECT_FIELDS = 'id, record_type, name, name_en, address, phone, image_url, social_media, category, latitude, longitude, area, description, description_en, website, supplier_name, supplier_description, supplier_description_en, schedule, whatsapp, instagram, facebook, gallery_images, updated_at, is_featured, parent_business_id, activity_type, start_date, end_date, recurrence_day, start_time, end_time'
 
 export const businessService = {
     /** Helper to upload file to supabase storage */
@@ -25,25 +25,52 @@ export const businessService = {
         return data as Business[]
     },
 
-    /** Get only activities (for Discover) */
+    /** Get only active activities (for Discover).
+     *  - once:   end_date >= today (or end_date is null and start_date >= today)
+     *  - weekly: always visible unless end_date is set and already passed
+     */
     async getActivities(): Promise<Business[]> {
+        const today = new Date().toISOString().slice(0, 10)
         const { data, error } = await supabase
             .from('businesses')
             .select(SELECT_FIELDS)
             .eq('record_type', 'activity')
+            .or(
+                // weekly with no expiry OR weekly not yet expired
+                `activity_type.eq.weekly,` +
+                // once: end_date present and not past
+                `and(activity_type.eq.once,end_date.gte.${today}),` +
+                // once: no end_date but start_date is today or future
+                `and(activity_type.eq.once,end_date.is.null,start_date.gte.${today})`
+            )
         if (error) throw new Error(error.message)
-        return data as Business[]
+        // For weekly: filter out those whose end_date (expiry) has already passed
+        const active = (data as Business[]).filter(b => {
+            if (b.activity_type === 'weekly') return !b.end_date || b.end_date >= today
+            return true
+        })
+        return active
     },
 
-    /** Get activities linked to a specific business */
+    /** Get active activities linked to a specific business */
     async getActivitiesByBusiness(businessId: string): Promise<Business[]> {
+        const today = new Date().toISOString().slice(0, 10)
         const { data, error } = await supabase
             .from('businesses')
             .select(SELECT_FIELDS)
             .eq('record_type', 'activity')
             .eq('parent_business_id', businessId)
+            .or(
+                `activity_type.eq.weekly,` +
+                `and(activity_type.eq.once,end_date.gte.${today}),` +
+                `and(activity_type.eq.once,end_date.is.null,start_date.gte.${today})`
+            )
         if (error) throw new Error(error.message)
-        return data as Business[]
+        const active = (data as Business[]).filter(b => {
+            if (b.activity_type === 'weekly') return !b.end_date || b.end_date >= today
+            return true
+        })
+        return active
     },
 
     /** Get a single business by ID */
