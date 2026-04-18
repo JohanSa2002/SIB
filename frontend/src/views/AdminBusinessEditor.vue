@@ -308,7 +308,6 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                 </template>
                 <template v-else>
                   <option value="Turismo">Turismo</option>
-                  <option value="Actividades de Hoy">Actividades de Hoy</option>
                   <option value="Aventura">Aventura</option>
                   <option value="Gastronomía">Gastronomía</option>
                   <option value="Cultura">Cultura</option>
