@@ -58,6 +58,8 @@ async function fetchData() {
   parentBusiness.value = null
   relatedActivities.value = []
   coupons.value = []
+  carouselIndex.value = 0
+  window.scrollTo({ top: 0, behavior: 'instant' })
   try {
     const [bizData, allCoupons] = await Promise.all([
       businessService.getBusiness(id),
@@ -1105,11 +1107,17 @@ const hasSocials = computed(() =>
   font-size: 0.75rem;
   color: var(--color-primary, #f5c518);
   margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .parent-biz-card__area {
   font-size: 0.75rem;
   color: var(--text-secondary);
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .parent-biz-card__arrow {
   color: var(--text-secondary);
@@ -1141,7 +1149,7 @@ const hasSocials = computed(() =>
   border-radius: 10px;
   flex-shrink: 0;
 }
-.activity-row__info { flex: 1; min-width: 0; }
+.activity-row__info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .activity-row__name {
   font-size: 0.9rem;
   font-weight: 700;
@@ -1149,12 +1157,16 @@ const hasSocials = computed(() =>
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin: 0 0 2px;
+  margin: 0;
+  line-height: 1.2;
 }
 .activity-row__cat {
   font-size: 0.75rem;
   color: var(--text-secondary);
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .activity-row__arrow {
   color: var(--text-secondary);

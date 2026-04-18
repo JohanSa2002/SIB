@@ -858,9 +858,13 @@ function resetFilters() {
   font-size: 0.6875rem;
   font-weight: 800;
   border-radius: 99px;
-  padding: 0.2rem 0.5rem;
+  padding: 0.2rem 0.6rem;
   letter-spacing: 0.01em;
   margin-bottom: 0.25rem;
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .feat-card__name {
@@ -885,6 +889,9 @@ function resetFilters() {
   font-size: 0.75rem;
   font-weight: 600;
   color: rgba(255,255,255,0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .feat-card__area .material-icons { font-size: 0.8rem !important; }
 
@@ -975,6 +982,9 @@ function resetFilters() {
   font-size: 0.6875rem;
   font-weight: 600;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .biz-card__area .material-icons { font-size: 0.75rem !important; }
 
