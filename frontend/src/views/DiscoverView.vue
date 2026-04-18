@@ -132,7 +132,11 @@ watch([selectedCategory, selectedDate, searchQuery], () => {
 
 // ── Computados
 const categories = computed<string[]>(() => {
-  const cats = new Set(businesses.value.map(b => b.category || '').filter(Boolean))
+  const cats = new Set(
+    businesses.value
+      .map(b => b.category || '')
+      .filter(c => c && c !== 'Actividades de Hoy')
+  )
   return ['Todas', ...Array.from(cats)]
 })
 
@@ -268,9 +272,41 @@ function resetFilters() {
       </div>
     </header>
 
+    <!-- ── FILTER DROPDOWNS ── -->
     <div class="filter-bar">
-      <!-- Date dropdown only -->
-      <div class="dropdown-wrap dropdown-wrap--full">
+      <!-- Category dropdown -->
+      <div class="dropdown-wrap">
+        <button
+          class="dropdown-btn"
+          :class="{ 'dropdown-btn--active': selectedCategory !== 'Todas' }"
+          @click="toggleDropdown('category')"
+        >
+          <span class="dropdown-btn__emoji">{{ catEmoji(selectedCategory) }}</span>
+          <span class="dropdown-btn__label">{{ catName(selectedCategory) }}</span>
+          <span class="material-icons dropdown-btn__arrow notranslate" translate="no"
+            :class="{ 'dropdown-btn__arrow--open': openDropdown === 'category' }">
+            expand_more
+          </span>
+        </button>
+        <Transition name="dd">
+          <div v-if="openDropdown === 'category'" class="dropdown-menu">
+            <button
+              v-for="cat in categories"
+              :key="cat"
+              class="dropdown-item"
+              :class="{ 'dropdown-item--active': selectedCategory === cat }"
+              @click="selectCategory(cat)"
+            >
+              <span class="dropdown-item__emoji">{{ catEmoji(cat) }}</span>
+              <span>{{ catName(cat) }}</span>
+              <span v-if="selectedCategory === cat" class="material-icons dropdown-item__check notranslate" translate="no">check</span>
+            </button>
+          </div>
+        </Transition>
+      </div>
+
+      <!-- Date dropdown -->
+      <div class="dropdown-wrap">
         <button
           class="dropdown-btn"
           :class="{ 'dropdown-btn--active': selectedDate !== 'Todas' }"
@@ -568,10 +604,7 @@ function resetFilters() {
   flex: 1;
 }
 
-.dropdown-wrap--full {
-  flex: 1;
-}
-
+/* Trigger button */
 .dropdown-btn {
   width: 100%;
   display: flex;
