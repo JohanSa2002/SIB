@@ -313,7 +313,7 @@ const hasSocials = computed(() =>
         <span class="section-accent"></span>
         <h2 class="section-title">{{ t('business.relatedBusiness') }}</h2>
       </div>
-      <button class="parent-biz-card" @click="router.push(`/discover/${parentBusiness.id}`)">
+      <button class="parent-biz-card" @click="router.push(`/business/${parentBusiness.id}`)">
         <AppImage
           :src="parentBusiness.image_url"
           type="business"
@@ -473,7 +473,7 @@ const hasSocials = computed(() =>
           v-for="act in relatedActivities"
           :key="act.id"
           class="activity-row"
-          @click="router.push(`/discover/${act.id}`)"
+          @click="router.push(`/business/${act.id}`)"
         >
           <AppImage
             :src="act.image_url"
