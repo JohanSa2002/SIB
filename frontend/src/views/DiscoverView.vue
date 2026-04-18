@@ -138,21 +138,38 @@ const categories = computed<string[]>(() => {
 
 function matchesDate(b: Business): boolean {
   if (selectedDate.value === 'Todas') return true
-  if (!b.created_at) return selectedDate.value === 'Todas'
 
-  const created = new Date(b.created_at)
   const now = new Date()
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const todayStr = now.toISOString().slice(0, 10)
+
+  const startOfWeek = new Date(now)
+  startOfWeek.setDate(now.getDate() - 7)
+  const weekStr = startOfWeek.toISOString().slice(0, 10)
+
+  const actStart = b.start_date ?? null
+  const actEnd   = b.end_date   ?? null
 
   if (selectedDate.value === 'Hoy') {
-    return created >= startOfToday
+    if (!actStart) return false
+    const end = actEnd ?? actStart
+    return actStart <= todayStr && end >= todayStr
   }
   if (selectedDate.value === 'Semana') {
-    const startOfWeek = new Date(startOfToday)
-    startOfWeek.setDate(startOfToday.getDate() - 7)
-    return created >= startOfWeek
+    if (!actStart) return false
+    const end = actEnd ?? actStart
+    return actStart <= todayStr && end >= weekStr
   }
   return true
+}
+
+function formatActivityDate(b: Business): string {
+  if (!b.start_date) return ''
+  const fmt = (d: string) => {
+    const [y, m, day] = d.split('-')
+    return `${day}/${m}/${y}`
+  }
+  if (!b.end_date || b.end_date === b.start_date) return fmt(b.start_date)
+  return `${fmt(b.start_date)} – ${fmt(b.end_date)}`
 }
 
 const filteredBusinesses = computed(() => {
@@ -351,6 +368,10 @@ function resetFilters() {
                 </div>
                 <div class="biz-card__info">
                   <p class="biz-card__name">{{ bizName(biz) }}</p>
+                  <p v-if="biz.start_date" class="biz-card__area">
+                    <span class="material-icons notranslate" translate="no">event</span>
+                    {{ formatActivityDate(biz) }}
+                  </p>
                   <p v-if="biz.area" class="biz-card__area">
                     <span class="material-icons notranslate" translate="no">location_on</span>
                     {{ biz.area }}
@@ -420,6 +441,10 @@ function resetFilters() {
                   </div>
                   <div class="biz-card__info">
                     <p class="biz-card__name">{{ bizName(biz) }}</p>
+                    <p v-if="biz.start_date" class="biz-card__area">
+                      <span class="material-icons notranslate" translate="no">event</span>
+                      {{ formatActivityDate(biz) }}
+                    </p>
                     <p v-if="biz.area" class="biz-card__area">
                       <span class="material-icons notranslate" translate="no">location_on</span>
                       {{ biz.area }}

@@ -117,6 +117,8 @@ export interface Business {
     instagram?: string | null      // @handle
     facebook?: string | null       // page URL or username
     gallery_images?: string[]      // carousel photo URLs
+    start_date?: string | null     // Activity start date (YYYY-MM-DD)
+    end_date?: string | null       // Activity end date (YYYY-MM-DD)
     created_at?: string
     updated_at?: string
 }

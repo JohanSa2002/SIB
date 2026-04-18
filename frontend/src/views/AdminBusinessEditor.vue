@@ -58,7 +58,9 @@ const businessForm = ref<Partial<Business>>({
   supplier_description_en: '',
   is_featured: false,
   parent_business_id: null,
-  gallery_images: []
+  gallery_images: [],
+  start_date: null,
+  end_date: null
 });
 
 const previewImageUrl = ref('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=2074&auto=format&fit=crop');
@@ -159,6 +161,11 @@ async function saveBusiness() {
         formData.append('parent_business_id', businessForm.value.parent_business_id);
     } else {
         formData.append('parent_business_id', 'null');
+    }
+
+    if (businessForm.value.record_type === 'activity') {
+        formData.append('start_date', businessForm.value.start_date || '');
+        formData.append('end_date', businessForm.value.end_date || '');
     }
 
     if (businessForm.value.gallery_images?.length) {
@@ -317,6 +324,18 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
              <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; margin-left: 26px;">
                Aparecerá como primera recomendación en la sección Discover y destacada en el mapa principal.
              </p>
+          </div>
+
+          <!-- FECHAS (solo actividades) -->
+          <div v-if="businessForm.record_type === 'activity'" class="form-group grid-row">
+            <div class="input-box">
+              <label>📅 Fecha de inicio</label>
+              <input v-model="businessForm.start_date" type="date" class="nexus-input">
+            </div>
+            <div class="input-box">
+              <label>📅 Fecha de fin <span style="color:#94a3b8; font-weight:400;">(opcional)</span></label>
+              <input v-model="businessForm.end_date" type="date" class="nexus-input">
+            </div>
           </div>
 
           <div class="form-group">

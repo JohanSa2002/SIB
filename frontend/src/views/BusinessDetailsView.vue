@@ -168,6 +168,13 @@ onUnmounted(() => {
 const quickInfoPills = computed(() => {
   if (!business.value) return []
   const pills = []
+  if (business.value.start_date) {
+    const fmt = (d: string) => { const [y,m,day] = d.split('-'); return `${day}/${m}/${y}` }
+    const dateText = (!business.value.end_date || business.value.end_date === business.value.start_date)
+      ? fmt(business.value.start_date)
+      : `${fmt(business.value.start_date)} – ${fmt(business.value.end_date)}`
+    pills.push({ icon: 'event', text: dateText })
+  }
   if (business.value.area)     pills.push({ icon: 'location_on', text: business.value.area })
   if (business.value.schedule) pills.push({ icon: 'schedule',    text: business.value.schedule })
   if (business.value.phone)    pills.push({ icon: 'phone',       text: business.value.phone, href: `tel:${business.value.phone}` })
