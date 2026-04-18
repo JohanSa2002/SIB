@@ -244,7 +244,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
       <section class="form-panel nexus-glass">
         <div class="section-title">
           <span class="material-icons notranslate" translate="no">storefront</span>
-          <h2>Datos de la Actividad</h2>
+          <h2>{{ businessForm.record_type === 'business' ? 'Datos del Negocio' : 'Datos de la Actividad' }}</h2>
         </div>
 
         <div class="nexus-form">
@@ -333,7 +333,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
           <div class="form-group checkbox-box" style="margin-top:-8px; margin-bottom:16px;">
              <label style="display:flex; align-items:center; cursor:pointer;" class="text-white">
                <input type="checkbox" v-model="businessForm.is_featured" style="margin-right: 8px; width: 18px; height: 18px;">
-               ⭐ Actividad Destacada (Premium)
+               ⭐ {{ businessForm.record_type === 'business' ? 'Negocio' : 'Actividad' }} Destacado (Premium)
              </label>
              <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; margin-left: 26px;">
                Aparecerá como primera recomendación en la sección Discover y destacada en el mapa principal.
@@ -400,7 +400,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
           </div>
 
           <div class="form-group">
-            <label>Descripción de la Actividad</label>
+            <label>{{ businessForm.record_type === 'business' ? 'Descripción del Negocio' : 'Descripción de la Actividad' }}</label>
             <textarea
               v-model="businessForm.description"
               placeholder="Describe el ambiente, la especialidad, qué lo hace único..."
@@ -419,66 +419,63 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
             ></textarea>
           </div>
 
-          <div class="form-group grid-row">
-            <div class="input-box">
-              <label>Horario de Atención</label>
-              <input v-model="businessForm.schedule" type="text" placeholder="Ej: Lun-Sáb 8am-10pm">
+          <template v-if="businessForm.record_type === 'business'">
+            <div class="form-group grid-row">
+              <div class="input-box">
+                <label>Horario de Atención</label>
+                <input v-model="businessForm.schedule" type="text" placeholder="Ej: Lun-Sáb 8am-10pm">
+              </div>
+              <div class="input-box">
+                <label>Teléfono Fijo</label>
+                <input v-model="businessForm.phone" type="text" placeholder="+507 720-0000">
+              </div>
             </div>
-            <div class="input-box">
-              <label>Teléfono Fijo</label>
-              <input v-model="businessForm.phone" type="text" placeholder="+507 720-0000">
+            <div class="form-group">
+              <label>Dirección Física</label>
+              <input v-model="businessForm.address" type="text" placeholder="Ej: Calle Principal #123">
             </div>
-          </div>
+          </template>
 
-          <div class="form-group">
-            <label>Dirección Física</label>
-            <input v-model="businessForm.address" type="text" placeholder="Ej: Calle Principal #123">
-          </div>
+          <!-- ACTIVIDAD: Proveedor / Negocio relacionado -->
+          <template v-if="businessForm.record_type === 'activity'">
+            <div class="form-section-label mt-4">Detalles del Proveedor / Operador</div>
 
-          <div class="form-section-label mt-4">Detalles del Proveedor / Operador</div>
-          
-          <div v-if="businessForm.record_type === 'activity'" class="form-group" style="margin-top: 12px;">
-             <label>Negocio relacionado (Opcional)</label>
-             <select v-model="businessForm.parent_business_id" class="nexus-select">
+            <div class="form-group" style="margin-top: 12px;">
+              <label>Negocio relacionado (Opcional)</label>
+              <select v-model="businessForm.parent_business_id" class="nexus-select">
                 <option :value="null">-- Sin negocio asociado --</option>
                 <option v-for="biz in parentOptions.filter(b => b.record_type === 'business')" :key="biz.id" :value="biz.id">
-                   {{ biz.name }} ({{ biz.category }})
+                  {{ biz.name }} ({{ biz.category }})
                 </option>
-             </select>
-             <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Vincula esta actividad a un negocio existente. El usuario podrá navegar al negocio desde la actividad.</p>
-          </div>
+              </select>
+              <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Vincula esta actividad a un negocio existente. El usuario podrá navegar al negocio desde la actividad.</p>
+            </div>
 
+            <div class="form-group grid-row" style="margin-top: 12px;">
+              <div class="input-box">
+                <label>Nombre del Operador / Empresa</label>
+                <input v-model="businessForm.supplier_name" type="text" placeholder="Ej: Panama Tours S.A.">
+              </div>
+              <div class="input-box">
+                <label>Página Web</label>
+                <input v-model="businessForm.website" type="text" placeholder="https://">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label>Quiénes Somos (Información del Proveedor)</label>
+              <textarea v-model="businessForm.supplier_description" placeholder="Habla sobre la experiencia de la empresa que ofrece el servicio..." rows="2" class="nexus-textarea"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label>About Us (English)</label>
+              <textarea v-model="businessForm.supplier_description_en" placeholder="Tell us about the experience of the company offering the service..." rows="2" class="nexus-textarea"></textarea>
+            </div>
+          </template>
+
+          <!-- CONTACTO (compartido) -->
+          <div class="form-section-label mt-4">Contacto</div>
           <div class="form-group grid-row" style="margin-top: 12px;">
-            <div class="input-box">
-              <label>Nombre del Operador / Empresa</label>
-              <input v-model="businessForm.supplier_name" type="text" placeholder="Ej: Panama Tours S.A.">
-            </div>
-            <div class="input-box">
-              <label>Página Web</label>
-              <input v-model="businessForm.website" type="text" placeholder="https://">
-            </div>
-          </div>
-          
-          <div class="form-group" style="margin-bottom: 12px;">
-            <label>Quiénes Somos (Información del Proveedor)</label>
-            <textarea
-              v-model="businessForm.supplier_description"
-              placeholder="Habla sobre la experiencia de la empresa que ofrece el servicio..."
-              rows="2"
-              class="nexus-textarea"
-            ></textarea>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 12px;">
-            <label>About Us (English)</label>
-            <textarea
-              v-model="businessForm.supplier_description_en"
-              placeholder="Tell us about the experience of the company offering the service..."
-              rows="2"
-              class="nexus-textarea"
-            ></textarea>
-          </div>
-          <div class="form-group grid-row">
             <div class="input-box">
               <label>WhatsApp (Sin +)</label>
               <div class="whatsapp-input">
@@ -487,8 +484,18 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               </div>
             </div>
             <div class="input-box">
-              <label>Instagram / Facebook</label>
+              <label>Instagram (@usuario)</label>
               <input v-model="businessForm.instagram" type="text" placeholder="@usuario">
+            </div>
+          </div>
+          <div v-if="businessForm.record_type === 'business'" class="form-group grid-row">
+            <div class="input-box">
+              <label>Facebook</label>
+              <input v-model="businessForm.facebook" type="text" placeholder="usuario o URL">
+            </div>
+            <div class="input-box">
+              <label>Página Web</label>
+              <input v-model="businessForm.website" type="text" placeholder="https://">
             </div>
           </div>
 
@@ -533,7 +540,7 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
 
           <button class="deploy-btn" :disabled="isLoading" @click="saveBusiness">
             <span class="material-icons notranslate" translate="no">{{ isLoading ? 'sync' : 'save' }}</span>
-            {{ isLoading ? 'GUARDANDO...' : 'GUARDAR ACTIVIDAD' }}
+            {{ isLoading ? 'GUARDANDO...' : (businessForm.record_type === 'business' ? 'GUARDAR NEGOCIO' : 'GUARDAR ACTIVIDAD') }}
           </button>
           
           <p v-if="showMessage.text" :class="['message', showMessage.type]">{{ showMessage.text }}</p>
