@@ -145,8 +145,8 @@ const DAYS_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'
 function matchesDate(b: Business): boolean {
   if (selectedDate.value === 'Todas') return true
 
-  const now     = new Date()
-  const todayStr = now.toISOString().slice(0, 10)
+  const now = new Date()
+  const todayStr = now.toLocaleDateString('sv-SE') // Local YYYY-MM-DD
   const todayDay = now.getDay()
 
   const notExpired = !b.end_date || b.end_date >= todayStr

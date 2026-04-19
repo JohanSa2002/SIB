@@ -186,13 +186,6 @@
           <div class="main-content">
             <div class="kpi-grid">
               <div class="kpi-card">
-                <div class="kpi-icon promo"><span class="material-icons notranslate" translate="no">confirmation_number</span></div>
-                <div class="kpi-data">
-                  <span class="kpi-value">{{ stats.summary?.total_promo_clicks || 0 }}</span>
-                  <span class="kpi-label">Cupones Activados</span>
-                </div>
-              </div>
-              <div class="kpi-card">
                 <div class="kpi-icon biz"><span class="material-icons notranslate" translate="no">storefront</span></div>
                 <div class="kpi-data">
                   <span class="kpi-value">{{ stats.summary?.total_biz_views || 0 }}</span>
@@ -202,9 +195,18 @@
             </div>
 
             <section class="analysis-section">
-              <div class="section-header">
-                <span class="material-icons notranslate" translate="no">ads_click</span>
-                <h2>Impacto de Aliados Comerciales</h2>
+              <div class="section-header" style="justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                <div style="display:flex; align-items:center; gap: 12px;">
+                  <span class="material-icons notranslate" translate="no">ads_click</span>
+                  <h2>Impacto de Aliados Comerciales</h2>
+                </div>
+                <div class="search-box">
+                  <span class="material-icons notranslate" translate="no">search</span>
+                  <input v-model="commerceSearchQuery" type="text" placeholder="Buscar negocio o actividad..." />
+                  <button v-if="commerceSearchQuery" @click="commerceSearchQuery = ''" class="clear-btn">
+                    <span class="material-icons notranslate" translate="no">close</span>
+                  </button>
+                </div>
               </div>
               <div class="business-list">
                 <div v-for="group in groupedBusinesses" :key="group.name" class="biz-group">
@@ -217,13 +219,16 @@
                           <span class="material-icons notranslate" translate="no">{{ group.isParent ? 'storefront' : 'flag' }}</span>
                         </div>
                         <div>
-                          <h3>{{ group.name }}</h3>
+                          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <h3>{{ group.name }}</h3>
+                            <span v-if="group.isExpired" class="expired-badge">Expirada</span>
+                          </div>
                           <span class="biz-type-label">{{ group.isParent ? 'Negocio' : 'Actividad independiente' }}</span>
                         </div>
                       </div>
                       <div class="business-total-badge">
                         <span class="material-icons notranslate" translate="no">data_exploration</span>
-                        <span><b>{{ (group.data.views||0) + (group.data.social||0) + (group.data.calls||0) + (group.data.location||0) + (group.data.promos||0) + (group.data.favs||0) }}</b> Interacciones</span>
+                        <span><b>{{ (group.data.views||0) + (group.data.social||0) + (group.data.calls||0) + (group.data.location||0) + (group.data.favs||0) }}</b> Interacciones</span>
                       </div>
                     </div>
 
@@ -250,34 +255,7 @@
                       </div>
                     </div>
 
-                    <div class="business-coupons-section" :class="{ 'has-coupons': Object.keys(group.data.coupons || {}).length > 0 }">
-                      <div class="coupons-header">
-                        <div style="display:flex; align-items:center; gap: 8px;">
-                          <span class="material-icons notranslate" style="color:#fee715" translate="no">confirmation_number</span>
-                          <h4>Tráfico por Promociones</h4>
-                        </div>
-                        <div class="status-pill-wrap">
-                          <span class="status-pill" :class="getHealthClass(calculateConversion(group.data.views, group.data.promos))">
-                            Salud: {{ getHealthLabel(calculateConversion(group.data.views, group.data.promos)) }}
-                          </span>
-                        </div>
-                      </div>
-                      <div v-if="Object.keys(group.data.coupons || {}).length > 0" class="coupon-list">
-                        <div v-for="(couponData, couponName) in group.data.coupons" :key="couponName" class="coupon-item">
-                          <div class="coupon-name-box">
-                            <span class="material-icons notranslate" style="font-size:14px; color:var(--text-secondary)" translate="no">local_offer</span>
-                            <span class="coupon-name">{{ couponName }}</span>
-                          </div>
-                          <div class="coupon-stats">
-                            <span class="stat"><span class="material-icons notranslate" translate="no">visibility</span> {{ couponData.views }}</span>
-                            <span class="stat"><span class="material-icons notranslate" translate="no">place</span> {{ couponData.location }}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div v-else class="no-coupons">
-                        <span class="material-icons notranslate" translate="no">info</span> No hay promociones generadas.
-                      </div>
-                    </div>
+
                   </div>
 
                   <!-- ── ACTIVITIES NESTED BELOW PARENT ── -->
@@ -290,6 +268,7 @@
                       <div class="act-row-title">
                         <span class="act-dot"></span>
                         <span class="act-name">{{ act.name }}</span>
+                        <span v-if="act.isExpired" class="expired-badge mini">Expirada</span>
                         <span class="act-total-badge">{{ (act.data.views||0) + (act.data.social||0) + (act.data.calls||0) + (act.data.favs||0) }} interacciones</span>
                       </div>
                       <div class="act-row-stats">
@@ -328,6 +307,7 @@ ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale,
 
 const loading = ref(true);
 const activeTab = ref('overview');
+const commerceSearchQuery = ref('');
 const stats = ref<any>({
   shuttles: {},
   businesses: {},
@@ -335,7 +315,7 @@ const stats = ref<any>({
   top_stops: [],
   bizMeta: {},  // id→{ record_type, parent_business_id, name } map
   users: { registered_active: 0, patterns: { registered: {}, guests: {} } },
-  summary: { total_shuttle_contacts: 0, total_promo_clicks: 0, total_biz_views: 0 }
+  summary: { total_shuttle_contacts: 0, total_biz_views: 0 }
 });
 
 // Groups businesses and their activities for the Commerce tab
@@ -362,31 +342,50 @@ const groupedBusinesses = computed(() => {
     if (m.id && m.name) idToName[m.id] = m.name
   }
 
-  const groups: Array<{ name: string; data: any; isParent: boolean; activities: Array<{ name: string; data: any }> }> = []
+  const groups: Array<{ name: string; data: any; isParent: boolean; isExpired?: boolean; activities: Array<{ name: string; data: any; isExpired?: boolean }> }> = []
+
+  const todayStr = new Date().toLocaleDateString('sv-SE') // local YYYY-MM-DD
 
   for (const [name, data] of Object.entries(bizData)) {
     const m = metaByName[name]
     const isParent = !m || m.record_type === 'business'
+    const isExpired = m?.end_date ? m.end_date < todayStr : false
+    
     if (isParent) {
       // Find activities that belong to this parent
       const parentId = m?.id
-      const activities: Array<{ name: string; data: any }> = []
+      const activities: Array<{ name: string; data: any; isExpired: boolean }> = []
       for (const [actName, actData] of Object.entries(bizData)) {
         const actMeta = metaByName[actName]
         if (actMeta?.record_type === 'activity' && actMeta?.parent_business_id === parentId) {
-          activities.push({ name: actName, data: actData })
+          activities.push({ 
+            name: actName, 
+            data: actData,
+            isExpired: actMeta?.end_date ? actMeta.end_date < todayStr : false
+          })
         }
       }
-      groups.push({ name, data, isParent: true, activities })
+      groups.push({ name, data, isParent: true, activities, isExpired })
     } else if (!m?.parent_business_id) {
       // Activity without parent — show as standalone
-      groups.push({ name, data, isParent: false, activities: [] })
+      groups.push({ name, data, isParent: false, activities: [], isExpired })
     }
     // Activities with a parent are rendered inside their parent — skip here
   }
 
+  // Filter by search query
+  const query = commerceSearchQuery.value.trim().toLowerCase()
+  let filteredGroups = groups
+  if (query) {
+    filteredGroups = groups.filter(g => {
+      const matchParent = g.name.toLowerCase().includes(query)
+      const matchActs = g.activities.some(a => a.name.toLowerCase().includes(query))
+      return matchParent || matchActs
+    })
+  }
+
   // Sort by total interactions descending
-  return groups.sort((a, b) => {
+  return filteredGroups.sort((a, b) => {
     const totalA = (a.data.views || 0) + (a.data.social || 0) + (a.data.calls || 0)
     const totalB = (b.data.views || 0) + (b.data.social || 0) + (b.data.calls || 0)
     return totalB - totalA
@@ -395,7 +394,7 @@ const groupedBusinesses = computed(() => {
 
 const totalInteractionCount = computed(() => {
   const s = stats.value.summary;
-  return (s.total_shuttle_contacts || 0) + (s.total_promo_clicks || 0) + (s.total_biz_views || 0);
+  return (s.total_shuttle_contacts || 0) + (s.total_biz_views || 0);
 });
 
 const maxStopCount = computed(() => {
@@ -414,25 +413,27 @@ const generateReport = async () => {
   const doc = new jsPDF('p', 'mm', 'a4');
   const pageWidth = doc.internal.pageSize.getWidth();
   
-  // 1. ENCABEZADO STARK STYLE
-  doc.setFillColor(30, 41, 59); // Color oscuro SIBU
-  doc.rect(0, 0, pageWidth, 40, 'F');
-  
-  doc.setTextColor(254, 231, 21); // Amarillo Activo
+  // 1. ENCABEZADO SIMPLISTA Y MONOCROMÁTICO
+  doc.setTextColor(0, 0, 0); 
   doc.setFontSize(22);
   doc.setFont('helvetica', 'bold');
   doc.text('SIB COMMAND CENTER', 15, 20);
   
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(80, 80, 80);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text(`INFORME DE INTELIGENCIA ESTRATÉGICA - ${date.toUpperCase()}`, 15, 30);
-  doc.text(`Generado el: ${new Date().toLocaleString()}`, pageWidth - 15, 30, { align: 'right' });
+  doc.text(`INFORME DE INTELIGENCIA ESTRATÉGICA - ${date.toUpperCase()}`, 15, 28);
+  doc.text(`Generado el: ${new Date().toLocaleString()}`, pageWidth - 15, 28, { align: 'right' });
 
-  let cursorY = 55;
+  // Línea separadora
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.5);
+  doc.line(15, 34, pageWidth - 15, 34);
+
+  let cursorY = 48;
 
   // 2. RESUMEN EJECUTIVO
-  doc.setTextColor(30, 41, 59);
+  doc.setTextColor(0, 0, 0);
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
   doc.text('1. RESUMEN DEL ECOSISTEMA', 15, cursorY);
@@ -456,7 +457,8 @@ const generateReport = async () => {
 
     for (const chart of Array.from(charts).slice(0, 2)) {
       if (cursorY > 220) { doc.addPage(); cursorY = 20; }
-      const canvas = await html2canvas(chart as HTMLElement, { backgroundColor: '#1e293b' });
+      // Capturamos con fondo blanco para que sea acorde al tema monocromático
+      const canvas = await html2canvas(chart as HTMLElement, { backgroundColor: '#ffffff' });
       const imgData = canvas.toDataURL('image/png');
       doc.addImage(imgData, 'PNG', 15, cursorY, pageWidth - 30, 60);
       cursorY += 70;
@@ -465,18 +467,19 @@ const generateReport = async () => {
 
   // 4. TABLAS DE DATOS (TRANSPORTE & CASETAS)
   if (cursorY > 200) { doc.addPage(); cursorY = 20; }
-  doc.setTextColor(30, 41, 59);
+  doc.setTextColor(0, 0, 0);
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
   doc.text('3. LOGÍSTICA Y MOVILIDAD TÁCTICA', 15, cursorY);
   cursorY += 10;
 
   doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
   doc.text('Top 5 Casetas con más concurrencia:', 15, cursorY);
   cursorY += 7;
   
   stats.value.top_stops.slice(0, 5).forEach((stop: any) => {
-    doc.text(`- Caseta #${stop.id}: ${stop.count} peticiones directas detactadas.`, 20, cursorY);
+    doc.text(`- Caseta #${stop.id}: ${stop.count} peticiones directas detectadas.`, 20, cursorY);
     cursorY += 6;
   });
 
@@ -489,17 +492,20 @@ const generateReport = async () => {
   cursorY += 10;
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Promociones activadas: ${stats.value.summary?.total_promo_clicks || 0} veces.`, 15, cursorY);
+  doc.text(`Actividades activas (Interacciones): ${stats.value.summary?.total_activity_interactions || 0}.`, 15, cursorY);
   cursorY += 6;
-  doc.text(`Interés en perfiles de negocio: ${stats.value.summary?.total_biz_views || 0} visitas registradas.`, 15, cursorY);
+  doc.text(`Interés en perfiles de negocio (Visitas): ${stats.value.summary?.total_biz_views || 0}.`, 15, cursorY);
 
   // FOOTER
   const totalPages = doc.internal.pages.length - 1;
+  doc.setDrawColor(200, 200, 200);
+  doc.setLineWidth(0.3);
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
+    doc.line(15, 282, pageWidth - 15, 282);
     doc.setFontSize(8);
-    doc.setTextColor(150);
-    doc.text(`SIB Command Center - Página ${i} de ${totalPages} - Confidencial Admin`, pageWidth / 2, 285, { align: 'center' });
+    doc.setTextColor(120, 120, 120);
+    doc.text(`SIB Command Center - Página ${i} de ${totalPages} - Confidencial Admin`, pageWidth / 2, 287, { align: 'center' });
   }
 
   doc.save(`Informe_Estrategico_SIB_${date.replace(/ /g, '_')}.pdf`);
@@ -545,9 +551,8 @@ onMounted(async () => {
     ] = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_active', true),
       supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(5000),
-      supabase.from('businesses').select('id, name, record_type, parent_business_id'),
-      supabase.from('shuttles').select('company_name, vehicle_type'),
-      supabase.from('coupons').select('title, businesses(name)')
+      supabase.from('businesses').select('id, name, record_type, parent_business_id, end_date'),
+      supabase.from('shuttles').select('company_name, vehicle_type')
     ])
 
     const shuttleStats: any = {}
@@ -555,7 +560,6 @@ onMounted(async () => {
     const stopStats: any = {}
     const hourlyRegistered: any = {}
     const hourlyGuests: any = {}
-    let total_promo_clicks = 0
     let total_shuttle_contacts = 0
     let total_biz_views = 0
 
@@ -564,26 +568,13 @@ onMounted(async () => {
     if (allBusinesses) {
       for (const b of allBusinesses) {
         if (b.name) {
-          bizStats[b.name] = { views: 0, promos: 0, favs: 0, social: 0, location: 0, calls: 0, coupons: {} }
-          bizMeta[b.id] = { id: b.id, name: b.name, record_type: b.record_type, parent_business_id: b.parent_business_id }
+          bizStats[b.name] = { views: 0, favs: 0, social: 0, location: 0, calls: 0 }
+          bizMeta[b.id] = { id: b.id, name: b.name, record_type: b.record_type, parent_business_id: b.parent_business_id, end_date: b.end_date }
         }
       }
     }
 
-    if (allCoupons) {
-      for (const c of allCoupons) {
-        const bizData: any = c.businesses
-        const bizName = (Array.isArray(bizData) ? bizData[0]?.name : bizData?.name) || 'Desconocido'
-        if (c.title) {
-          if (!bizStats[bizName]) {
-            bizStats[bizName] = { views: 0, promos: 0, favs: 0, social: 0, location: 0, calls: 0, coupons: {} }
-          }
-          if (!bizStats[bizName].coupons[c.title]) {
-            bizStats[bizName].coupons[c.title] = { views: 0, location: 0 }
-          }
-        }
-      }
-    }
+
 
     if (allShuttles) {
       for (const s of allShuttles) {
@@ -617,13 +608,18 @@ onMounted(async () => {
         }
         
       } else if (ev.entity_type === 'business') {
+        const meta = bizMeta[ev.entity_id]
+        const isActivity = meta?.record_type === 'activity'
+
         if (!bizStats[nameKey]) {
-          bizStats[nameKey] = { views: 0, promos: 0, favs: 0, social: 0, location: 0, calls: 0, coupons: {} }
+          bizStats[nameKey] = { views: 0, favs: 0, social: 0, location: 0, calls: 0 }
         }
         
         if (ev.event_name === 'view_details') {
           bizStats[nameKey].views++
-          total_biz_views++
+          if (!isActivity) {
+            total_biz_views++
+          }
         } else if (ev.event_name === 'favorite_add') {
           bizStats[nameKey].favs++
         } else if (ev.event_name === 'social_click') {
@@ -632,9 +628,6 @@ onMounted(async () => {
           bizStats[nameKey].location++
         } else if (ev.event_name === 'contact_click') {
           bizStats[nameKey].calls++
-        } else if (ev.event_name === 'promo_click') {
-          bizStats[nameKey].promos++
-          total_promo_clicks++
         }
       } else if (ev.entity_type === 'other') {
         // FIX: favorite_add/remove events for businesses are logged with entity_type 'other'
@@ -649,26 +642,7 @@ onMounted(async () => {
           stopStats[nameKey].views++
         }
 
-      } else if (ev.entity_type === 'coupon') {
-        // Los cupones se suman a la parte del negocio correspondiente
-        const bizName = ev.properties?.business || nameKey
-        if (!bizStats[bizName]) {
-          bizStats[bizName] = { views: 0, promos: 0, favs: 0, social: 0, location: 0, calls: 0, coupons: {} }
-        }
-        
-        if (!bizStats[bizName].coupons[nameKey]) {
-          bizStats[bizName].coupons[nameKey] = { views: 0, location: 0 }
-        }
-        
-        if (ev.event_name === 'promo_view') {
-          bizStats[bizName].promos++
-          bizStats[bizName].coupons[nameKey].views++
-          total_promo_clicks++
-        } else if (ev.event_name === 'location_click') {
-          bizStats[bizName].location++
-          bizStats[bizName].coupons[nameKey].location++
-        }
-      }
+
     }
 
     // FIX: Build top_stops from route views (sorted desc)
@@ -689,7 +663,6 @@ onMounted(async () => {
       },
       summary: {
         total_shuttle_contacts,
-        total_promo_clicks,
         total_biz_views
       }
     }
@@ -773,38 +746,6 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 .status-pill.excellent { background: rgba(16, 185, 129, 0.1); color: #10b981; }
 .status-pill.good { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
 .status-pill.low { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
-
-/* BUSINESS LIST CARDS */
-.business-list { display: flex; flex-direction: column; gap: 24px; }
-.business-card-analytics { background: var(--card-bg); border-radius: 20px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-
-.business-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 12px; }
-.business-title-info { display: flex; align-items: center; gap: 12px; }
-.biz-icon-box { background: rgba(254,231,21,0.1); color: #fee715; width: 44px; height: 44px; border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
-.business-title-info h3 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
-.business-total-badge { background: #1e293b; color: white; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
-.business-total-badge .material-icons { font-size: 16px; color: #fee715; }
-
-.business-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 24px; }
-.detail-item { display: flex; align-items: center; gap: 10px; background: var(--bg-secondary); padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-color); }
-.detail-item .material-icons { font-size: 20px; }
-.detail-info { display: flex; flex-direction: column; }
-.detail-value { font-size: 1.2rem; font-weight: 900; color: var(--text-primary); }
-.detail-label { font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; margin-top:2px; }
-
-.business-coupons-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px; border: 1px solid var(--border-color); }
-.business-coupons-section.has-coupons { border-color: rgba(254,231,21,0.3); background: rgba(254,231,21,0.02); }
-.coupons-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
-.business-coupons-section h4 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text-primary); }
-.coupon-list { display: flex; flex-direction: column; gap: 10px; }
-.coupon-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); flex-wrap: wrap; gap: 8px; }
-.coupon-name-box { display: flex; align-items: center; gap: 8px; }
-.coupon-name { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
-.coupon-stats { display: flex; gap: 12px; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); }
-.coupon-stats .stat { display: flex; align-items: center; gap: 4px; background: var(--bg-secondary); padding: 4px 10px; border-radius: 8px;}
-.coupon-stats .stat .material-icons { font-size: 14px; color: var(--text-secondary); }
-
-.no-coupons { font-size: 0.85rem; color: var(--text-secondary); display:flex; align-items:center; gap:8px; font-weight:600;}
 
 /* ─── HIERARCHY (Business → Activities) ─── */
 .biz-group { display: flex; flex-direction: column; gap: 0; }
@@ -913,7 +854,70 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
   border-radius: 8px;
   padding: 4px 8px;
 }
+}
 .act-stat .material-icons { font-size: 13px; }
+
+/* SEARCH BOX */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 8px 12px;
+  flex: 1;
+  max-width: 320px;
+}
+.search-box:focus-within {
+  border-color: var(--active-color);
+}
+.search-box .material-icons {
+  color: var(--text-secondary);
+  font-size: 20px;
+}
+.search-box input {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  width: 100%;
+  outline: none;
+  font-size: 0.9rem;
+}
+.search-box input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+.search-box .clear-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.search-box .clear-btn:hover {
+  color: var(--active-color);
+}
+
+/* EXPIRED BADGE */
+.expired-badge {
+  background: rgba(244, 63, 94, 0.15);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.expired-badge.mini {
+  padding: 2px 6px;
+  font-size: 0.6rem;
+}
 
 /* ANIMATIONS */
 .animate-fade { animation: fadeIn 0.4s ease-out; }

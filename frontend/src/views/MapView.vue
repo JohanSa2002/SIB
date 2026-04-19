@@ -155,7 +155,21 @@ async function fetchData(isBackground = false) {
   Promise.all([
     routeStore.loadRoutes(undefined, false, isBackground),
     businessService.getAllBusinesses().then(b => {
-      featuredActivities.value = b.filter(biz => biz.is_featured);
+      const today = new Date().toLocaleDateString('sv-SE') // Local YYYY-MM-DD
+      featuredActivities.value = b.filter(biz => {
+        if (!biz.is_featured) return false;
+        
+        // Excluir actividades vencidas
+        if (biz.record_type === 'activity') {
+          if (biz.activity_type === 'weekly') {
+            if (biz.end_date && biz.end_date < today) return false;
+          } else {
+            if (biz.end_date && biz.end_date < today) return false;
+            if (!biz.end_date && biz.start_date && biz.start_date < today) return false;
+          }
+        }
+        return true;
+      });
       if (showPromos.value || featuredActivities.value.length > 0) updatePromoMarkers();
     })
   ]);

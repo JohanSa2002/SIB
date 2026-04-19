@@ -30,7 +30,7 @@ export const businessService = {
      *  - weekly: always visible unless end_date is set and already passed
      */
     async getActivities(): Promise<Business[]> {
-        const today = new Date().toISOString().slice(0, 10)
+        const today = new Date().toLocaleDateString('sv-SE') // Local YYYY-MM-DD
         const { data, error } = await supabase
             .from('businesses')
             .select(SELECT_FIELDS)
@@ -54,7 +54,7 @@ export const businessService = {
 
     /** Get active activities linked to a specific business */
     async getActivitiesByBusiness(businessId: string): Promise<Business[]> {
-        const today = new Date().toISOString().slice(0, 10)
+        const today = new Date().toLocaleDateString('sv-SE') // Local YYYY-MM-DD
         const { data, error } = await supabase
             .from('businesses')
             .select(SELECT_FIELDS)
