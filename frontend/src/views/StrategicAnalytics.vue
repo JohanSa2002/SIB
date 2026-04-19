@@ -546,8 +546,7 @@ onMounted(async () => {
       { count: userCount },
       { data: events },
       { data: allBusinesses },
-      { data: allShuttles },
-      { data: allCoupons }
+      { data: allShuttles }
     ] = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_active', true),
       supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(5000),
