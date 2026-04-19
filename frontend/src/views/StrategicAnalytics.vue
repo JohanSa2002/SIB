@@ -207,87 +207,97 @@
                 <h2>Impacto de Aliados Comerciales</h2>
               </div>
               <div class="business-list">
-                <div v-for="(data, name) in stats.businesses" :key="name" class="business-card-analytics">
-                  <!-- Business Header -->
-                  <div class="business-header">
-                    <div class="business-title-info">
-                      <div class="biz-icon-box"><span class="material-icons notranslate" translate="no">storefront</span></div>
-                      <h3>{{ name }}</h3>
+                <div v-for="group in groupedBusinesses" :key="group.name" class="biz-group">
+
+                  <!-- ── PARENT BUSINESS CARD ── -->
+                  <div class="business-card-analytics" :class="{ 'biz-type-parent': group.isParent, 'biz-type-standalone': !group.isParent }">
+                    <div class="business-header">
+                      <div class="business-title-info">
+                        <div class="biz-icon-box">
+                          <span class="material-icons notranslate" translate="no">{{ group.isParent ? 'storefront' : 'flag' }}</span>
+                        </div>
+                        <div>
+                          <h3>{{ group.name }}</h3>
+                          <span class="biz-type-label">{{ group.isParent ? 'Negocio' : 'Actividad independiente' }}</span>
+                        </div>
+                      </div>
+                      <div class="business-total-badge">
+                        <span class="material-icons notranslate" translate="no">data_exploration</span>
+                        <span><b>{{ (group.data.views||0) + (group.data.social||0) + (group.data.calls||0) + (group.data.location||0) + (group.data.promos||0) + (group.data.favs||0) }}</b> Interacciones</span>
+                      </div>
                     </div>
-                    <div class="business-total-badge">
-                      <span class="material-icons notranslate" translate="no">data_exploration</span>
-                      <span><b>{{ data.views + data.social + data.calls + data.location + data.promos + data.favs }}</b> Interacciones</span>
+
+                    <div class="business-details-grid">
+                      <div class="detail-item">
+                        <span class="material-icons notranslate" style="color:#cbd5e1" translate="no">visibility</span>
+                        <div class="detail-info"><span class="detail-value">{{ group.data.views }}</span><span class="detail-label">Vistas</span></div>
+                      </div>
+                      <div class="detail-item">
+                        <span class="material-icons notranslate" style="color:#25D366" translate="no">chat</span>
+                        <div class="detail-info"><span class="detail-value">{{ group.data.social }}</span><span class="detail-label">Redes / WP</span></div>
+                      </div>
+                      <div class="detail-item">
+                        <span class="material-icons notranslate" style="color:#f87171" translate="no">phone</span>
+                        <div class="detail-info"><span class="detail-value">{{ group.data.calls }}</span><span class="detail-label">Llamadas</span></div>
+                      </div>
+                      <div class="detail-item">
+                        <span class="material-icons notranslate" style="color:#60a5fa" translate="no">place</span>
+                        <div class="detail-info"><span class="detail-value">{{ group.data.location }}</span><span class="detail-label">Mapas</span></div>
+                      </div>
+                      <div class="detail-item">
+                        <span class="material-icons notranslate" style="color:#e91e63" translate="no">favorite</span>
+                        <div class="detail-info"><span class="detail-value">{{ group.data.favs }}</span><span class="detail-label">Favoritos</span></div>
+                      </div>
+                    </div>
+
+                    <div class="business-coupons-section" :class="{ 'has-coupons': Object.keys(group.data.coupons || {}).length > 0 }">
+                      <div class="coupons-header">
+                        <div style="display:flex; align-items:center; gap: 8px;">
+                          <span class="material-icons notranslate" style="color:#fee715" translate="no">confirmation_number</span>
+                          <h4>Tráfico por Promociones</h4>
+                        </div>
+                        <div class="status-pill-wrap">
+                          <span class="status-pill" :class="getHealthClass(calculateConversion(group.data.views, group.data.promos))">
+                            Salud: {{ getHealthLabel(calculateConversion(group.data.views, group.data.promos)) }}
+                          </span>
+                        </div>
+                      </div>
+                      <div v-if="Object.keys(group.data.coupons || {}).length > 0" class="coupon-list">
+                        <div v-for="(couponData, couponName) in group.data.coupons" :key="couponName" class="coupon-item">
+                          <div class="coupon-name-box">
+                            <span class="material-icons notranslate" style="font-size:14px; color:var(--text-secondary)" translate="no">local_offer</span>
+                            <span class="coupon-name">{{ couponName }}</span>
+                          </div>
+                          <div class="coupon-stats">
+                            <span class="stat"><span class="material-icons notranslate" translate="no">visibility</span> {{ couponData.views }}</span>
+                            <span class="stat"><span class="material-icons notranslate" translate="no">place</span> {{ couponData.location }}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div v-else class="no-coupons">
+                        <span class="material-icons notranslate" translate="no">info</span> No hay promociones generadas.
+                      </div>
                     </div>
                   </div>
 
-                  <!-- Details Grid -->
-                  <div class="business-details-grid">
-                    <div class="detail-item">
-                      <span class="material-icons notranslate" style="color:#cbd5e1" translate="no">visibility</span>
-                      <div class="detail-info">
-                        <span class="detail-value">{{ data.views }}</span>
-                        <span class="detail-label">Vistas del Local</span>
-                      </div>
+                  <!-- ── ACTIVITIES NESTED BELOW PARENT ── -->
+                  <div v-if="group.activities.length > 0" class="activities-nest">
+                    <div class="activities-nest-label">
+                      <span class="material-icons notranslate" translate="no">subdirectory_arrow_right</span>
+                      Actividades de {{ group.name }}
                     </div>
-                    <div class="detail-item">
-                      <span class="material-icons notranslate" style="color:#25D366" translate="no">chat</span>
-                      <div class="detail-info">
-                        <span class="detail-value">{{ data.social }}</span>
-                        <span class="detail-label">Redes / WP</span>
+                    <div v-for="act in group.activities" :key="act.name" class="activity-analytics-row">
+                      <div class="act-row-title">
+                        <span class="act-dot"></span>
+                        <span class="act-name">{{ act.name }}</span>
+                        <span class="act-total-badge">{{ (act.data.views||0) + (act.data.social||0) + (act.data.calls||0) + (act.data.favs||0) }} interacciones</span>
                       </div>
-                    </div>
-                    <div class="detail-item">
-                      <span class="material-icons notranslate" style="color:#f87171" translate="no">phone</span>
-                      <div class="detail-info">
-                        <span class="detail-value">{{ data.calls }}</span>
-                        <span class="detail-label">Llamadas Directas</span>
+                      <div class="act-row-stats">
+                        <span class="act-stat" title="Vistas"><span class="material-icons notranslate" translate="no">visibility</span>{{ act.data.views }}</span>
+                        <span class="act-stat" title="Redes/WP"><span class="material-icons notranslate" translate="no">chat</span>{{ act.data.social }}</span>
+                        <span class="act-stat" title="Llamadas"><span class="material-icons notranslate" translate="no">phone</span>{{ act.data.calls }}</span>
+                        <span class="act-stat" title="Favoritos"><span class="material-icons notranslate" translate="no">favorite</span>{{ act.data.favs }}</span>
                       </div>
-                    </div>
-                    <div class="detail-item">
-                      <span class="material-icons notranslate" style="color:#60a5fa" translate="no">place</span>
-                      <div class="detail-info">
-                        <span class="detail-value">{{ data.location }}</span>
-                        <span class="detail-label">Usos del Mapa</span>
-                      </div>
-                    </div>
-                    <div class="detail-item">
-                      <span class="material-icons notranslate" style="color:#e91e63" translate="no">favorite</span>
-                      <div class="detail-info">
-                        <span class="detail-value">{{ data.favs }}</span>
-                        <span class="detail-label">Veces Favorito</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Coupons / Promos Summary -->
-                  <div class="business-coupons-section" :class="{ 'has-coupons': Object.keys(data.coupons || {}).length > 0 }">
-                    <div class="coupons-header">
-                      <div style="display:flex; align-items:center; gap: 8px;">
-                        <span class="material-icons notranslate" style="color:#fee715" translate="no">confirmation_number</span>
-                        <h4>Tráfico por Promociones</h4>
-                      </div>
-                      <div class="status-pill-wrap">
-                        <span class="status-pill" :class="getHealthClass(calculateConversion(data.views, data.promos))">
-                          Salud: {{ getHealthLabel(calculateConversion(data.views, data.promos)) }}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div v-if="Object.keys(data.coupons || {}).length > 0" class="coupon-list">
-                      <div v-for="(couponData, couponName) in data.coupons" :key="couponName" class="coupon-item">
-                        <div class="coupon-name-box">
-                          <span class="material-icons notranslate" style="font-size:14px; color:var(--text-secondary)" translate="no">local_offer</span>
-                          <span class="coupon-name">{{ couponName }}</span>
-                        </div>
-                        <div class="coupon-stats">
-                          <span class="stat" title="Clicks a la promo"><span class="material-icons notranslate" translate="no">visibility</span> {{ couponData.views }}</span>
-                          <span class="stat" title="Clicks al mapa desde promo"><span class="material-icons notranslate" translate="no">place</span> {{ couponData.location }}</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div v-else class="no-coupons">
-                      <span class="material-icons notranslate" translate="no">info</span> No hay promociones generadas.
                     </div>
                   </div>
 
@@ -321,9 +331,66 @@ const activeTab = ref('overview');
 const stats = ref<any>({
   shuttles: {},
   businesses: {},
+  routes: {},
   top_stops: [],
+  bizMeta: {},  // id→{ record_type, parent_business_id, name } map
   users: { registered_active: 0, patterns: { registered: {}, guests: {} } },
   summary: { total_shuttle_contacts: 0, total_promo_clicks: 0, total_biz_views: 0 }
+});
+
+// Groups businesses and their activities for the Commerce tab
+const groupedBusinesses = computed(() => {
+  const meta: Record<string, any> = stats.value.bizMeta || {}
+  const bizData: Record<string, any> = stats.value.businesses || {}
+
+  // Index meta by name for fast lookups
+  const metaByName: Record<string, any> = {}
+  for (const m of Object.values(meta)) {
+    if (m.name) metaByName[m.name] = m
+  }
+
+  // Identify parent businesses and orphan activities
+  const parentNames = new Set(
+    Object.values(meta)
+      .filter((m: any) => m.record_type === 'business')
+      .map((m: any) => m.name)
+  )
+
+  // Build id→name lookup
+  const idToName: Record<string, string> = {}
+  for (const m of Object.values(meta)) {
+    if (m.id && m.name) idToName[m.id] = m.name
+  }
+
+  const groups: Array<{ name: string; data: any; isParent: boolean; activities: Array<{ name: string; data: any }> }> = []
+
+  for (const [name, data] of Object.entries(bizData)) {
+    const m = metaByName[name]
+    const isParent = !m || m.record_type === 'business'
+    if (isParent) {
+      // Find activities that belong to this parent
+      const parentId = m?.id
+      const activities: Array<{ name: string; data: any }> = []
+      for (const [actName, actData] of Object.entries(bizData)) {
+        const actMeta = metaByName[actName]
+        if (actMeta?.record_type === 'activity' && actMeta?.parent_business_id === parentId) {
+          activities.push({ name: actName, data: actData })
+        }
+      }
+      groups.push({ name, data, isParent: true, activities })
+    } else if (!m?.parent_business_id) {
+      // Activity without parent — show as standalone
+      groups.push({ name, data, isParent: false, activities: [] })
+    }
+    // Activities with a parent are rendered inside their parent — skip here
+  }
+
+  // Sort by total interactions descending
+  return groups.sort((a, b) => {
+    const totalA = (a.data.views || 0) + (a.data.social || 0) + (a.data.calls || 0)
+    const totalB = (b.data.views || 0) + (b.data.social || 0) + (b.data.calls || 0)
+    return totalB - totalA
+  })
 });
 
 const totalInteractionCount = computed(() => {
@@ -478,7 +545,7 @@ onMounted(async () => {
     ] = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_active', true),
       supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(5000),
-      supabase.from('businesses').select('name'),
+      supabase.from('businesses').select('id, name, record_type, parent_business_id'),
       supabase.from('shuttles').select('company_name, vehicle_type'),
       supabase.from('coupons').select('title, businesses(name)')
     ])
@@ -492,10 +559,13 @@ onMounted(async () => {
     let total_shuttle_contacts = 0
     let total_biz_views = 0
 
+    // Build bizMeta map for hierarchy grouping (id-indexed)
+    const bizMeta: Record<string, any> = {}
     if (allBusinesses) {
       for (const b of allBusinesses) {
         if (b.name) {
           bizStats[b.name] = { views: 0, promos: 0, favs: 0, social: 0, location: 0, calls: 0, coupons: {} }
+          bizMeta[b.id] = { id: b.id, name: b.name, record_type: b.record_type, parent_business_id: b.parent_business_id }
         }
       }
     }
@@ -609,12 +679,12 @@ onMounted(async () => {
 
     stats.value = {
       shuttles: shuttleStats,
-      routes: stopStats, // FIX: expose route data for routesChartData
+      routes: stopStats,
       businesses: bizStats,
+      bizMeta,           // hierarchy metadata
       top_stops,
       users: {
         registered_active: userCount || 0,
-        // FIX: use the populated hourly patterns
         patterns: { registered: hourlyRegistered, guests: hourlyGuests }
       },
       summary: {
@@ -624,15 +694,7 @@ onMounted(async () => {
       }
     }
 
-    // Ordenar negocios por actividad total (vistas + social + calls) descendente
-    const sortedBiz = Object.entries(stats.value.businesses)
-      .sort(([, a]: any, [, b]: any) => {
-        const totalA = (a.views || 0) + (a.social || 0) + (a.calls || 0);
-        const totalB = (b.views || 0) + (b.social || 0) + (b.calls || 0);
-        return totalB - totalA;
-      });
-    
-    stats.value.businesses = Object.fromEntries(sortedBiz);
+    // groupedBusinesses computed handles sorting — no flat sort needed
 
   } catch (error) { console.error('Error fetching analytics:', error); } finally { loading.value = false; }
 });
@@ -713,18 +775,18 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 .status-pill.low { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
 
 /* BUSINESS LIST CARDS */
-.business-list { display: flex; flex-direction: column; gap: 20px; }
+.business-list { display: flex; flex-direction: column; gap: 24px; }
 .business-card-analytics { background: var(--card-bg); border-radius: 20px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
 
-.business-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+.business-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 12px; }
 .business-title-info { display: flex; align-items: center; gap: 12px; }
-.biz-icon-box { background: rgba(254,231,21,0.1); color: #fee715; width: 44px; height: 44px; border-radius: 12px; display: flex; justify-content: center; align-items: center; }
-.business-title-info h3 { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--text-primary); }
+.biz-icon-box { background: rgba(254,231,21,0.1); color: #fee715; width: 44px; height: 44px; border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+.business-title-info h3 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
 .business-total-badge { background: #1e293b; color: white; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
 .business-total-badge .material-icons { font-size: 16px; color: #fee715; }
 
-.business-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.detail-item { display: flex; align-items: center; gap: 12px; background: var(--bg-secondary); padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border-color); }
+.business-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.detail-item { display: flex; align-items: center; gap: 10px; background: var(--bg-secondary); padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-color); }
 .detail-item .material-icons { font-size: 20px; }
 .detail-info { display: flex; flex-direction: column; }
 .detail-value { font-size: 1.2rem; font-weight: 900; color: var(--text-primary); }
@@ -732,17 +794,126 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 
 .business-coupons-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px; border: 1px solid var(--border-color); }
 .business-coupons-section.has-coupons { border-color: rgba(254,231,21,0.3); background: rgba(254,231,21,0.02); }
-.coupons-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.coupons-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
 .business-coupons-section h4 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text-primary); }
 .coupon-list { display: flex; flex-direction: column; gap: 10px; }
-.coupon-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+.coupon-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); flex-wrap: wrap; gap: 8px; }
 .coupon-name-box { display: flex; align-items: center; gap: 8px; }
 .coupon-name { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
-.coupon-stats { display: flex; gap: 16px; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); }
+.coupon-stats { display: flex; gap: 12px; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); }
 .coupon-stats .stat { display: flex; align-items: center; gap: 4px; background: var(--bg-secondary); padding: 4px 10px; border-radius: 8px;}
 .coupon-stats .stat .material-icons { font-size: 14px; color: var(--text-secondary); }
 
 .no-coupons { font-size: 0.85rem; color: var(--text-secondary); display:flex; align-items:center; gap:8px; font-weight:600;}
+
+/* ─── HIERARCHY (Business → Activities) ─── */
+.biz-group { display: flex; flex-direction: column; gap: 0; }
+
+/* Parent business has a golden left accent border */
+.biz-type-parent {
+  border-left: 3px solid rgba(254,231,21,0.6);
+  border-radius: 0 20px 20px 20px;
+}
+.biz-type-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Connector section between parent and activities */
+.activities-nest {
+  margin-left: 24px;
+  border-left: 2px solid rgba(254,231,21,0.2);
+  padding-left: 16px;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+.activities-nest-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(254,231,21,0.5);
+  padding: 10px 0 4px;
+}
+.activities-nest-label .material-icons { font-size: 16px; }
+
+/* Each activity row */
+.activity-analytics-row {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  transition: border-color 0.2s;
+}
+.activity-analytics-row:hover { border-color: rgba(254,231,21,0.25); }
+
+.act-row-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.act-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(254,231,21,0.45);
+  flex-shrink: 0;
+}
+.act-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.act-total-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 99px;
+  padding: 2px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.act-row-stats {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.act-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.act-stat .material-icons { font-size: 13px; }
 
 /* ANIMATIONS */
 .animate-fade { animation: fadeIn 0.4s ease-out; }
