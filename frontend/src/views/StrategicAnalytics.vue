@@ -466,35 +466,102 @@ const generateReport = async () => {
   }
 
   // 4. TABLAS DE DATOS (TRANSPORTE & CASETAS)
-  if (cursorY > 200) { doc.addPage(); cursorY = 20; }
+  if (cursorY > 220) { doc.addPage(); cursorY = 20; }
   doc.setTextColor(0, 0, 0);
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
   doc.text('3. LOGÍSTICA Y MOVILIDAD TÁCTICA', 15, cursorY);
   cursorY += 10;
 
-  doc.setFontSize(10);
+  doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
-  doc.text('Top 5 Casetas con más concurrencia:', 15, cursorY);
-  cursorY += 7;
+  doc.text('Impacto de estaciones y rutas:', 15, cursorY);
+  cursorY += 8;
   
-  stats.value.top_stops.slice(0, 5).forEach((stop: any) => {
-    doc.text(`- Caseta #${stop.id}: ${stop.count} peticiones directas detectadas.`, 20, cursorY);
+  doc.setFontSize(10);
+  doc.setTextColor(50, 50, 50);
+  const allRoutes = Object.entries(stats.value.routes || {})
+      .map(([id, data]: any) => ({ id, count: data.views }))
+      .sort((a, b) => b.count - a.count);
+      
+  allRoutes.forEach((stop: any) => {
+    if (cursorY > 270) { doc.addPage(); cursorY = 20; }
+    doc.text(`- Ruta/Caseta ${stop.id}: ${stop.count} interacciones del mes`, 20, cursorY);
     cursorY += 6;
   });
 
   // 5. INTELIGENCIA COMERCIAL
   cursorY += 10;
-  if (cursorY > 240) { doc.addPage(); cursorY = 20; }
+  if (cursorY > 250) { doc.addPage(); cursorY = 20; }
+  doc.setTextColor(0, 0, 0);
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
   doc.text('4. IMPACTO COMERCIAL (ALIADOS)', 15, cursorY);
   cursorY += 10;
-  doc.setFontSize(11);
-  doc.setFont('helvetica', 'normal');
-  doc.text(`Actividades activas (Interacciones): ${stats.value.summary?.total_activity_interactions || 0}.`, 15, cursorY);
-  cursorY += 6;
-  doc.text(`Interés en perfiles de negocio (Visitas): ${stats.value.summary?.total_biz_views || 0}.`, 15, cursorY);
+  
+  const standaloneActivities: any[] = [];
+  
+  groupedBusinesses.value.forEach((group: any) => {
+    if (group.isParent) {
+      if (cursorY > 260) { doc.addPage(); cursorY = 20; }
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(40, 40, 40);
+      const total = (group.data.views || 0) + (group.data.social || 0) + (group.data.calls || 0);
+      doc.text(`[Negocio] ${group.name} - ${total} Interacciones`, 15, cursorY);
+      cursorY += 6;
+      
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 100, 100);
+      doc.text(`Vistas: ${group.data.views||0} | Redes: ${group.data.social||0} | Llamadas: ${group.data.calls||0} | Mapas: ${group.data.location||0} | Favs: ${group.data.favs||0}`, 20, cursorY);
+      cursorY += 8;
+
+      if (group.activities && group.activities.length > 0) {
+        group.activities.forEach((act: any) => {
+          if (cursorY > 270) { doc.addPage(); cursorY = 20; }
+          const actTotal = (act.data.views || 0) + (act.data.social || 0) + (act.data.calls || 0);
+          doc.setFontSize(10);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(80, 80, 80);
+          doc.text(`> [Actividad] ${act.name} ${act.isExpired ? '(Expirada)' : ''} - ${actTotal} interacciones`, 20, cursorY);
+          cursorY += 5;
+          doc.setFontSize(9);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(120, 120, 120);
+          doc.text(`Vistas: ${act.data.views||0} | Redes: ${act.data.social||0} | Llamadas: ${act.data.calls||0} | Mapas: ${act.data.location||0} | Favs: ${act.data.favs||0}`, 26, cursorY);
+          cursorY += 7;
+        });
+      }
+      cursorY += 4;
+    } else {
+      standaloneActivities.push(group);
+    }
+  });
+
+  if (standaloneActivities.length > 0) {
+    if (cursorY > 250) { doc.addPage(); cursorY = 20; }
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(0, 0, 0);
+    doc.text('ACTIVIDADES INDEPENDIENTES', 15, cursorY);
+    cursorY += 10;
+
+    standaloneActivities.forEach((act: any) => {
+      if (cursorY > 270) { doc.addPage(); cursorY = 20; }
+      const total = (act.data.views || 0) + (act.data.social || 0) + (act.data.calls || 0);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(60, 60, 60);
+      doc.text(`[Actividad] ${act.name} ${act.isExpired ? '(Expirada)' : ''} - ${total} interacciones`, 15, cursorY);
+      cursorY += 5;
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 100, 100);
+      doc.text(`Vistas: ${act.data.views||0} | Redes: ${act.data.social||0} | Llamadas: ${act.data.calls||0} | Mapas: ${act.data.location||0} | Favs: ${act.data.favs||0}`, 20, cursorY);
+      cursorY += 8;
+    });
+  }
 
   // FOOTER
   const totalPages = doc.internal.pages.length - 1;
