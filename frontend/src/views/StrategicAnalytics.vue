@@ -641,8 +641,7 @@ onMounted(async () => {
           if (!stopStats[nameKey]) stopStats[nameKey] = { views: 0 }
           stopStats[nameKey].views++
         }
-
-
+      }
     }
 
     // FIX: Build top_stops from route views (sorted desc)
@@ -853,7 +852,6 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 4px 8px;
-}
 }
 .act-stat .material-icons { font-size: 13px; }
 
