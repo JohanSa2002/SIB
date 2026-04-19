@@ -745,6 +745,110 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 .status-pill.good { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
 .status-pill.low { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
 
+/* ─── BUSINESS SCORECARDS ─── */
+.business-list { display: flex; flex-direction: column; gap: 24px; }
+
+.business-card-analytics {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: all 0.3s ease;
+}
+.business-card-analytics:hover {
+  border-color: rgba(254, 231, 21, 0.4);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+.business-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.business-title-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.business-title-info strong {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.biz-icon-box {
+  width: 48px;
+  height: 48px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.business-total-badge {
+  background: rgba(254, 231, 21, 0.1);
+  color: #fee715;
+  padding: 8px 20px;
+  border-radius: 100px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(254, 231, 21, 0.2);
+}
+.business-total-badge .material-icons {
+  font-size: 18px;
+}
+
+.business-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  background: var(--bg-secondary);
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.detail-item .material-icons {
+  font-size: 20px;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+.detail-item .number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+.detail-item .label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.detail-item.error .material-icons { color: #f43f5e; }
+.detail-item.primary .material-icons { color: #3b82f6; }
+.detail-item.accent .material-icons { color: #fee715; }
+.detail-item.success .material-icons { color: #10b981; }
+
 /* ─── HIERARCHY (Business → Activities) ─── */
 .biz-group { display: flex; flex-direction: column; gap: 0; }
 
