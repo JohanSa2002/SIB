@@ -112,14 +112,14 @@
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>ID Caseta</th>
+                      <th>Ruta consultada</th>
                       <th>Peticiones</th>
                       <th>Popularidad</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="stop in stats.top_stops" :key="stop.id">
-                      <td class="id-cell"># {{ stop.id }}</td>
+                      <td class="id-cell">{{ stop.id }}</td>
                       <td>{{ stop.count }}</td>
                       <td>
                         <div class="progress-bar">
@@ -451,8 +451,9 @@ const usageChartData = computed(() => {
 });
 
 const routesChartData = computed(() => {
-  const routes = stats.value.shuttles || {};
-  const labels = Object.keys(routes);
+  // FIX: read from stats.routes (schedule_viewed events) instead of shuttles
+  const routes = stats.value.routes || {};
+  const labels = Object.keys(routes).sort((a, b) => routes[b].views - routes[a].views);
   return {
     labels: labels.slice(0, 8),
     datasets: [{ label: 'Consultas', data: labels.slice(0, 8).map(l => routes[l].views), backgroundColor: '#fee715', borderRadius: 10 }]
@@ -476,8 +477,6 @@ onMounted(async () => {
       { data: allCoupons }
     ] = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_active', true),
-      // In a production app with >1M rows we might use a group-by RPC
-      // Obtenemos los últimos 5000 eventos ordenados por fecha para asegurar que vemos lo más reciente
       supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(5000),
       supabase.from('businesses').select('name'),
       supabase.from('shuttles').select('company_name, vehicle_type'),
@@ -486,11 +485,13 @@ onMounted(async () => {
 
     const shuttleStats: any = {}
     const bizStats: any = {}
+    const stopStats: any = {}
+    const hourlyRegistered: any = {}
+    const hourlyGuests: any = {}
     let total_promo_clicks = 0
     let total_shuttle_contacts = 0
     let total_biz_views = 0
 
-    // PRE-FILL all businesses so they always show even with 0 clicks
     if (allBusinesses) {
       for (const b of allBusinesses) {
         if (b.name) {
@@ -499,10 +500,8 @@ onMounted(async () => {
       }
     }
 
-    // PRE-FILL all coupons so they always show even with 0 clicks
     if (allCoupons) {
       for (const c of allCoupons) {
-        // Handle Supabase relation mapping (it might be array or object depending on generated types)
         const bizData: any = c.businesses
         const bizName = (Array.isArray(bizData) ? bizData[0]?.name : bizData?.name) || 'Desconocido'
         if (c.title) {
@@ -516,7 +515,6 @@ onMounted(async () => {
       }
     }
 
-    // PRE-FILL all shuttles so they always show even with 0 clicks
     if (allShuttles) {
       for (const s of allShuttles) {
         const name = s.company_name || s.vehicle_type || 'shuttle'
@@ -530,6 +528,9 @@ onMounted(async () => {
     
     for (const ev of safeRows) {
       const nameKey = ev.entity_name || ev.entity_id
+      const hour = new Date(ev.created_at).getHours()
+      if (ev.user_id) hourlyRegistered[hour] = (hourlyRegistered[hour] || 0) + 1
+      else hourlyGuests[hour] = (hourlyGuests[hour] || 0) + 1
 
       if (ev.entity_type === 'shuttle') {
         if (!shuttleStats[nameKey]) {
@@ -565,6 +566,19 @@ onMounted(async () => {
           bizStats[nameKey].promos++
           total_promo_clicks++
         }
+      } else if (ev.entity_type === 'other') {
+        // FIX: favorite_add/remove events for businesses are logged with entity_type 'other'
+        if (ev.event_name === 'favorite_add' && nameKey && bizStats[nameKey]) {
+          bizStats[nameKey].favs++
+        }
+
+      } else if (ev.entity_type === 'route') {
+        // FIX: Process schedule_viewed events into Routes chart
+        if (ev.event_name === 'schedule_viewed' && nameKey) {
+          if (!stopStats[nameKey]) stopStats[nameKey] = { views: 0 }
+          stopStats[nameKey].views++
+        }
+
       } else if (ev.entity_type === 'coupon') {
         // Los cupones se suman a la parte del negocio correspondiente
         const bizName = ev.properties?.business || nameKey
@@ -587,13 +601,21 @@ onMounted(async () => {
       }
     }
 
+    // FIX: Build top_stops from route views (sorted desc)
+    const top_stops = Object.entries(stopStats)
+      .map(([id, data]: any) => ({ id, count: data.views }))
+      .sort((a: any, b: any) => b.count - a.count)
+      .slice(0, 10)
+
     stats.value = {
       shuttles: shuttleStats,
+      routes: stopStats, // FIX: expose route data for routesChartData
       businesses: bizStats,
-      top_stops: [], 
+      top_stops,
       users: {
         registered_active: userCount || 0,
-        patterns: { registered: {}, guests: {} }
+        // FIX: use the populated hourly patterns
+        patterns: { registered: hourlyRegistered, guests: hourlyGuests }
       },
       summary: {
         total_shuttle_contacts,
