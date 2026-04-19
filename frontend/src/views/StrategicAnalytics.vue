@@ -38,6 +38,14 @@
         <span class="material-icons notranslate" translate="no">storefront</span>
         Inteligencia Comercial
       </button>
+      <button 
+        class="tab-btn" 
+        :class="{ active: activeTab === 'tourist_transport' }"
+        @click="activeTab = 'tourist_transport'"
+      >
+        <span class="material-icons notranslate" translate="no">directions_car</span>
+        Transporte Turístico y Taxis
+      </button>
     </div>
 
     <div v-if="loading" class="loading-state">
@@ -132,11 +140,27 @@
               </div>
             </section>
 
+            <!-- RENDIMIENTO SHUTTLES REMOVIDO DE AQUÍ -->
+          </div>
+          <aside class="side-info">
+            <div class="info-box accent">
+              <span class="material-icons notranslate" translate="no">local_shipping</span>
+              <h4>Optimización de Logística</h4>
+              <p>Identifique paradas saturadas para coordinar con los conductores de transporte público local.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- SECTION: TOURIST TRANSPORT & TAXIS -->
+      <div v-if="activeTab === 'tourist_transport'" class="tab-content animate-fade">
+        <div class="dashboard-layout">
+          <div class="main-content">
             <!-- RENDIMIENTO SHUTTLES -->
             <section class="analysis-section">
               <div class="section-header">
-                <span class="material-icons notranslate" translate="no">trending_up</span>
-                <h2>Tasa de Reservación (Shuttles)</h2>
+                <span class="material-icons notranslate" translate="no">airport_shuttle</span>
+                <h2>Interacciones y Rendimiento (Shuttles Turísticos)</h2>
               </div>
               <div class="data-table-wrapper">
                 <table class="data-table">
@@ -169,12 +193,49 @@
                 </table>
               </div>
             </section>
+
+            <!-- RENDIMIENTO TAXIS -->
+            <section class="analysis-section">
+              <div class="section-header">
+                <span class="material-icons notranslate" translate="no">local_taxi</span>
+                <h2>Contactos y Demanda de Taxis Locales</h2>
+              </div>
+              <div class="data-table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Taxista</th>
+                      <th>Llamadas (Demanda Directa)</th>
+                      <th>Favoritos (Fidelización)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(data, name) in stats.taxis" :key="name">
+                      <td class="id-cell">{{ name }}</td>
+                      <td>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                          <span class="material-icons notranslate" style="color:#cbd5e1; font-size:16px" translate="no">phone</span>
+                          {{ data.calls }}
+                        </div>
+                      </td>
+                      <td>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                          <span class="material-icons notranslate" style="color:#e91e63; font-size:16px" translate="no">favorite</span>
+                          {{ data.favs }}
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
+          
           <aside class="side-info">
             <div class="info-box accent">
-              <span class="material-icons notranslate" translate="no">local_shipping</span>
-              <h4>Optimización de Logística</h4>
-              <p>Identifique paradas saturadas para coordinar con los conductores. Las rutas con conversión mayor al 15% son candidatas para ser rutas 'Express'.</p>
+              <span class="material-icons notranslate" translate="no">directions_car</span>
+              <h4>Análisis de Turismo y Taxis</h4>
+              <p>Mide el interés de viaje en la región. Las rutas con conversión mayor al 15% indican una demanda fuerte de movilidad pagada. Monitorea los taxistas con más favoritos para destacar su exclusividad o certificar su servicio.</p>
             </div>
           </aside>
         </div>
@@ -490,13 +551,54 @@ const generateReport = async () => {
     cursorY += 6;
   });
 
+  // 4. TRANSPORTE TURÍSTICO Y TAXIS
+  cursorY += 10;
+  if (cursorY > 230) { doc.addPage(); cursorY = 20; }
+  doc.setTextColor(0, 0, 0);
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.text('4. TRANSPORTE TURÍSTICO Y TAXIS', 15, cursorY);
+  cursorY += 10;
+  
+  if (Object.keys(stats.value.shuttles || {}).length > 0) {
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Interacciones y Rendimiento (Shuttles Turísticos):', 15, cursorY);
+    cursorY += 8;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(50, 50, 50);
+    Object.entries(stats.value.shuttles || {}).forEach(([name, data]: any) => {
+      if (cursorY > 270) { doc.addPage(); cursorY = 20; }
+      doc.text(`- ${name}: Vistas: ${data.views} | WhatsApp: ${data.whatsapp} | Llamadas: ${data.calls} | Ratio de Conversión: ${calculateConversion(data.views, data.contacts)}%`, 20, cursorY);
+      cursorY += 6;
+    });
+    cursorY += 4;
+  }
+  
+  if (Object.keys(stats.value.taxis || {}).length > 0) {
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Contactos y Demanda de Taxis Locales:', 15, cursorY);
+    cursorY += 8;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(50, 50, 50);
+    Object.entries(stats.value.taxis || {}).forEach(([name, data]: any) => {
+      if (cursorY > 270) { doc.addPage(); cursorY = 20; }
+      doc.text(`- ${name}: Llamadas: ${data.calls} | Favoritos: ${data.favs}`, 20, cursorY);
+      cursorY += 6;
+    });
+  }
+
   // 5. INTELIGENCIA COMERCIAL
   cursorY += 10;
   if (cursorY > 250) { doc.addPage(); cursorY = 20; }
   doc.setTextColor(0, 0, 0);
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
-  doc.text('4. IMPACTO COMERCIAL (ALIADOS)', 15, cursorY);
+  doc.text('5. IMPACTO COMERCIAL (ALIADOS)', 15, cursorY);
   cursorY += 10;
   
   const standaloneActivities: any[] = [];
@@ -622,6 +724,7 @@ onMounted(async () => {
     ])
 
     const shuttleStats: any = {}
+    const taxiStats: any = {}
     const bizStats: any = {}
     const stopStats: any = {}
     const hourlyRegistered: any = {}
@@ -673,6 +776,15 @@ onMounted(async () => {
           if (ev.properties?.action === 'call') shuttleStats[nameKey].calls++
         }
         
+      } else if (ev.entity_type === 'taxi') {
+        if (!taxiStats[nameKey]) {
+          taxiStats[nameKey] = { calls: 0, favs: 0 }
+        }
+        if (ev.event_name === 'taxi_click' && ev.properties?.action === 'call') {
+          taxiStats[nameKey].calls++
+        } else if (ev.event_name === 'favorite_add') {
+          taxiStats[nameKey].favs++
+        }
       } else if (ev.entity_type === 'business') {
         const meta = bizMeta[ev.entity_id]
         const isActivity = meta?.record_type === 'activity'
@@ -718,6 +830,7 @@ onMounted(async () => {
 
     stats.value = {
       shuttles: shuttleStats,
+      taxis: taxiStats,
       routes: stopStats,
       businesses: bizStats,
       bizMeta,           // hierarchy metadata
