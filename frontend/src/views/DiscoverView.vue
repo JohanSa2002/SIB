@@ -14,18 +14,22 @@ const { t, locale } = useI18n()
 function bizName(b: Business) {
   return (locale.value === 'en' && b.name_en) ? b.name_en : b.name
 }
-const businesses  = ref<Business[]>([])
-const isLoading   = ref(false)
-const error       = ref<string | null>(null)
-const searchQuery = ref('')
+const businesses       = ref<Business[]>([])
+const isLoading        = ref(false)
+const error            = ref<string | null>(null)
+const searchQuery      = ref('')
 const selectedCategory = ref('Todas')
 const selectedDate     = ref('Hoy')
-const openDropdown     = ref<'category' | 'date' | null>(null)
 
 // Infinite Scroll
-const displayLimit = ref(12)
+const displayLimit   = ref(12)
 const observerTarget = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
+
+// Carousel
+const carouselIndex = ref(0)
+let carouselTimer: ReturnType<typeof setInterval> | null = null
+let touchStartX = 0
 
 // ── Categorías con emoji
 const CATEGORY_META: Record<string, { emoji: string; key: string }> = {
@@ -41,9 +45,9 @@ const CATEGORY_META: Record<string, { emoji: string; key: string }> = {
 
 // ── Opciones de fecha
 const DATE_OPTIONS = computed(() => [
-  { value: 'Hoy',    label: t('discover.dateFilter.today'), icon: 'today' },
-  { value: 'Semana', label: t('discover.dateFilter.week'),  icon: 'date_range' },
-  { value: 'Todas',  label: t('discover.dateFilter.all'),   icon: 'calendar_today' },
+  { value: 'Hoy',    label: t('discover.dateFilter.today') },
+  { value: 'Semana', label: t('discover.dateFilter.week') },
+  { value: 'Todas',  label: t('discover.dateFilter.all') },
 ])
 
 function catName(cat: string) {
@@ -55,80 +59,115 @@ function catEmoji(cat: string) {
   return CATEGORY_META[cat]?.emoji ?? '📍'
 }
 
-const dateLabel = computed(() =>
-  DATE_OPTIONS.value.find((o: { value: string; label: string; icon: string }) => o.value === selectedDate.value)?.label ?? t('discover.dateFilter.label')
-)
-
-function toggleDropdown(which: 'category' | 'date') {
-  openDropdown.value = openDropdown.value === which ? null : which
-}
-
 function selectCategory(cat: string) {
   selectedCategory.value = cat
-  openDropdown.value = null
 }
 
 function selectDate(val: string) {
   selectedDate.value = val
-  openDropdown.value = null
 }
 
-function handleDocClick(e: MouseEvent) {
-  const target = e.target as HTMLElement
-  if (!target.closest('.dropdown-wrap')) {
-    openDropdown.value = null
+// ── Carousel
+function advanceCarousel() {
+  if (featuredBusinesses.value.length > 1) {
+    carouselIndex.value = (carouselIndex.value + 1) % featuredBusinesses.value.length
   }
+}
+
+function goToSlide(i: number) {
+  carouselIndex.value = i
+  resetCarouselTimer()
+}
+
+function resetCarouselTimer() {
+  if (carouselTimer) clearInterval(carouselTimer)
+  carouselTimer = setInterval(advanceCarousel, 4000)
+}
+
+function onCarouselTouchStart(e: TouchEvent) {
+  touchStartX = e.touches[0]?.clientX ?? 0
+  if (carouselTimer) clearInterval(carouselTimer)
+}
+
+function onCarouselTouchEnd(e: TouchEvent) {
+  const dx = (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX
+  if (Math.abs(dx) > 50) {
+    const total = featuredBusinesses.value.length
+    carouselIndex.value = dx < 0
+      ? (carouselIndex.value + 1) % total
+      : (carouselIndex.value - 1 + total) % total
+  }
+  resetCarouselTimer()
+}
+
+// ── Urgency badges
+function getActivityUrgency(b: Business): { type: 'today' | 'soon' | 'new'; label: string } | null {
+  const now      = new Date()
+  const todayStr = now.toLocaleDateString('sv-SE')
+  const todayDay = now.getDay()
+
+  if (b.activity_type === 'weekly') {
+    if (b.recurrence_day === todayDay) return { type: 'today', label: 'HOY' }
+    return null
+  }
+
+  if (!b.start_date) return null
+
+  const end = b.end_date ?? b.start_date
+  if (b.start_date <= todayStr && end >= todayStr) return { type: 'today', label: 'HOY' }
+
+  if (b.start_date > todayStr) {
+    const startMs   = new Date(b.start_date + 'T00:00:00').getTime()
+    const todayMs   = new Date(todayStr    + 'T00:00:00').getTime()
+    const daysUntil = Math.round((startMs - todayMs) / 86400000)
+    if (daysUntil <= 7) return { type: 'soon', label: `${daysUntil}d` }
+  }
+
+  const createdAt = (b as any).created_at
+  if (createdAt) {
+    const daysSince = Math.round((Date.now() - new Date(createdAt).getTime()) / 86400000)
+    if (daysSince <= 7) return { type: 'new', label: 'NUEVO' }
+  }
+
+  return null
 }
 
 async function loadBusinesses(silent = false) {
-  if (!silent || businesses.value.length === 0) {
-    isLoading.value = true
-  }
+  if (!silent || businesses.value.length === 0) isLoading.value = true
   error.value = null
   try {
     businesses.value = await businessService.getActivities()
   } catch (e) {
     console.error('Error loading businesses:', e)
-    if (businesses.value.length === 0) {
-      error.value = t('discover.error')
-    }
+    if (businesses.value.length === 0) error.value = t('discover.error')
   } finally {
     isLoading.value = false
   }
 }
 
-function handleRefocus() {
-  loadBusinesses(true)
-}
+function handleRefocus() { loadBusinesses(true) }
 
 onMounted(() => {
   analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'Discover' })
   loadBusinesses()
   window.addEventListener('app-refocus', handleRefocus)
-  document.addEventListener('click', handleDocClick, true)
+  resetCarouselTimer()
 
   observer = new IntersectionObserver((entries) => {
-    if (entries[0]?.isIntersecting) {
-      displayLimit.value += 12
-    }
+    if (entries[0]?.isIntersecting) displayLimit.value += 12
   }, { rootMargin: '400px' })
 
-  if (observerTarget.value && observer) {
-    observer.observe(observerTarget.value)
-  }
+  if (observerTarget.value && observer) observer.observe(observerTarget.value)
 })
 
 onUnmounted(() => {
   window.removeEventListener('app-refocus', handleRefocus)
-  document.removeEventListener('click', handleDocClick, true)
-  if (observer) {
-    observer.disconnect()
-  }
+  if (observer) observer.disconnect()
+  if (carouselTimer) clearInterval(carouselTimer)
 })
 
-watch([selectedCategory, selectedDate, searchQuery], () => {
-  displayLimit.value = 12
-})
+watch([selectedCategory, selectedDate, searchQuery], () => { displayLimit.value = 12 })
+watch(() => featuredBusinesses.value.length, () => { carouselIndex.value = 0 })
 
 // ── Computados
 const categories = computed<string[]>(() => {
@@ -144,21 +183,18 @@ const DAYS_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'
 
 function matchesDate(b: Business): boolean {
   if (selectedDate.value === 'Todas') return true
-
-  const now = new Date()
-  const todayStr = now.toLocaleDateString('sv-SE') // Local YYYY-MM-DD
+  const now      = new Date()
+  const todayStr = now.toLocaleDateString('sv-SE')
   const todayDay = now.getDay()
-
   const notExpired = !b.end_date || b.end_date >= todayStr
 
   if (b.activity_type === 'weekly') {
     if (!notExpired) return false
     if (selectedDate.value === 'Hoy')    return b.recurrence_day === todayDay
-    if (selectedDate.value === 'Semana') return true // shows every week, still active
+    if (selectedDate.value === 'Semana') return true
     return true
   }
 
-  // 'once' (default)
   const actStart = b.start_date ?? null
   const actEnd   = b.end_date   ?? actStart
 
@@ -218,7 +254,7 @@ const filteredBusinesses = computed(() => {
 })
 
 const featuredBusinesses = computed(() =>
-  businesses.value.filter(b => b.is_featured).slice(0, 4)
+  businesses.value.filter(b => b.is_featured).slice(0, 6)
 )
 
 const gridBusinesses = computed(() => {
@@ -272,68 +308,33 @@ function resetFilters() {
       </div>
     </header>
 
-    <!-- ── FILTER DROPDOWNS ── -->
+    <!-- ── FILTER PILLS BAR ── -->
     <div class="filter-bar">
-      <!-- Category dropdown -->
-      <div class="dropdown-wrap">
+      <!-- Category pills — horizontal scroll -->
+      <div class="pills-row">
         <button
-          class="dropdown-btn"
-          :class="{ 'dropdown-btn--active': selectedCategory !== 'Todas' }"
-          @click="toggleDropdown('category')"
+          v-for="cat in categories"
+          :key="cat"
+          class="pill"
+          :class="{ 'pill--active': selectedCategory === cat }"
+          @click="selectCategory(cat)"
         >
-          <span class="dropdown-btn__emoji">{{ catEmoji(selectedCategory) }}</span>
-          <span class="dropdown-btn__label">{{ catName(selectedCategory) }}</span>
-          <span class="material-icons dropdown-btn__arrow notranslate" translate="no"
-            :class="{ 'dropdown-btn__arrow--open': openDropdown === 'category' }">
-            expand_more
-          </span>
+          <span class="pill__emoji">{{ catEmoji(cat) }}</span>
+          <span>{{ catName(cat) }}</span>
         </button>
-        <Transition name="dd">
-          <div v-if="openDropdown === 'category'" class="dropdown-menu">
-            <button
-              v-for="cat in categories"
-              :key="cat"
-              class="dropdown-item"
-              :class="{ 'dropdown-item--active': selectedCategory === cat }"
-              @click="selectCategory(cat)"
-            >
-              <span class="dropdown-item__emoji">{{ catEmoji(cat) }}</span>
-              <span>{{ catName(cat) }}</span>
-              <span v-if="selectedCategory === cat" class="material-icons dropdown-item__check notranslate" translate="no">check</span>
-            </button>
-          </div>
-        </Transition>
       </div>
 
-      <!-- Date dropdown -->
-      <div class="dropdown-wrap">
+      <!-- Date pills -->
+      <div class="date-pills-row">
         <button
-          class="dropdown-btn"
-          :class="{ 'dropdown-btn--active': selectedDate !== 'Todas' }"
-          @click="toggleDropdown('date')"
+          v-for="opt in DATE_OPTIONS"
+          :key="opt.value"
+          class="date-pill"
+          :class="{ 'date-pill--active': selectedDate === opt.value }"
+          @click="selectDate(opt.value)"
         >
-          <span class="material-icons dropdown-btn__icon notranslate" translate="no">event</span>
-          <span class="dropdown-btn__label">{{ dateLabel }}</span>
-          <span class="material-icons dropdown-btn__arrow notranslate" translate="no"
-            :class="{ 'dropdown-btn__arrow--open': openDropdown === 'date' }">
-            expand_more
-          </span>
+          {{ opt.label }}
         </button>
-        <Transition name="dd">
-          <div v-if="openDropdown === 'date'" class="dropdown-menu">
-            <button
-              v-for="opt in DATE_OPTIONS"
-              :key="opt.value"
-              class="dropdown-item"
-              :class="{ 'dropdown-item--active': selectedDate === opt.value }"
-              @click="selectDate(opt.value)"
-            >
-              <span class="material-icons dropdown-item__icon notranslate" translate="no">{{ opt.icon }}</span>
-              <span>{{ opt.label }}</span>
-              <span v-if="selectedDate === opt.value" class="material-icons dropdown-item__check notranslate" translate="no">check</span>
-            </button>
-          </div>
-        </Transition>
       </div>
     </div>
 
@@ -387,14 +388,20 @@ function resetFilters() {
           >
             <TransitionGroup name="fade" tag="div" class="biz-grid" v-if="filteredBusinesses.length > 0">
               <div
-                v-for="biz in gridBusinesses"
+                v-for="(biz, idx) in gridBusinesses"
                 :key="biz.id"
                 class="biz-card"
+                :style="{ '--i': idx % 12 }"
                 @click="handleExplore(biz)"
               >
                 <div class="biz-card__img-wrap">
                   <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="biz-card__img" />
                   <span class="biz-card__cat-badge">{{ catEmoji(biz.category || '') }}</span>
+                  <span
+                    v-if="getActivityUrgency(biz)"
+                    class="biz-card__urgency"
+                    :class="`biz-card__urgency--${getActivityUrgency(biz)!.type}`"
+                  >{{ getActivityUrgency(biz)!.label }}</span>
                 </div>
                 <div class="biz-card__info">
                   <p class="biz-card__name">{{ bizName(biz) }}</p>
@@ -430,35 +437,56 @@ function resetFilters() {
             :title="t('discover.auth.title')"
             :message="t('discover.auth.message')"
           >
-            <!-- ── FEATURED CAROUSEL ── -->
+            <!-- ── FEATURED CAROUSEL (swipeable) ── -->
             <div v-if="featuredBusinesses.length > 0" class="featured-section">
               <p class="section-label">{{ t('discover.sections.featured') }}</p>
-              <div class="feat-list">
+
+              <div
+                class="feat-carousel"
+                @touchstart="onCarouselTouchStart"
+                @touchend="onCarouselTouchEnd"
+              >
                 <div
-                  v-for="biz in featuredBusinesses"
-                  :key="biz.id"
-                  class="feat-card"
-                  @click="handleExplore(biz)"
+                  class="feat-track"
+                  :style="{ transform: `translateX(-${carouselIndex * 100}%)` }"
                 >
-                  <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="feat-card__img" />
-                  <div class="feat-card__premium-tag">
-                    <span class="material-icons notranslate" translate="no" style="font-size: 0.8rem;">workspace_premium</span>
-                    {{ t('common.premium') }}
+                  <div
+                    v-for="biz in featuredBusinesses"
+                    :key="biz.id"
+                    class="feat-card"
+                    @click="handleExplore(biz)"
+                  >
+                    <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="feat-card__img" />
+                    <div class="feat-card__premium-tag">
+                      <span class="material-icons notranslate" translate="no" style="font-size: 0.8rem;">workspace_premium</span>
+                      {{ t('common.premium') }}
+                    </div>
+                    <div class="feat-card__overlay">
+                      <span class="feat-card__badge">
+                        {{ catEmoji(biz.category || '') }} {{ catName(biz.category || '') }}
+                      </span>
+                      <p class="feat-card__name">{{ bizName(biz) }}</p>
+                      <p v-if="formatActivityTime(biz)" class="feat-card__area">
+                        <span class="material-icons notranslate" translate="no">schedule</span>
+                        {{ formatActivityTime(biz) }}
+                      </p>
+                      <p v-if="biz.area" class="feat-card__area">
+                        <span class="material-icons notranslate" translate="no">location_on</span>
+                        {{ biz.area }}
+                      </p>
+                    </div>
                   </div>
-                  <div class="feat-card__overlay">
-                    <span class="feat-card__badge">
-                      {{ catEmoji(biz.category || '') }} {{ catName(biz.category || '') }}
-                    </span>
-                    <p class="feat-card__name">{{ bizName(biz) }}</p>
-                    <p v-if="formatActivityTime(biz)" class="feat-card__area">
-                      <span class="material-icons notranslate" translate="no">schedule</span>
-                      {{ formatActivityTime(biz) }}
-                    </p>
-                    <p v-if="biz.area" class="feat-card__area">
-                      <span class="material-icons notranslate" translate="no">location_on</span>
-                      {{ biz.area }}
-                    </p>
-                  </div>
+                </div>
+
+                <!-- Dot indicators -->
+                <div v-if="featuredBusinesses.length > 1" class="carousel-dots">
+                  <button
+                    v-for="(_, i) in featuredBusinesses"
+                    :key="i"
+                    class="carousel-dot"
+                    :class="{ 'carousel-dot--active': i === carouselIndex }"
+                    @click.stop="goToSlide(i)"
+                  />
                 </div>
               </div>
             </div>
@@ -468,14 +496,20 @@ function resetFilters() {
               <p class="section-label">{{ t('discover.sections.allPlaces') }}</p>
               <TransitionGroup name="fade" tag="div" class="biz-grid">
                 <div
-                  v-for="biz in gridBusinesses"
+                  v-for="(biz, idx) in gridBusinesses"
                   :key="biz.id"
                   class="biz-card"
+                  :style="{ '--i': idx % 12 }"
                   @click="handleExplore(biz)"
                 >
                   <div class="biz-card__img-wrap">
                     <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="biz-card__img" />
                     <span class="biz-card__cat-badge">{{ catEmoji(biz.category || '') }}</span>
+                    <span
+                      v-if="getActivityUrgency(biz)"
+                      class="biz-card__urgency"
+                      :class="`biz-card__urgency--${getActivityUrgency(biz)!.type}`"
+                    >{{ getActivityUrgency(biz)!.label }}</span>
                   </div>
                   <div class="biz-card__info">
                     <p class="biz-card__name">{{ bizName(biz) }}</p>
@@ -583,121 +617,96 @@ function resetFilters() {
 }
 
 /* ─────────────────────────────
-   FILTER DROPDOWNS BAR
+   FILTER PILLS BAR
 ───────────────────────────── */
 .filter-bar {
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
-  padding: 0.625rem 1.25rem;
+  padding: 0.625rem 0 0;
   position: sticky;
   top: 0;
   z-index: 100;
   display: flex;
-  gap: 0.625rem;
+  flex-direction: column;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
-/* Dropdown wrapper — provides position context */
-.dropdown-wrap {
-  position: relative;
-  flex: 1;
-}
-
-/* Trigger button */
-.dropdown-btn {
-  width: 100%;
+/* Category pills row */
+.pills-row {
   display: flex;
+  gap: 0.5rem;
+  padding: 0 1.25rem 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pills-row::-webkit-scrollbar { display: none; }
+
+.pill {
+  display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.75rem;
+  gap: 0.3rem;
+  padding: 0.45rem 0.875rem;
   background: var(--bg-primary);
   border: 1.5px solid var(--border-color);
-  border-radius: 0.75rem;
+  border-radius: 99px;
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--text-secondary);
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.18s, color 0.18s, background 0.18s;
   white-space: nowrap;
-  overflow: hidden;
+  flex-shrink: 0;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.1s;
 }
-.dropdown-btn--active {
+.pill:active { transform: scale(0.92); }
+.pill--active {
+  background: var(--active-bg);
   border-color: var(--active-color);
   color: var(--active-color);
-  background: var(--active-bg);
 }
-.dropdown-btn:active { transform: scale(0.97); }
+.pill__emoji { font-size: 0.9375rem; line-height: 1; }
 
-.dropdown-btn__emoji { font-size: 1rem; line-height: 1; flex-shrink: 0; }
-.dropdown-btn__icon  { font-size: 1.05rem !important; flex-shrink: 0; }
-.dropdown-btn__label { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
-.dropdown-btn__arrow {
-  font-size: 1.1rem !important;
+/* Date pills row */
+.date-pills-row {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1.25rem 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.5rem;
+}
+.date-pills-row::-webkit-scrollbar { display: none; }
+
+.date-pill {
   flex-shrink: 0;
-  transition: transform 0.2s ease;
-  margin-left: auto;
-}
-.dropdown-btn__arrow--open { transform: rotate(180deg); }
-
-/* Dropdown menu panel */
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 100%;
-  background: var(--bg-secondary);
-  border: 1.5px solid var(--border-color);
-  border-radius: 1rem;
-  padding: 0.375rem;
-  z-index: 200;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-/* Individual option */
-.dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.625rem 0.75rem;
+  padding: 0.3rem 0.875rem;
   background: none;
-  border: none;
-  border-radius: 0.625rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border: 1.5px solid transparent;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
   color: var(--text-secondary);
   cursor: pointer;
   font-family: inherit;
-  text-align: left;
-  transition: background 0.15s, color 0.15s;
-  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
 }
-.dropdown-item:hover  { background: var(--hover-bg); color: var(--text-primary); }
-.dropdown-item--active {
+.date-pill:active { transform: scale(0.92); }
+.date-pill--active {
   background: var(--active-bg);
+  border-color: var(--active-color);
   color: var(--active-color);
 }
-
-.dropdown-item__emoji { font-size: 1rem; line-height: 1; }
-.dropdown-item__icon  { font-size: 1rem !important; }
-.dropdown-item__check { font-size: 1rem !important; margin-left: auto; }
-
-/* Dropdown open/close animation */
-.dd-enter-active { transition: opacity 0.15s ease, transform 0.15s ease; }
-.dd-leave-active { transition: opacity 0.1s ease, transform 0.1s ease; }
-.dd-enter-from, .dd-leave-to { opacity: 0; transform: translateY(-6px); }
 
 /* ─────────────────────────────
    SKELETON
 ───────────────────────────── */
 @keyframes shimmer {
   0%   { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+  100% { background-position:  400px 0; }
 }
 
 .shimmer {
@@ -715,40 +724,16 @@ function resetFilters() {
 .skel-wrap { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
 
 .skel-section-label {
-  width: 120px;
-  height: 14px;
-  border-radius: 6px;
-  margin-bottom: 0.25rem;
+  width: 120px; height: 14px; border-radius: 6px; margin-bottom: 0.25rem;
 }
 .skel-section-label--sm { margin-top: 0.5rem; }
 
-.skel-feat-row {
-  display: flex;
-  gap: 0.875rem;
-  overflow: hidden;
-}
-.skel-feat {
-  flex-shrink: 0;
-  width: 240px;
-  height: 148px;
-  border-radius: 1.125rem;
-}
+.skel-feat-row { display: flex; gap: 0.875rem; overflow: hidden; }
+.skel-feat { flex-shrink: 0; width: 240px; height: 148px; border-radius: 1.125rem; }
 
-.skel-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.875rem;
-}
-.skel-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.skel-img {
-  width: 100%;
-  aspect-ratio: 4/3;
-  border-radius: 1rem;
-}
+.skel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.875rem; }
+.skel-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.skel-img  { width: 100%; aspect-ratio: 4/3; border-radius: 1rem; }
 .skel-info { display: flex; flex-direction: column; gap: 0.375rem; padding: 0 0.125rem; }
 .skel-line { height: 12px; border-radius: 4px; }
 .skel-line--sm { width: 60%; }
@@ -774,33 +759,46 @@ function resetFilters() {
 }
 
 /* ─────────────────────────────
-   FEATURED CAROUSEL
+   FEATURED CAROUSEL (swipeable)
 ───────────────────────────── */
 .featured-section { margin-bottom: 1.75rem; }
 
-.feat-list {
+.feat-carousel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.feat-track {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
 }
 
 .feat-card {
   position: relative;
+  flex-shrink: 0;
   width: 100%;
-  height: 180px;
-  border-radius: 1.25rem;
-  overflow: hidden;
+  height: 200px;
   cursor: pointer;
   background: var(--card-bg);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s;
-  border: 1.5px solid rgba(254, 231, 21, 0.15);
+  overflow: hidden;
 }
-.feat-card:hover { 
-  transform: translateY(-4px) scale(1.02); 
-  border-color: rgba(254, 231, 21, 0.6);
-  box-shadow: 0 12px 32px rgba(0,0,0,0.4), 0 0 15px rgba(254, 231, 21, 0.2);
+
+.feat-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 12s linear;
 }
+.feat-carousel:hover .feat-card__img {
+  transform: scale(1.08);
+}
+
 .feat-card__premium-tag {
   position: absolute;
   top: 12px;
@@ -818,18 +816,6 @@ function resetFilters() {
   gap: 3px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   text-transform: uppercase;
-}
-.feat-card:active { transform: scale(0.97); }
-
-.feat-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 12s linear;
-}
-.feat-card:hover .feat-card__img {
-  transform: scale(1.15);
 }
 
 .feat-card__overlay {
@@ -895,6 +881,34 @@ function resetFilters() {
 }
 .feat-card__area .material-icons { font-size: 0.8rem !important; }
 
+/* Carousel dots */
+.carousel-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 3;
+}
+
+.carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.4);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.3s ease, background 0.3s ease;
+  flex-shrink: 0;
+}
+.carousel-dot--active {
+  width: 22px;
+  background: #fff;
+}
+
 /* ─────────────────────────────
    ALL PLACES GRID
 ───────────────────────────── */
@@ -904,6 +918,12 @@ function resetFilters() {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.875rem;
+}
+
+/* Stagger entrance animation */
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .biz-card {
@@ -916,6 +936,8 @@ function resetFilters() {
   flex-direction: column;
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  animation: card-enter 0.35s ease both;
+  animation-delay: calc(var(--i, 0) * 0.055s);
 }
 .biz-card:active {
   transform: scale(0.97);
@@ -950,6 +972,41 @@ function resetFilters() {
   line-height: 1;
   padding: 0.25rem 0.4rem;
   border: 1px solid rgba(255,255,255,0.12);
+}
+
+/* ── Urgency badges ── */
+.biz-card__urgency {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  font-size: 0.5625rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 6px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.biz-card__urgency--today {
+  background: #ef4444;
+  color: #fff;
+  animation: pulse-badge 2s ease-in-out infinite;
+}
+
+.biz-card__urgency--soon {
+  background: #f97316;
+  color: #fff;
+}
+
+.biz-card__urgency--new {
+  background: var(--active-color);
+  color: #101820;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.75; transform: scale(0.94); }
 }
 
 .biz-card__info {
@@ -1036,9 +1093,9 @@ function resetFilters() {
   padding: 3rem 1.25rem;
   text-align: center;
 }
-.empty-icon { font-size: 3.5rem; color: var(--text-secondary); opacity: 0.25; margin-bottom: 1rem; }
+.empty-icon  { font-size: 3.5rem; color: var(--text-secondary); opacity: 0.25; margin-bottom: 1rem; }
 .empty-title { font-size: 1.125rem; font-weight: 800; color: var(--text-primary); margin: 0 0 0.5rem; }
-.empty-sub { font-size: 0.875rem; color: var(--text-secondary); max-width: 260px; margin: 0; }
+.empty-sub   { font-size: 0.875rem; color: var(--text-secondary); max-width: 260px; margin: 0; }
 
 .cta-btn {
   display: inline-flex;
@@ -1062,6 +1119,6 @@ function resetFilters() {
 ───────────────────────────── */
 .fade-enter-active { transition: opacity 0.25s ease, transform 0.25s ease; }
 .fade-leave-active { transition: opacity 0.15s ease; }
-.fade-enter-from  { opacity: 0; transform: translateY(8px); }
-.fade-leave-to    { opacity: 0; }
+.fade-enter-from   { opacity: 0; transform: translateY(8px); }
+.fade-leave-to     { opacity: 0; }
 </style>

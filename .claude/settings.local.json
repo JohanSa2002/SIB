@@ -4,7 +4,12 @@
       "Bash(find /c/Users/2002s/Documents/sibu2.0 -name .cursorrules -o -name *.mdc)",
       "Bash(where.exe bun:*)",
       "Bash(git remote:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(~/.bun/bin/bun run *)",
+      "Bash(npx vue-tsc *)",
+      "Bash(make lint-frontend *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
