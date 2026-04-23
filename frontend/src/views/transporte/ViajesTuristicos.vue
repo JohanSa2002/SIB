@@ -7,7 +7,6 @@ import AuthGuard from '@/components/common/AuthGuard.vue'
 import AppImage from '@/components/AppImage.vue'
 import { analyticsService } from '@/services/analyticsService'
 import ShuttleSkeletonCard from '@/components/transporte/ShuttleSkeletonCard.vue'
-import TransportFilterSelect from '@/components/transporte/TransportFilterSelect.vue'
 
 const { t } = useI18n()
 const shuttleStore = useShuttleStore()
@@ -17,25 +16,31 @@ const shuttleCategoryFilter = ref('all')
 const shuttleTypeFilter = ref('all')
 
 const categoryOptions = computed(() => [
-  { value: 'all', label: t('shuttle.allAreas'), icon: 'grid_view' },
-  { value: 'local', label: t('shuttle.local'), icon: 'place' },
+  { value: 'all',             label: t('shuttle.allAreas'),        icon: 'grid_view' },
+  { value: 'local',           label: t('shuttle.local'),           icon: 'place' },
   { value: 'interprovincial', label: t('shuttle.interprovincial'), icon: 'route' },
 ])
 
 const typeOptions = computed(() => [
-  { value: 'all', label: t('common.all'), icon: 'swap_horiz' },
-  { value: 'one_way', label: t('shuttle.oneWay'), icon: 'arrow_forward' },
+  { value: 'all',        label: t('common.all'),        icon: 'swap_horiz' },
+  { value: 'one_way',    label: t('shuttle.oneWay'),    icon: 'arrow_forward' },
   { value: 'round_trip', label: t('shuttle.roundTrip'), icon: 'sync_alt' },
-  { value: 'both', label: t('shuttle.both'), icon: 'directions' },
+  { value: 'both',       label: t('shuttle.both'),      icon: 'directions' },
 ])
 
-const filteredShuttles = computed(() => {
-  return shuttleStore.shuttles.filter(shuttle => {
-    const matchesCategory = shuttleCategoryFilter.value === 'all' || shuttle.category === shuttleCategoryFilter.value
-    const matchesType = shuttleTypeFilter.value === 'all' || shuttle.trip_type === shuttleTypeFilter.value
-    return matchesCategory && matchesType
+const TRIP_TYPE_META: Record<string, { icon: string; label: string; cls: string }> = {
+  one_way:    { icon: 'arrow_forward', label: 'Ida',  cls: 'badge--one-way' },
+  round_trip: { icon: 'sync_alt',      label: 'A/R',  cls: 'badge--round'   },
+  both:       { icon: 'swap_horiz',    label: 'Flex', cls: 'badge--both'    },
+}
+
+const filteredShuttles = computed(() =>
+  shuttleStore.shuttles.filter(s => {
+    const cat  = shuttleCategoryFilter.value === 'all' || s.category === shuttleCategoryFilter.value
+    const type = shuttleTypeFilter.value      === 'all' || s.trip_type === shuttleTypeFilter.value
+    return cat && type
   })
-})
+)
 
 const hasActiveFilters = computed(() =>
   shuttleCategoryFilter.value !== 'all' || shuttleTypeFilter.value !== 'all'
@@ -46,134 +51,155 @@ function clearFilters() {
   shuttleTypeFilter.value = 'all'
 }
 
-const verDetalle = (shuttleId: string, shuttleName: string) => {
-  analyticsService.logEvent({
-    event_name: 'view_details',
-    entity_type: 'shuttle',
-    entity_id: shuttleId,
-    entity_name: shuttleName
-  })
-  router.push({ name: 'ShuttleDetalle', params: { id: shuttleId } })
+function verDetalle(id: string, name: string) {
+  analyticsService.logEvent({ event_name: 'view_details', entity_type: 'shuttle', entity_id: id, entity_name: name })
+  router.push({ name: 'ShuttleDetalle', params: { id } })
 }
 
-function fetchData() {
-  shuttleStore.loadShuttles()
-}
-
-function handleRefocus() {
-  shuttleStore.silentReload()
-}
+function handleRefocus() { shuttleStore.silentReload() }
 
 onMounted(async () => {
   analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'ViajesTuristicos' })
   window.addEventListener('app-refocus', handleRefocus)
-  if (shuttleStore.shuttles.length === 0) {
-    await fetchData()
-  }
+  if (shuttleStore.shuttles.length === 0) await shuttleStore.loadShuttles()
 })
 
-onUnmounted(() => {
-  window.removeEventListener('app-refocus', handleRefocus)
-})
+onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
 </script>
 
 <template>
   <div class="viajes-turisticos">
-    <!-- FILTERS -->
-    <div class="filters-wrap">
-      <TransportFilterSelect
-        v-model="shuttleCategoryFilter"
-        :options="categoryOptions"
-      />
-      <TransportFilterSelect
-        v-model="shuttleTypeFilter"
-        :options="typeOptions"
-      />
+
+    <!-- ── FILTER PILLS ── -->
+    <div class="filters-block">
+      <div class="pills-row">
+        <button
+          v-for="opt in categoryOptions"
+          :key="opt.value"
+          class="pill"
+          :class="{ 'pill--active': shuttleCategoryFilter === opt.value }"
+          @click="shuttleCategoryFilter = opt.value"
+        >
+          <span class="material-icons pill-icon notranslate" translate="no">{{ opt.icon }}</span>
+          <span>{{ opt.label }}</span>
+        </button>
+      </div>
+      <div class="pills-row pills-row--type">
+        <button
+          v-for="opt in typeOptions"
+          :key="opt.value"
+          class="pill pill--sm"
+          :class="{ 'pill--active': shuttleTypeFilter === opt.value }"
+          @click="shuttleTypeFilter = opt.value"
+        >
+          <span class="material-icons pill-icon notranslate" translate="no">{{ opt.icon }}</span>
+          <span>{{ opt.label }}</span>
+        </button>
+      </div>
     </div>
 
-    <!-- LOADING SKELETONS -->
-    <div v-if="shuttleStore.isLoading" class="shuttles-grid" aria-busy="true" aria-label="Cargando viajes...">
+    <!-- ── LOADING ── -->
+    <div v-if="shuttleStore.isLoading" class="shuttles-grid" aria-busy="true">
       <ShuttleSkeletonCard v-for="n in 4" :key="n" />
     </div>
 
-    <!-- ERROR -->
+    <!-- ── ERROR ── -->
     <div v-else-if="shuttleStore.error" class="state-container" role="alert">
-      <span class="material-icons notranslate state-icon state-icon--error" translate="no" aria-hidden="true">error_outline</span>
+      <span class="material-icons notranslate state-icon state-icon--error" translate="no">error_outline</span>
       <p>{{ shuttleStore.error }}</p>
       <button class="retry-btn" @click="shuttleStore.loadShuttles()">
-        <span class="material-icons notranslate" translate="no" aria-hidden="true">refresh</span>
+        <span class="material-icons notranslate" translate="no">refresh</span>
         {{ t('common.retry') }}
       </button>
     </div>
 
-    <!-- GRID -->
+    <!-- ── GRID ── -->
     <AuthGuard
       v-else
       :title="t('shuttle.auth.title') || 'Viajes Exclusivos'"
       :message="t('shuttle.auth.message') || 'Regístrate para reservar tus viajes, ver horarios detallados y tarifas de grupo.'"
     >
-      <div class="shuttles-grid" role="list" :aria-label="'Viajes disponibles'">
+      <div class="shuttles-grid" role="list">
         <article
-          v-for="shuttle in filteredShuttles"
+          v-for="(shuttle, idx) in filteredShuttles"
           :key="shuttle.id"
           v-memo="[shuttle.id]"
-          class="shuttle-card glass-effect"
+          class="shuttle-card"
+          :style="{ '--i': idx % 6 }"
           role="listitem"
           :aria-label="`${shuttle.origin} a ${shuttle.destination}${shuttle.company_name ? ', ' + shuttle.company_name : ''}`"
+          tabindex="0"
           @click="verDetalle(shuttle.id, shuttle.company_name || `${shuttle.origin}-${shuttle.destination}`)"
           @keydown.enter="verDetalle(shuttle.id, shuttle.company_name || `${shuttle.origin}-${shuttle.destination}`)"
-          tabindex="0"
         >
-          <!-- Image — desktop full, mobile strip -->
-          <div class="card-image-wrap" aria-hidden="true">
-            <AppImage
-              :src="shuttle.image_url"
-              type="shuttle"
-              imgClass="shuttle-img"
-              alt=""
-            />
-            <div class="company-tag" v-if="shuttle.company_name">
-              <span class="material-icons notranslate" translate="no" aria-hidden="true">business</span>
+          <!-- ── IMAGE ── -->
+          <div class="card-img-wrap" aria-hidden="true">
+            <AppImage :src="shuttle.image_url" type="shuttle" imgClass="card-img" alt="" />
+            <div class="card-img-gradient"></div>
+
+            <div v-if="shuttle.company_name" class="company-tag">
+              <span class="material-icons notranslate" translate="no" style="font-size:0.8rem">business</span>
               {{ shuttle.company_name }}
+            </div>
+
+            <div
+              v-if="TRIP_TYPE_META[shuttle.trip_type]"
+              class="trip-badge"
+              :class="TRIP_TYPE_META[shuttle.trip_type].cls"
+            >
+              <span class="material-icons notranslate" translate="no" style="font-size:0.7rem">{{ TRIP_TYPE_META[shuttle.trip_type].icon }}</span>
+              {{ TRIP_TYPE_META[shuttle.trip_type].label }}
             </div>
           </div>
 
+          <!-- ── BODY ── -->
           <div class="card-body">
-            <div class="route-header">
-              <span class="location-name">{{ shuttle.origin }}</span>
-              <span class="material-icons separator-icon notranslate" translate="no" aria-hidden="true">east</span>
-              <span class="location-name">{{ shuttle.destination }}</span>
+
+            <!-- Route visual: ● Origen ─── ⏱ ─── ● Destino -->
+            <div class="route-visual">
+              <div class="route-point">
+                <span class="route-dot"></span>
+                <span class="route-city">{{ shuttle.origin }}</span>
+              </div>
+              <div class="route-connector">
+                <div class="connector-line"></div>
+                <span v-if="shuttle.estimated_duration" class="duration-chip">
+                  <span class="material-icons notranslate" translate="no" style="font-size:0.625rem">schedule</span>
+                  {{ shuttle.estimated_duration }}
+                </span>
+                <div class="connector-line"></div>
+              </div>
+              <div class="route-point route-point--dest">
+                <span class="route-dot route-dot--dest"></span>
+                <span class="route-city">{{ shuttle.destination }}</span>
+              </div>
             </div>
 
-            <div class="card-meta">
-              <div class="meta-tag">
-                <span class="material-icons notranslate" translate="no" aria-hidden="true">directions_bus</span>
-                <span>{{ shuttle.vehicle_type }}</span>
-              </div>
-              <div class="meta-tag" v-if="shuttle.estimated_duration">
-                <span class="material-icons notranslate" translate="no" aria-hidden="true">schedule</span>
-                <span>{{ shuttle.estimated_duration }}</span>
-              </div>
+            <!-- Vehicle type -->
+            <div class="vehicle-chip">
+              <span class="material-icons notranslate" translate="no" style="font-size:0.875rem;color:var(--active-color)">directions_bus</span>
+              {{ shuttle.vehicle_type }}
             </div>
 
+            <!-- Footer -->
             <div class="card-footer">
-              <div class="price-container">
+              <div class="price-block">
                 <span class="price-label">{{ t('shuttle.from') || 'Desde' }}</span>
-                <span class="price-val" :aria-label="`Precio desde $${shuttle.price_per_person}`">${{ shuttle.price_per_person }}</span>
+                <span class="price-val">${{ shuttle.price_per_person }}</span>
               </div>
-              <div class="view-details-btn" aria-hidden="true">
+              <div class="cta-circle" aria-hidden="true">
                 <span class="material-icons notranslate" translate="no">chevron_right</span>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- EMPTY STATE -->
+        <!-- ── EMPTY ── -->
         <div v-if="filteredShuttles.length === 0" class="empty-state" role="status">
-          <span class="material-icons notranslate empty-icon" translate="no" aria-hidden="true">directions_bus_filled</span>
+          <span class="material-icons notranslate empty-icon" translate="no">directions_bus_filled</span>
           <p class="empty-title">{{ t('shuttle.noShuttles') }}</p>
           <button v-if="hasActiveFilters" class="clear-filters-btn" @click="clearFilters">
-            <span class="material-icons notranslate" translate="no" aria-hidden="true">filter_alt_off</span>
+            <span class="material-icons notranslate" translate="no">filter_alt_off</span>
             {{ t('common.clear') }}
           </button>
         </div>
@@ -183,233 +209,295 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.viajes-turisticos {
-  padding-bottom: 2rem;
-}
+.viajes-turisticos { padding-bottom: 2rem; }
 
-/* FILTERS */
-.filters-wrap {
-  padding: 0 1rem 0.75rem;
+/* ── PILLS ── */
+.filters-block {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.625rem 0 0;
   display: flex;
-  flex-direction: row;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-direction: column;
 }
 
-/* GRID — single column on mobile, 2-col on tablet, 3-col on desktop */
+.pills-row {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 1rem 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pills-row::-webkit-scrollbar { display: none; }
+.pills-row--type {
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.875rem;
+  background: var(--bg-primary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.1s;
+}
+.pill--sm { padding: 0.35rem 0.75rem; font-size: 0.75rem; }
+.pill-icon { font-size: 0.9375rem !important; line-height: 1; }
+.pill:active { transform: scale(0.92); }
+.pill--active {
+  background: var(--active-bg);
+  border-color: var(--active-color);
+  color: var(--active-color);
+}
+
+/* ── GRID ── */
 .shuttles-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
-  padding: 0.5rem 1rem 1.5rem;
+  padding: 1rem 1rem 1.5rem;
 }
-
-@media (min-width: 640px) {
-  .shuttles-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-  }
+@media (min-width: 480px) {
+  .shuttles-grid { grid-template-columns: repeat(2, 1fr); gap: 1.125rem; }
 }
-
 @media (min-width: 1024px) {
-  .shuttles-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
+  .shuttles-grid { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 }
 
-/* CARD — horizontal on mobile, vertical on tablet+ */
+/* ── CARD ── */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .shuttle-card {
   border-radius: 1.25rem;
   overflow: hidden;
   border: 1px solid var(--border-color);
   background: var(--card-bg);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   cursor: pointer;
-  /* Horizontal layout on mobile */
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  animation: card-in 0.35s ease both;
+  animation-delay: calc(var(--i, 0) * 0.07s);
 }
-
 .shuttle-card:focus-visible {
   outline: 2px solid var(--active-color);
   outline-offset: 2px;
 }
-
-@media (min-width: 480px) {
-  /* Vertical card layout on larger screens */
-  .shuttle-card {
-    flex-direction: column;
-  }
-}
-
 @media (hover: hover) {
   .shuttle-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     border-color: var(--active-color);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.22), 0 0 0 1px var(--active-color);
   }
-
-  .shuttle-card:hover .view-details-btn {
+  .shuttle-card:hover .cta-circle {
     background: var(--active-color);
     color: #101820;
     border-color: var(--active-color);
     transform: rotate(-45deg);
   }
+  .shuttle-card:hover .card-img { transform: scale(1.06); }
 }
 
-/* Image: small strip on mobile, full-width on larger */
-.card-image-wrap {
+/* ── IMAGE ── */
+.card-img-wrap {
   position: relative;
-  width: 100px;
-  min-height: 120px;
-  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 3/2;
+  overflow: hidden;
 }
-
-@media (min-width: 480px) {
-  .card-image-wrap {
-    width: 100%;
-    min-height: unset;
-    height: 170px;
-  }
-}
-
-.shuttle-img {
+.card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 8s linear;
+}
+.card-img-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.5) 100%);
 }
 
 .company-tag {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0,0,0,0.65);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   padding: 0.25rem 0.625rem;
   border-radius: 0.625rem;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   display: flex;
   align-items: center;
-  gap: 0.375rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  /* Hide on mobile to save space */
-  display: none;
+  gap: 0.3rem;
+  border: 1px solid rgba(255,255,255,0.18);
 }
 
-@media (min-width: 480px) {
-  .company-tag {
-    display: flex;
-  }
-}
-
-.card-body {
-  padding: 0.875rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  flex: 1;
-  min-width: 0;
-}
-
-@media (min-width: 480px) {
-  .card-body {
-    padding: 1.125rem;
-    gap: 0.875rem;
-  }
-}
-
-.route-header {
+.trip-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  gap: 3px;
+  text-transform: uppercase;
+}
+.badge--one-way  { background: #3b82f6; color: #fff; }
+.badge--round    { background: #10b981; color: #fff; }
+.badge--both     { background: var(--active-color); color: #101820; }
+
+/* ── BODY ── */
+.card-body {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
 }
 
-.location-name {
-  font-size: 0.9375rem;
+/* ── ROUTE VISUAL ── */
+.route-visual {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+}
+
+.route-point {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 0 0 auto;
+  max-width: 36%;
+  min-width: 0;
+}
+.route-point--dest { align-items: flex-end; }
+
+.route-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--active-color);
+  box-shadow: 0 0 0 3px rgba(254,231,21,0.2);
+  flex-shrink: 0;
+}
+.route-dot--dest {
+  background: var(--text-secondary);
+  box-shadow: none;
+}
+
+.route-city {
+  font-size: 0.8125rem;
   font-weight: 800;
   color: var(--text-primary);
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 80px;
+  white-space: nowrap;
+  max-width: 100%;
+  letter-spacing: -0.01em;
 }
 
-@media (min-width: 480px) {
-  .location-name {
-    font-size: 1.0625rem;
-    max-width: none;
-  }
+.route-connector {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 4px;
+  margin-bottom: 10px; /* align with dots */
 }
 
-.separator-icon {
-  color: var(--active-color);
-  font-size: 1.125rem;
+.connector-line {
+  flex: 1;
+  height: 1.5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--border-color) 0px,
+    var(--border-color) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.duration-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 99px;
+  padding: 2px 6px;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
-.card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.meta-tag {
-  display: flex;
+/* ── VEHICLE ── */
+.vehicle-chip {
+  display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  color: var(--text-secondary);
+  gap: 0.3rem;
   font-size: 0.75rem;
   font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.meta-tag .material-icons {
-  font-size: 1rem;
-  color: var(--active-color);
-}
-
+/* ── FOOTER ── */
 .card-footer {
   margin-top: auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 0.625rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--border-color);
 }
 
-.price-container {
-  display: flex;
-  flex-direction: column;
-}
-
+.price-block { display: flex; flex-direction: column; }
 .price-label {
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-secondary);
 }
-
 .price-val {
   font-size: 1.375rem;
   font-weight: 900;
   color: var(--active-color);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
-@media (min-width: 480px) {
-  .price-val {
-    font-size: 1.5rem;
-  }
-}
-
-.view-details-btn {
+.cta-circle {
   width: 40px;
   height: 40px;
   border-radius: 50%;
   background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -418,7 +506,7 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-/* STATES */
+/* ── STATES ── */
 .state-container {
   display: flex;
   flex-direction: column;
@@ -427,14 +515,8 @@ onUnmounted(() => {
   gap: 1rem;
   text-align: center;
 }
-
-.state-icon {
-  font-size: 3rem;
-}
-
-.state-icon--error {
-  color: #ef4444;
-}
+.state-icon { font-size: 3rem; }
+.state-icon--error { color: #ef4444; }
 
 .retry-btn {
   display: inline-flex;
@@ -449,11 +531,9 @@ onUnmounted(() => {
   cursor: pointer;
   transition: transform 0.15s ease;
   min-height: 44px;
+  font-family: inherit;
 }
-
-.retry-btn:active {
-  transform: scale(0.97);
-}
+.retry-btn:active { transform: scale(0.97); }
 
 .empty-state {
   grid-column: 1 / -1;
@@ -465,17 +545,8 @@ onUnmounted(() => {
   align-items: center;
   gap: 1rem;
 }
-
-.empty-icon {
-  font-size: 3.5rem;
-  opacity: 0.4;
-}
-
-.empty-title {
-  font-size: 1rem;
-  font-weight: 600;
-  margin: 0;
-}
+.empty-icon { font-size: 3.5rem; opacity: 0.4; }
+.empty-title { font-size: 1rem; font-weight: 600; margin: 0; }
 
 .clear-filters-btn {
   display: inline-flex;
@@ -491,18 +562,14 @@ onUnmounted(() => {
   cursor: pointer;
   transition: border-color 0.18s ease;
   min-height: 44px;
+  font-family: inherit;
 }
-
-.clear-filters-btn:hover {
-  border-color: var(--active-color);
-}
+.clear-filters-btn:hover { border-color: var(--active-color); }
 
 @media (prefers-reduced-motion: reduce) {
-  .shuttle-card,
-  .view-details-btn,
-  .retry-btn,
-  .clear-filters-btn {
+  .shuttle-card, .card-img, .cta-circle, .retry-btn, .clear-filters-btn {
     transition: none;
+    animation: none;
   }
 }
 </style>
