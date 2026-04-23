@@ -43,6 +43,33 @@ const CATEGORY_META: Record<string, { emoji: string; key: string }> = {
   'Naturaleza':         { emoji: '🌿', key: 'discover.categories.nature' },
 }
 
+// ── Color de acento por categoría (mismo sistema que BusinessDetailsView)
+const CAT_ACCENT: Record<string, string> = {
+  'Turismo':            '#38bdf8',
+  'Aventura':           '#fb923c',
+  'Gastronomía':        '#fb7185',
+  'Cultura':            '#c084fc',
+  'Bienestar':          '#34d399',
+  'Naturaleza':         '#4ade80',
+  'Actividades de Hoy': '#fcd34d',
+  'Restaurante':        '#f97316',
+  'Hotel':              '#60a5fa',
+  'Café':               '#d97706',
+  'Comercio':           '#a3e635',
+  'Bebidas':            '#818cf8',
+}
+
+// Light accent colors need dark text
+const CAT_ACCENT_LIGHT = new Set(['#fee715', '#fcd34d', '#4ade80', '#a3e635'])
+
+function catAccentColor(cat?: string | null): string {
+  return CAT_ACCENT[cat ?? ''] ?? '#fee715'
+}
+
+function catAccentTextColor(cat?: string | null): string {
+  return CAT_ACCENT_LIGHT.has(catAccentColor(cat)) ? '#101820' : '#fff'
+}
+
 // ── Opciones de fecha
 const DATE_OPTIONS = computed(() => [
   { value: 'Hoy',    label: t('discover.dateFilter.today') },
@@ -391,7 +418,7 @@ function resetFilters() {
                 v-for="(biz, idx) in gridBusinesses"
                 :key="biz.id"
                 class="biz-card"
-                :style="{ '--i': idx % 12 }"
+                :style="{ '--i': idx % 12, '--cat-accent': catAccentColor(biz.category) }"
                 @click="handleExplore(biz)"
               >
                 <div class="biz-card__img-wrap">
@@ -454,6 +481,7 @@ function resetFilters() {
                     v-for="biz in featuredBusinesses"
                     :key="biz.id"
                     class="feat-card"
+                    :style="{ '--cat-accent': catAccentColor(biz.category) }"
                     @click="handleExplore(biz)"
                   >
                     <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="feat-card__img" />
@@ -462,7 +490,7 @@ function resetFilters() {
                       {{ t('common.premium') }}
                     </div>
                     <div class="feat-card__overlay">
-                      <span class="feat-card__badge">
+                      <span class="feat-card__badge" :style="{ background: catAccentColor(biz.category), color: catAccentTextColor(biz.category) }">
                         {{ catEmoji(biz.category || '') }} {{ catName(biz.category || '') }}
                       </span>
                       <p class="feat-card__name">{{ bizName(biz) }}</p>
@@ -499,7 +527,7 @@ function resetFilters() {
                   v-for="(biz, idx) in gridBusinesses"
                   :key="biz.id"
                   class="biz-card"
-                  :style="{ '--i': idx % 12 }"
+                  :style="{ '--i': idx % 12, '--cat-accent': catAccentColor(biz.category) }"
                   @click="handleExplore(biz)"
                 >
                   <div class="biz-card__img-wrap">
@@ -907,6 +935,7 @@ function resetFilters() {
 .carousel-dot--active {
   width: 22px;
   background: #fff;
+  box-shadow: 0 0 6px rgba(255,255,255,0.6);
 }
 
 /* ─────────────────────────────
@@ -934,14 +963,37 @@ function resetFilters() {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  position: relative;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
   animation: card-enter 0.35s ease both;
   animation-delay: calc(var(--i, 0) * 0.055s);
 }
+
+/* Category color bottom strip */
+.biz-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--cat-accent, var(--active-color));
+  opacity: 0.45;
+  border-radius: 0 0 1.125rem 1.125rem;
+  transition: opacity 0.22s ease;
+}
+
+.biz-card:hover {
+  border-color: var(--cat-accent, var(--active-color));
+  box-shadow: 0 8px 28px rgba(0,0,0,0.2), 0 0 0 1px var(--cat-accent, var(--active-color));
+  transform: translateY(-2px);
+}
+.biz-card:hover::after { opacity: 1; }
+
 .biz-card:active {
   transform: scale(0.97);
-  border-color: var(--active-color);
+  border-color: var(--cat-accent, var(--active-color));
 }
 
 .biz-card__img-wrap {

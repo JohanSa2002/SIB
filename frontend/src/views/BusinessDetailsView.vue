@@ -207,6 +207,33 @@ const parentBizName = computed(() =>
 const hasSocials = computed(() =>
   !!(business.value?.whatsapp || business.value?.instagram || business.value?.facebook || business.value?.latitude || business.value?.supplier_name || business.value?.supplier_description)
 )
+
+// ── Category identity system
+const CATEGORY_THEME: Record<string, { color: string; rgb: string; tagline: string; icon: string; textColor: string }> = {
+  'Turismo':            { color: '#38bdf8', rgb: '56,189,248',  tagline: 'Explora lo auténtico',    icon: 'landscape',        textColor: '#0c1a24' },
+  'Aventura':           { color: '#fb923c', rgb: '251,146,60',  tagline: 'Vive la adrenalina',      icon: 'terrain',          textColor: '#1c0a00' },
+  'Gastronomía':        { color: '#fb7185', rgb: '251,113,133', tagline: 'Sabores que enamoran',    icon: 'restaurant',       textColor: '#1c0409' },
+  'Cultura':            { color: '#c084fc', rgb: '192,132,252', tagline: 'Arte, historia y vida',   icon: 'theater_comedy',   textColor: '#0f0a1a' },
+  'Bienestar':          { color: '#34d399', rgb: '52,211,153',  tagline: 'Encuentra tu equilibrio', icon: 'self_improvement', textColor: '#011a10' },
+  'Naturaleza':         { color: '#4ade80', rgb: '74,222,128',  tagline: 'Conéctate con la tierra', icon: 'park',             textColor: '#011a06' },
+  'Actividades de Hoy': { color: '#fcd34d', rgb: '252,211,77', tagline: 'El plan de hoy',          icon: 'today',            textColor: '#1a1200' },
+  'Restaurante':        { color: '#f97316', rgb: '249,115,22',  tagline: 'Sabor y buen ambiente',   icon: 'restaurant',       textColor: '#1c0800' },
+  'Hotel':              { color: '#60a5fa', rgb: '96,165,250',  tagline: 'Tu hogar lejos de casa',  icon: 'hotel',            textColor: '#071428' },
+  'Café':               { color: '#d97706', rgb: '217,119,6',   tagline: 'El ritual del buen café', icon: 'local_cafe',       textColor: '#1a1000' },
+  'Comercio':           { color: '#a3e635', rgb: '163,230,53',  tagline: 'Descubre lo local',       icon: 'store',            textColor: '#0a1400' },
+  'Bebidas':            { color: '#818cf8', rgb: '129,140,248', tagline: 'El sabor de la noche',    icon: 'local_bar',        textColor: '#08081a' },
+}
+
+const catTheme = computed(() => {
+  const cat = business.value?.category ?? ''
+  return CATEGORY_THEME[cat] ?? { color: '#fee715', rgb: '254,231,21', tagline: '', icon: 'place', textColor: '#101820' }
+})
+
+const catStyle = computed(() => ({
+  '--cat-color':    catTheme.value.color,
+  '--cat-rgb':      catTheme.value.rgb,
+  '--cat-text':     catTheme.value.textColor,
+}))
 </script>
 
 <template>
@@ -238,7 +265,7 @@ const hasSocials = computed(() =>
   </div>
 
   <!-- ── MAIN CONTENT ── -->
-  <div v-else-if="business" class="biz-page">
+  <div v-else-if="business" class="biz-page" :style="catStyle">
 
     <!-- ══════════════════════════════════════════ -->
     <!-- SECTION 1 · HERO                          -->
@@ -250,8 +277,14 @@ const hasSocials = computed(() =>
         :alt="business.name"
         imgClass="hero-img"
       />
-      <!-- Gradient overlay -->
-      <div class="hero-gradient"></div>
+      <!-- Gradient overlay — tinted with category color -->
+      <div class="hero-gradient" :style="{
+        background: `linear-gradient(to bottom,
+          rgba(0,0,0,0.15) 0%,
+          rgba(${catTheme.rgb},0.12) 35%,
+          rgba(0,0,0,0.72) 75%,
+          rgba(0,0,0,0.92) 100%)`
+      }"></div>
 
       <!-- Top controls -->
       <button class="hero-btn hero-back" @click="goBack" :aria-label="t('common.back')">
@@ -268,11 +301,12 @@ const hasSocials = computed(() =>
 
       <!-- Centered name + badge -->
       <div class="hero-body">
-        <span class="hero-cat">
-          <span class="material-icons hero-cat-icon notranslate" translate="no">{{ catIcon(business.category) }}</span>
+        <span class="hero-cat" :style="{ background: catTheme.color, color: catTheme.textColor }">
+          <span class="material-icons hero-cat-icon notranslate" translate="no">{{ catTheme.icon }}</span>
           {{ business.category }}
         </span>
         <h1 class="hero-name">{{ bizName }}</h1>
+        <p v-if="catTheme.tagline" class="hero-tagline">{{ catTheme.tagline }}</p>
       </div>
 
       <!-- Gold rule at bottom -->
@@ -588,7 +622,7 @@ const hasSocials = computed(() =>
 }
 
 .hero-btn:hover { background: rgba(0,0,0,0.65); }
-.hero-btn:focus-visible { outline: 2px solid #fee715; outline-offset: 2px; }
+.hero-btn:focus-visible { outline: 2px solid var(--cat-color, #fee715); outline-offset: 2px; }
 .hero-back { left: 18px; }
 .hero-back:hover { transform: translateX(-2px); }
 
@@ -617,8 +651,8 @@ const hasSocials = computed(() =>
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #fee715;
-  color: #101820;
+  background: var(--cat-color, #fee715);
+  color: var(--cat-text, #101820);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -626,6 +660,16 @@ const hasSocials = computed(() =>
   padding: 5px 14px;
   border-radius: 100px;
   margin-bottom: 10px;
+  box-shadow: 0 4px 16px rgba(var(--cat-rgb, 254,231,21), 0.35);
+}
+
+.hero-tagline {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.02em;
+  font-style: italic;
 }
 
 .hero-cat-icon {
@@ -647,8 +691,8 @@ const hasSocials = computed(() =>
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #fee715 40%, transparent);
-  opacity: 0.8;
+  background: linear-gradient(90deg, transparent, var(--cat-color, #fee715) 40%, transparent);
+  opacity: 0.9;
 }
 
 /* ═══════════════════════════════════════════════
@@ -686,11 +730,11 @@ const hasSocials = computed(() =>
   transition: border-color 0.2s, color 0.2s;
 }
 
-.pill:hover { border-color: #fee715; color: var(--text-primary); }
+.pill:hover { border-color: var(--cat-color, #fee715); color: var(--text-primary); }
 
 .pill-icon {
   font-size: 1rem;
-  color: #fee715;
+  color: var(--cat-color, #fee715);
 }
 
 .pill-text { color: var(--text-primary); }
@@ -717,9 +761,10 @@ const hasSocials = computed(() =>
   display: block;
   width: 4px;
   height: 22px;
-  background: #fee715;
+  background: var(--cat-color, #fee715);
   border-radius: 4px;
   flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(var(--cat-rgb, 254,231,21), 0.5);
 }
 
 .section-title {
@@ -786,7 +831,7 @@ const hasSocials = computed(() =>
 }
 
 .car-arrow:hover { background: rgba(0,0,0,0.75); }
-.car-arrow:focus-visible { outline: 2px solid #fee715; outline-offset: 2px; }
+.car-arrow:focus-visible { outline: 2px solid var(--cat-color, #fee715); outline-offset: 2px; }
 .car-arrow-left  { left: 8px; }
 .car-arrow-right { right: 8px; }
 
@@ -820,10 +865,10 @@ const hasSocials = computed(() =>
   inset: -10px;
 }
 
-.car-dot:focus-visible { outline: 2px solid #fee715; outline-offset: 4px; border-radius: 50%; }
+.car-dot:focus-visible { outline: 2px solid var(--cat-color, #fee715); outline-offset: 4px; border-radius: 50%; }
 
 .car-dot-active {
-  background: #fee715;
+  background: var(--cat-color, #fee715);
   transform: scale(1.3);
 }
 
@@ -872,7 +917,7 @@ const hasSocials = computed(() =>
 
 .social-btn:hover { transform: scale(1.04); }
 .social-btn:active { transform: scale(0.97); }
-.social-btn:focus-visible { outline: 2px solid #fee715; outline-offset: 2px; }
+.social-btn:focus-visible { outline: 2px solid var(--cat-color, #fee715); outline-offset: 2px; }
 
 .social-svg {
   width: 32px;
@@ -948,7 +993,8 @@ const hasSocials = computed(() =>
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: #fee715;
+  background: var(--cat-color, #fee715);
+  box-shadow: 0 2px 10px rgba(var(--cat-rgb, 254,231,21), 0.4);
 }
 
 .coupon-card:hover {
@@ -969,7 +1015,7 @@ const hasSocials = computed(() =>
   font-size: 2.8rem;
   font-weight: 900;
   line-height: 1;
-  color: #fee715;
+  color: var(--cat-color, #fee715);
 }
 
 .coupon-pct sup { font-size: 1.2rem; font-weight: 700; }
@@ -996,7 +1042,7 @@ const hasSocials = computed(() =>
   font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: 0.2em;
-  color: #fee715;
+  color: var(--cat-color, #fee715);
   opacity: 0.5;
 }
 
