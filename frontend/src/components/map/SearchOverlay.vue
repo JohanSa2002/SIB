@@ -1,5 +1,15 @@
 <template>
-  <div class="uber-search-container" :class="{ 'compact-mode': isCompact }">
+  <div class="uber-search-container" :class="{ 'compact-mode': isCompact, 'panel-open': showPanel }">
+    <!-- Full-screen backdrop: intercepts taps outside panel to close it -->
+    <Transition name="backdrop-fade">
+      <div 
+        v-if="showPanel" 
+        class="search-backdrop" 
+        @click.self="$emit('close')"
+        @touchmove.prevent
+      ></div>
+    </Transition>
+
     <!-- Floating Triggers -->
     <div v-if="!showPanel" class="triggers-row">
       <!-- Shrunk Trigger (Icon only) -->
@@ -28,7 +38,7 @@
 
     <!-- Uber-style Search Panel -->
     <Transition name="uber-slide">
-      <div v-if="showPanel" class="uber-search-panel">
+      <div v-if="showPanel" class="uber-search-panel" @touchmove.stop @click.stop>
         <div class="uber-search-header">
           <button class="back-btn" @click="$emit('close')">
             <span class="material-icons notranslate" translate="no">arrow_back</span>
@@ -119,8 +129,37 @@ const filteredRoutes = computed(() => {
   pointer-events: none;
 }
 
+/* When panel is open, the container itself doesn't need to capture events
+   but the backdrop (which is full-screen) and panel do */
+.uber-search-container.panel-open {
+  /* Container stays pass-through; backdrop & panel handle events */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
 .uber-search-container > * {
   pointer-events: auto;
+}
+
+/* Full-screen backdrop to block map interactions when panel is open */
+.search-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.backdrop-fade-enter-active,
+.backdrop-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.backdrop-fade-enter-from,
+.backdrop-fade-leave-to {
+  opacity: 0;
 }
 
 .uber-search-trigger {
@@ -171,13 +210,17 @@ const filteredRoutes = computed(() => {
 }
 
 .uber-search-panel {
+  position: relative;
+  z-index: 2; /* Above the backdrop */
   background: var(--header-bg);
   backdrop-filter: blur(20px);
   border-radius: 24px;
   padding: 24px;
   box-shadow: 0 20px 50px rgba(0,0,0,0.4);
   max-width: 500px;
-  margin: 0 auto;
+  margin: 90px auto 0; /* Offset from top since container is now full-screen */
+  pointer-events: auto;
+  touch-action: auto; /* Ensure touch events work inside panel */
 }
 
 .uber-search-header {
