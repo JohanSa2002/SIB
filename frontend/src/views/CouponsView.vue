@@ -6,6 +6,7 @@ import type { Coupon } from '@/types'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
+import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
 import { analyticsService } from '@/services/analyticsService'
 
 const { t } = useI18n()
@@ -141,7 +142,13 @@ function getCategoryIcon(category?: string | null) {
           @click="openCoupon(coupon)"
         >
           <div class="offer-image-wrapper">
-            <AppImage :src="coupon.image_url" :alt="coupon.title" type="coupon" imgClass="offer-img" />
+            <DelayedVideoMedia
+              :videoUrl="coupon.video_url"
+              :imageUrl="coupon.image_url"
+              type="coupon"
+              :alt="coupon.title"
+              imgClass="offer-img"
+            />
             <div class="status-badge" :class="{ 'tmr': coupon.title.toLowerCase().includes('mañana') || (coupon.description?.toLowerCase().includes('mañana') ?? false) }">
               <span class="material-icons notranslate" translate="no">schedule</span>
               {{ coupon.title.toLowerCase().includes('mañana') ? t('coupons.tomorrow') : t('coupons.active') }}
@@ -198,7 +205,13 @@ function getCategoryIcon(category?: string | null) {
         
         <div class="modal-scroll-body">
             <div class="modal-hero-image">
-                <AppImage :src="selectedCoupon.image_url" type="coupon" alt="Header Image" />
+                <DelayedVideoMedia
+                  :videoUrl="selectedCoupon.video_url"
+                  :imageUrl="selectedCoupon.image_url"
+                  type="coupon"
+                  alt="Header Image"
+                  imgClass="modal-hero-vid"
+                />
             </div>
             
             <div class="modal-info-section">
@@ -552,7 +565,8 @@ function getCategoryIcon(category?: string | null) {
     overflow-y: auto;
 }
 
-.modal-hero-image img {
+.modal-hero-image img,
+.modal-hero-vid {
     width: 100%;
     height: 220px;
     object-fit: cover;

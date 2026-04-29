@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -12,6 +12,9 @@ const showMessage = ref({ text: '', type: '' });
 
 const selectedFile = ref<File | null>(null);
 const selectedFileName = ref('');
+const selectedVideoFile = ref<File | null>(null);
+const selectedVideoName = ref('');
+const previewVideoUrl = ref('');
 
 // Form state
 const shuttleForm = ref({
@@ -29,6 +32,7 @@ const shuttleForm = ref({
   phone_number: '50712345678',
   english_speaking: true,
   image_url: '',
+  video_url: '',
   is_active: true
 });
 
@@ -50,6 +54,26 @@ function handleImageChange(event: Event) {
   }
 }
 
+function handleVideoChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    
+    // Simple duration check if possible (optional but recommended)
+    if (file.size > 15 * 1024 * 1024) {
+      showMessage.value = { text: 'El video excede los 15MB permitidos.', type: 'error' };
+      return;
+    }
+
+    selectedVideoFile.value = file;
+    selectedVideoName.value = file.name;
+    
+    // Preview logic
+    if (previewVideoUrl.value) URL.revokeObjectURL(previewVideoUrl.value);
+    previewVideoUrl.value = URL.createObjectURL(file);
+  }
+}
+
 async function saveShuttle() {
   isLoading.value = true;
   showMessage.value = { text: '', type: '' };
@@ -64,6 +88,16 @@ async function saveShuttle() {
       if (upErr) throw upErr;
       const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filename);
       image_url = urlData.publicUrl;
+    }
+
+    let video_url = shuttleForm.value.video_url;
+    if (selectedVideoFile.value) {
+      const ext = selectedVideoFile.value.name.split('.').pop();
+      const filename = `shuttles/videos/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, selectedVideoFile.value);
+      if (upErr) throw upErr;
+      const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filename);
+      video_url = urlData.publicUrl;
     }
 
     const payload = {
@@ -82,7 +116,8 @@ async function saveShuttle() {
       phone_number: shuttleForm.value.phone_number,
       english_speaking: shuttleForm.value.english_speaking,
       is_active: shuttleForm.value.is_active,
-      image_url: image_url || shuttleForm.value.image_url
+      image_url: image_url || shuttleForm.value.image_url,
+      video_url: video_url
     };
 
     const { error: insertError } = await supabase.from('shuttles').insert([payload]);
@@ -128,7 +163,7 @@ async function saveShuttle() {
               <input v-model="shuttleForm.company_name" type="text" placeholder="Ej: Chiriqui Transfers" />
             </div>
             <div class="input-box">
-              <label>{{ t('shuttles.transportImageLabel') }}</label>
+              <label>{{ t('shuttles.transportImageLabel') || 'Imagen del Transporte' }}</label>
               <div class="file-upload-wrapper">
                 <input type="file" @change="handleImageChange" accept="image/*" id="file-input" />
                 <label for="file-input" class="file-label">
@@ -136,6 +171,20 @@ async function saveShuttle() {
                   {{ selectedFileName || 'SELECCIONAR IMAGEN' }}
                 </label>
                 <p class="upload-hint">Recomendado: 1200x900px (4:3)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group grid-row">
+            <div class="input-box">
+              <label>{{ t('shuttles.videoClipLabel') }}</label>
+              <div class="file-upload-wrapper">
+                <input type="file" @change="handleVideoChange" accept="video/*" id="video-input" />
+                <label for="video-input" class="file-label video-label">
+                  <span class="material-icons notranslate" translate="no">videocam</span>
+                  {{ selectedVideoName || 'SELECCIONAR CLIP (10-15s)' }}
+                </label>
+                <p class="upload-hint">{{ t('shuttles.videoUploadHint') }}</p>
               </div>
             </div>
           </div>
@@ -243,7 +292,8 @@ async function saveShuttle() {
         <div class="preview-container">
           <!-- PREVIEW CARD -->
           <div class="shuttle-card-preview" :class="{ expanded: true }">
-            <img :src="previewImageUrl" class="shuttle-card-bg" @error="(e) => (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1449034446853-66c86144b0ad?q=80&w=2070&auto=format&fit=crop'" />
+            <video v-if="previewVideoUrl" :src="previewVideoUrl" class="shuttle-card-bg" autoplay loop muted playsinline></video>
+            <img v-else :src="previewImageUrl" class="shuttle-card-bg" @error="(e) => (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1449034446853-66c86144b0ad?q=80&w=2070&auto=format&fit=crop'" />
             <div class="shuttle-main-info">
               <div class="shuttle-header-mini">
                 <div class="company-badge">

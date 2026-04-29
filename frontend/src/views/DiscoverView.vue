@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { analyticsService } from '@/services/analyticsService'
 import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
+import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
 
 const router = useRouter()
 const { t, locale } = useI18n()
@@ -422,7 +423,13 @@ function resetFilters() {
                 @click="handleExplore(biz)"
               >
                 <div class="biz-card__img-wrap">
-                  <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="biz-card__img" />
+                  <DelayedVideoMedia
+                    :videoUrl="biz.video_url"
+                    :imageUrl="biz.image_url"
+                    type="business"
+                    :alt="biz.name"
+                    imgClass="biz-card__img"
+                  />
                   <span class="biz-card__cat-badge">{{ catEmoji(biz.category || '') }}</span>
                   <span
                     v-if="getActivityUrgency(biz)"
@@ -484,7 +491,13 @@ function resetFilters() {
                     :style="{ '--cat-accent': catAccentColor(biz.category) }"
                     @click="handleExplore(biz)"
                   >
-                    <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="feat-card__img" />
+                    <DelayedVideoMedia
+                      :videoUrl="biz.video_url"
+                      :imageUrl="biz.image_url"
+                      type="business"
+                      :alt="biz.name"
+                      imgClass="feat-card__img"
+                    />
                     <div class="feat-card__premium-tag">
                       <span class="material-icons notranslate" translate="no" style="font-size: 0.8rem;">workspace_premium</span>
                       {{ t('common.premium') }}
@@ -531,7 +544,13 @@ function resetFilters() {
                   @click="handleExplore(biz)"
                 >
                   <div class="biz-card__img-wrap">
-                    <AppImage :src="biz.image_url" type="business" :alt="biz.name" imgClass="biz-card__img" />
+                    <DelayedVideoMedia
+                      :videoUrl="biz.video_url"
+                      :imageUrl="biz.image_url"
+                      type="business"
+                      :alt="biz.name"
+                      imgClass="biz-card__img"
+                    />
                     <span class="biz-card__cat-badge">{{ catEmoji(biz.category || '') }}</span>
                     <span
                       v-if="getActivityUrgency(biz)"

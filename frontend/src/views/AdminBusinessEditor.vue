@@ -31,6 +31,9 @@ const parentOptions = ref<any[]>([]);
 
 const selectedFile = ref<File | null>(null);
 const selectedFileName = ref('');
+const selectedVideoFile = ref<File | null>(null);
+const selectedVideoName = ref('');
+const previewVideoUrl = ref('');
 
 // Gallery de imágenes
 const galleryFiles = ref<File[]>([]); // archivos nuevos seleccionados
@@ -53,6 +56,7 @@ const businessForm = ref<Partial<Business>>({
   schedule: '',
   whatsapp: '',
   facebook: '',
+  video_url: '',
   supplier_name: '',
   supplier_description: '',
   supplier_description_en: '',
@@ -86,6 +90,9 @@ onMounted(async () => {
             if (data.image_url) {
                 previewImageUrl.value = data.image_url;
             }
+            if (data.video_url) {
+                previewVideoUrl.value = data.video_url;
+            }
             // Cargar URLs existentes de galeria como previews
             if (data.gallery_images?.length) {
                 galleryPreviews.value = [...data.gallery_images];
@@ -108,6 +115,23 @@ function handleImageChange(event: Event) {
     const reader = new FileReader();
     reader.onload = (e) => { previewImageUrl.value = e.target?.result as string; };
     reader.readAsDataURL(file);
+  }
+}
+
+function handleVideoChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    if (file.size > 15 * 1024 * 1024) {
+      showMessage.value = { text: 'El video excede los 15MB permitidos.', type: 'error' };
+      return;
+    }
+    selectedVideoFile.value = file;
+    selectedVideoName.value = file.name;
+    if (previewVideoUrl.value && previewVideoUrl.value.startsWith('blob:')) {
+      URL.revokeObjectURL(previewVideoUrl.value);
+    }
+    previewVideoUrl.value = URL.createObjectURL(file);
   }
 }
 
@@ -204,6 +228,10 @@ async function saveBusiness() {
       formData.append('image', compressedMain);
     }
 
+    if (selectedVideoFile.value) {
+      formData.append('video', selectedVideoFile.value);
+    }
+
     if (isEditing.value && businessForm.value.id) {
         await businessService.updateBusiness(businessForm.value.id, formData);
     } else {
@@ -289,11 +317,21 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
                   {{ selectedFileName || 'SELECCIONAR FOTO' }}
                 </label>
               </div>
-              <p style="font-size: 0.7rem; color: #94a3b8; margin-top: 8px;">
-                💡 <strong>Recomendación:</strong> Resolución de 800x600px (4:3) o similar para que encaje perfecto en las tarjetas principales. Peso máximo sugerido: 5MB.
-              </p>
+            </div>
+            <div class="input-box">
+              <label>Clip de Video (10-15s)</label>
+              <div class="file-upload-wrapper">
+                <input type="file" @change="handleVideoChange" accept="video/*" id="video-input">
+                <label for="video-input" class="file-label" style="background:rgba(254,231,21,0.05)!important; border-color:rgba(254,231,21,0.3)!important;">
+                  <span class="material-icons notranslate" translate="no">videocam</span>
+                  {{ selectedVideoName || 'SELECCIONAR VIDEO' }}
+                </label>
+              </div>
             </div>
           </div>
+          <p style="font-size: 0.7rem; color: #94a3b8; margin-top: 2px;">
+            💡 <strong>Recomendación:</strong> Imagen 800x600px. Video MP4/WebM máx 15MB.
+          </p>
 
           <div class="form-group grid-row">
             <div class="input-box">
@@ -561,7 +599,8 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               <!-- ── ACTIVITY PREVIEW ── -->
               <template v-if="businessForm.record_type === 'activity'">
                 <section class="hero">
-                  <img :src="previewImageUrl" class="hero-img" alt="Hero" />
+                  <video v-if="previewVideoUrl" :src="previewVideoUrl" class="hero-img" autoplay loop muted playsinline></video>
+                  <img v-else :src="previewImageUrl" class="hero-img" alt="Hero" />
                   <div class="hero-gradient"></div>
                   <div class="hero-body">
                     <span class="hero-cat">{{ catEmoji }} {{ businessForm.category }}</span>
@@ -620,7 +659,8 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
               <!-- ── BUSINESS PREVIEW ── -->
               <template v-else>
                 <section class="hero">
-                  <img :src="previewImageUrl" class="hero-img" alt="Hero" />
+                  <video v-if="previewVideoUrl" :src="previewVideoUrl" class="hero-img" autoplay loop muted playsinline></video>
+                  <img v-else :src="previewImageUrl" class="hero-img" alt="Hero" />
                   <div class="hero-gradient"></div>
                   <div class="hero-body">
                     <span class="hero-cat">{{ catEmoji }} {{ businessForm.category }}</span>

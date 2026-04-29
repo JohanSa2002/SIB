@@ -568,7 +568,9 @@
     "categoryLocal": "Evento Local / Interno",
     "categoryInterprovincial": "Interprovincial (Fuera de provincia)",
     "itineraryPlaceholder": "Añade detalles sobre el itinerario, paradas, o qué incluye el viaje...",
-    "deployedSuccess": "¡Viaje Turístico Desplegado!"
+    "deployedSuccess": "¡Viaje Turístico Desplegado!",
+    "videoClipLabel": "Clip de Video (10-15s)",
+    "videoUploadHint": "Formato: MP4, WebM. Máx 15MB. Duración recomendada: 10-15 seg."
   },
   "promoter": {
     "backToPanel": "← Volver al Panel",
@@ -605,6 +607,33 @@
     "errorSavingCoupon": "Error al guardar el cupón.",
     "errorUpdatingStatus": "Error al actualizar estado",
     "couponTitleRequired": "El título es obligatorio"
+  },
+  "shuttle": {
+    "allAreas": "Todas las áreas",
+    "local": "Local",
+    "interprovincial": "Interprovincial",
+    "oneWay": "Ida",
+    "roundTrip": "Vuelta",
+    "both": "Ambos",
+    "from": "Desde",
+    "noShuttles": "No hay shuttles disponibles",
+    "origin": "Origen",
+    "destination": "Destino",
+    "departureTimes": "Horarios de Salida",
+    "tripType": "Tipo de Viaje",
+    "languages": "Idiomas",
+    "pricePerPerson": "Precio por Persona",
+    "private": "Privado",
+    "bookingInfo": "Información de Reserva",
+    "contactOperator": "Contacta al operador para disponibilidad.",
+    "bookWhatsapp": "Reservar por WhatsApp",
+    "callOperator": "Llamar al Operador",
+    "errorLoading": "Error cargando detalle",
+    "detailTitle": "Detalle del Viaje",
+    "auth": {
+      "title": "Viajes Exclusivos",
+      "message": "Regístrate para reservar tus viajes, ver horarios detallados y tarifas de grupo."
+    }
   },
   "driver": {
     "editProfile": "Editar Perfil",

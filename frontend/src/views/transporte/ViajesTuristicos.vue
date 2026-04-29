@@ -7,6 +7,7 @@ import AuthGuard from '@/components/common/AuthGuard.vue'
 import AppImage from '@/components/AppImage.vue'
 import { analyticsService } from '@/services/analyticsService'
 import ShuttleSkeletonCard from '@/components/transporte/ShuttleSkeletonCard.vue'
+import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
 
 const { t } = useI18n()
 const shuttleStore = useShuttleStore()
@@ -132,9 +133,15 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
           @click="verDetalle(shuttle.id, shuttle.company_name || `${shuttle.origin}-${shuttle.destination}`)"
           @keydown.enter="verDetalle(shuttle.id, shuttle.company_name || `${shuttle.origin}-${shuttle.destination}`)"
         >
-          <!-- ── IMAGE ── -->
+          <!-- ── IMAGE / VIDEO ── -->
           <div class="card-img-wrap" aria-hidden="true">
-            <AppImage :src="shuttle.image_url" type="shuttle" imgClass="card-img" alt="" />
+            <DelayedVideoMedia
+              :videoUrl="shuttle.video_url"
+              :imageUrl="shuttle.image_url"
+              type="shuttle"
+              alt=""
+              imgClass="card-img"
+            />
             <div class="card-img-gradient"></div>
 
             <div v-if="shuttle.company_name" class="company-tag">

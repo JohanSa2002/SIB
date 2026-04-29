@@ -8,6 +8,7 @@ import FavoriteButton from '@/components/FavoriteButton.vue'
 import AppImage from '@/components/AppImage.vue'
 import { analyticsService } from '@/services/analyticsService'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
+import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
 
 import { useI18n } from 'vue-i18n'
 
@@ -271,8 +272,9 @@ const catStyle = computed(() => ({
     <!-- SECTION 1 · HERO                          -->
     <!-- ══════════════════════════════════════════ -->
     <section class="hero">
-      <AppImage
-        :src="business.image_url"
+      <DelayedVideoMedia
+        :videoUrl="business.video_url"
+        :imageUrl="business.image_url"
         type="business"
         :alt="business.name"
         imgClass="hero-img"
