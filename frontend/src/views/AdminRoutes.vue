@@ -392,7 +392,8 @@ async function confirmCreateRoute() {
             destination_city: newRouteForm.value.destination,
             status: 'ACTIVE',
             color: '#FEE715',
-            direction: 'outbound'
+            direction: 'outbound',
+            active_bus_tier: 'full'
         })
         routes.value = await routesService.getAllRoutes()
         isCreating.value = false

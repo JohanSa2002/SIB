@@ -12,7 +12,6 @@ const props = defineProps<{
 }>()
 
 const showingVideo = ref(false)
-const videoRef = ref<HTMLVideoElement | null>(null)
 let timeoutId: ReturnType<typeof setTimeout> | null = null
 let intersectionObserver: IntersectionObserver | null = null
 const containerRef = ref<HTMLElement | null>(null)
@@ -45,6 +44,7 @@ onMounted(() => {
   if (props.videoUrl && containerRef.value) {
     intersectionObserver = new IntersectionObserver((entries) => {
       const entry = entries[0]
+      if (!entry) return
       isVisible.value = entry.isIntersecting
       if (entry.isIntersecting) {
         startCycle()
@@ -78,7 +78,6 @@ watch(() => props.videoUrl, () => {
       <video
         v-if="showingVideo && videoUrl"
         key="video"
-        ref="videoRef"
         :src="videoUrl"
         :class="['media-layer', imgClass]"
         autoplay

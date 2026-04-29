@@ -5,7 +5,6 @@ import type { Business } from '@/types'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { analyticsService } from '@/services/analyticsService'
-import AppImage from '@/components/AppImage.vue'
 import AuthGuard from '@/components/common/AuthGuard.vue'
 import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
 
@@ -252,7 +251,7 @@ function formatActivityDate(b: Business): string {
 }
 
 function formatTime(t: string): string {
-  const [h, m] = t.split(':')
+  const [h = '0', m = '0'] = t.split(':')
   const hour = parseInt(h)
   const ampm = hour >= 12 ? 'pm' : 'am'
   const h12  = hour % 12 || 12

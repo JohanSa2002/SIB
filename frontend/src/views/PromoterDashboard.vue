@@ -127,7 +127,7 @@ const filteredShuttles = computed(() => {
 
 const filteredBusinesses = computed(() => {
   return businesses.value.filter(b => {
-    if (!BUSINESS_CATEGORIES.includes(b.category)) return false
+    if (!b.category || !BUSINESS_CATEGORIES.includes(b.category)) return false
     const matchesSearch = b.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
                           (b.address?.toLowerCase().includes(searchQuery.value.toLowerCase()) ?? false)
     const matchesCategory = categoryFilter.value === 'Todas' || b.category === categoryFilter.value
@@ -137,7 +137,7 @@ const filteredBusinesses = computed(() => {
 
 const filteredActivities = computed(() => {
   return businesses.value.filter(b => {
-    if (!ACTIVITY_CATEGORIES.includes(b.category)) return false
+    if (!b.category || !ACTIVITY_CATEGORIES.includes(b.category)) return false
     const matchesSearch = b.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
                           (b.address?.toLowerCase().includes(searchQuery.value.toLowerCase()) ?? false)
     const matchesCategory = categoryFilter.value === 'Todas' || b.category === categoryFilter.value

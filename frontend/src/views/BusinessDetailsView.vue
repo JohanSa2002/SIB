@@ -41,14 +41,6 @@ const galleryImages = computed(() => {
   return imgs
 })
 
-const CATEGORY_ICON: Record<string, string> = {
-  'Restaurante': 'restaurant', 'Hotel': 'hotel', 'Café': 'local_cafe',
-  'Comercio': 'store', 'Turismo': 'landscape', 'Bebidas': 'local_bar',
-}
-
-function catIcon(cat?: string | null) {
-  return cat ? (CATEGORY_ICON[cat] ?? 'place') : 'place'
-}
 
 async function fetchData() {
   const id = route.params.id as string
@@ -187,10 +179,10 @@ const quickInfoPills = computed(() => {
     pills.push({ icon: 'event', text: dateText })
   }
   if (business.value.start_time) {
-    const fmtT = (t: string) => { const [h,m] = t.split(':'); const hr = parseInt(h); return `${hr%12||12}:${m}${hr>=12?'pm':'am'}` }
+    const fmtT = (t: string) => { const [h = '0', m = '0'] = t.split(':'); const hr = parseInt(h); return `${hr%12||12}:${m}${hr>=12?'pm':'am'}` }
     const timeText = business.value.end_time
-      ? `${fmtT(business.value.start_time)} – ${fmtT(business.value.end_time)}`
-      : fmtT(business.value.start_time)
+      ? `${fmtT(business.value.start_time!)} – ${fmtT(business.value.end_time!)}`
+      : fmtT(business.value.start_time!)
     pills.push({ icon: 'schedule', text: timeText })
   }
   if (business.value.area)     pills.push({ icon: 'location_on', text: business.value.area })

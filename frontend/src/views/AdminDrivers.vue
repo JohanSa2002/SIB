@@ -201,7 +201,6 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { supabase } from '@/supabase'
 import AppImage from '@/components/AppImage.vue'
@@ -209,7 +208,6 @@ import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
 
 const { t } = useI18n()
-const router = useRouter()
 const isLoading = ref(false)
 const taxis = ref<any[]>([])
 

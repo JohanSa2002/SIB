@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useShuttleStore } from '@/stores/shuttle'
 import AuthGuard from '@/components/common/AuthGuard.vue'
-import AppImage from '@/components/AppImage.vue'
 import { analyticsService } from '@/services/analyticsService'
 import ShuttleSkeletonCard from '@/components/transporte/ShuttleSkeletonCard.vue'
 import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
@@ -152,10 +151,10 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
             <div
               v-if="TRIP_TYPE_META[shuttle.trip_type]"
               class="trip-badge"
-              :class="TRIP_TYPE_META[shuttle.trip_type].cls"
+              :class="TRIP_TYPE_META[shuttle.trip_type]?.cls"
             >
-              <span class="material-icons notranslate" translate="no" style="font-size:0.7rem">{{ TRIP_TYPE_META[shuttle.trip_type].icon }}</span>
-              {{ TRIP_TYPE_META[shuttle.trip_type].label }}
+              <span class="material-icons notranslate" translate="no" style="font-size:0.7rem">{{ TRIP_TYPE_META[shuttle.trip_type]?.icon }}</span>
+              {{ TRIP_TYPE_META[shuttle.trip_type]?.label }}
             </div>
           </div>
 

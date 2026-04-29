@@ -390,13 +390,6 @@ const groupedBusinesses = computed(() => {
     if (m.name) metaByName[m.name] = m
   }
 
-  // Identify parent businesses and orphan activities
-  const parentNames = new Set(
-    Object.values(meta)
-      .filter((m: any) => m.record_type === 'business')
-      .map((m: any) => m.name)
-  )
-
   // Build id→name lookup
   const idToName: Record<string, string> = {}
   for (const m of Object.values(meta)) {
@@ -706,8 +699,6 @@ const usageChartOptions = { responsive: true, maintainAspectRatio: false, plugin
 const routesChartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }, x: { ticks: { color: '#64748b' } } } };
 
 const calculateConversion = (views: number, actions: number) => (views > 0 ? ((actions / views) * 100).toFixed(1) : 0);
-const getHealthClass = (rate: any) => (parseFloat(rate) > 20 ? 'excellent' : parseFloat(rate) > 10 ? 'good' : 'low');
-const getHealthLabel = (rate: any) => (parseFloat(rate) > 20 ? 'Alta' : parseFloat(rate) > 10 ? 'Media' : 'Baja');
 
 onMounted(async () => {
   try {

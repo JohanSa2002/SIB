@@ -3,7 +3,6 @@ import { ref, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { businessService } from '@/services/businessService';
 import type { Business } from '@/types';
-import { useAuthStore } from '@/stores/auth';
 import imageCompression from 'browser-image-compression';
 
 async function compressImage(file: File) {
@@ -23,7 +22,6 @@ async function compressImage(file: File) {
 
 const router = useRouter();
 const route = useRoute();
-const authStore = useAuthStore();
 const isLoading = ref(false);
 const isEditing = ref(false);
 const showMessage = ref({ text: '', type: '' as 'success' | 'error' | '' });
