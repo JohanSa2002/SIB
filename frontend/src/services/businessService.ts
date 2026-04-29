@@ -2,8 +2,8 @@
 import { supabase } from '@/supabase'
 import type { Business } from '@/types'
 
-const SELECT_FIELDS = 'id, record_type, name, name_en, address, phone, image_url, social_media, category, latitude, longitude, area, description, description_en, website, supplier_name, supplier_description, supplier_description_en, schedule, whatsapp, instagram, facebook, gallery_images, updated_at, is_featured, parent_business_id, activity_type, start_date, end_date, recurrence_day, start_time, end_time'
-
+const LIST_SELECT_FIELDS = 'id, record_type, name, name_en, address, phone, image_url, video_url, category, latitude, longitude, area, updated_at, is_featured, parent_business_id, activity_type, start_date, end_date, recurrence_day, start_time, end_time'
+const DETAIL_SELECT_FIELDS = 'id, record_type, name, name_en, address, phone, image_url, video_url, social_media, category, latitude, longitude, area, description, description_en, website, supplier_name, supplier_description, supplier_description_en, schedule, whatsapp, instagram, facebook, gallery_images, updated_at, is_featured, parent_business_id, activity_type, start_date, end_date, recurrence_day, start_time, end_time'
 export const businessService = {
     /** Helper to upload file to supabase storage */
     async uploadImage(file: File): Promise<string> {
@@ -20,7 +20,7 @@ export const businessService = {
 
     /** Get all records (businesses + activities) */
     async getAllBusinesses(): Promise<Business[]> {
-        const { data, error } = await supabase.from('businesses').select(SELECT_FIELDS)
+        const { data, error } = await supabase.from('businesses').select(LIST_SELECT_FIELDS)
         if (error) throw new Error(error.message)
         return data as Business[]
     },
@@ -33,7 +33,7 @@ export const businessService = {
         const today = new Date().toLocaleDateString('sv-SE') // Local YYYY-MM-DD
         const { data, error } = await supabase
             .from('businesses')
-            .select(SELECT_FIELDS)
+            .select(LIST_SELECT_FIELDS)
             .eq('record_type', 'activity')
             .or(
                 // weekly with no expiry OR weekly not yet expired
@@ -57,7 +57,7 @@ export const businessService = {
         const today = new Date().toLocaleDateString('sv-SE') // Local YYYY-MM-DD
         const { data, error } = await supabase
             .from('businesses')
-            .select(SELECT_FIELDS)
+            .select(LIST_SELECT_FIELDS)
             .eq('record_type', 'activity')
             .eq('parent_business_id', businessId)
             .or(
@@ -75,7 +75,7 @@ export const businessService = {
 
     /** Get a single business by ID */
     async getBusiness(id: string): Promise<Business> {
-        const { data, error } = await supabase.from('businesses').select(SELECT_FIELDS).eq('id', id).single()
+        const { data, error } = await supabase.from('businesses').select(DETAIL_SELECT_FIELDS).eq('id', id).single()
         if (error) throw new Error(error.message)
         return data as Business
     },
@@ -88,6 +88,10 @@ export const businessService = {
         businessData.forEach((value, key) => {
             if ((key === 'file' || key === 'image') && value instanceof File) {
                 fileUpload = value
+            } else if (key === 'video' && value instanceof File) {
+                // Handled separately in create/update if we want custom logic, 
+                // but let's just make it available
+                payload['video_file'] = value
             } else if (key === 'gallery_images' && typeof value === 'string') {
                 // Comes as JSON string from the form
                 try { payload[key] = JSON.parse(value) } catch { /* ignore */ }
@@ -114,8 +118,12 @@ export const businessService = {
         if (fileUpload) {
             payload.image_url = await this.uploadImage(fileUpload)
         }
+        if (payload.video_file) {
+            payload.video_url = await this.uploadImage(payload.video_file)
+            delete payload.video_file
+        }
 
-        const { data, error } = await supabase.from('businesses').insert([payload]).select(SELECT_FIELDS).single()
+        const { data, error } = await supabase.from('businesses').insert([payload]).select(DETAIL_SELECT_FIELDS).single()
         if (error) throw new Error(error.message)
         return data as Business
     },
@@ -127,8 +135,12 @@ export const businessService = {
         if (fileUpload) {
             payload.image_url = await this.uploadImage(fileUpload)
         }
+        if (payload.video_file) {
+            payload.video_url = await this.uploadImage(payload.video_file)
+            delete payload.video_file
+        }
 
-        const { data, error } = await supabase.from('businesses').update(payload).eq('id', id).select(SELECT_FIELDS).single()
+        const { data, error } = await supabase.from('businesses').update(payload).eq('id', id).select(DETAIL_SELECT_FIELDS).single()
         if (error) throw new Error(error.message)
         return data as Business
     },

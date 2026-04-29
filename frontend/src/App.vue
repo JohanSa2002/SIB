@@ -7,12 +7,6 @@ import { useThemeStore } from './stores/theme'
 import { useAuthStore } from './stores/auth'
 import { useFavoritesStore } from './stores/favorites'
 import { analyticsService } from '@/services/analyticsService'
-// 🔧 FIX: Importar stores para resetear isLoading al volver del background
-import { useScheduleStore } from './stores/schedule'
-import { useRouteStore } from './stores/route'
-import { useTaxiStore } from './stores/taxi'
-import { useShuttleStore } from './stores/shuttle'
-import { useCouponStore } from './stores/coupon'
 import { supabase } from '@/supabase'
 import { useGoogleMaps } from '@/composables/useGoogleMaps'
 // useFavoritesStore ya importado arriba (línea 8)
@@ -85,30 +79,11 @@ async function dispatchRefocus(reason: string) {
 }
 
 /**
- * 🔧 FIX CRÍTICO: Resetear todos los isLoading antes de refocus.
- *
- * Cuando se apaga/bloquea la pantalla, el OS puede congelar el JS thread.
- * En ese caso, los fetch en vuelo son abortados por el navegador y el bloque
- * `finally` puede no ejecutarse, dejando isLoading = true para siempre.
- *
- * Este reset garantiza que la UI no quede bloqueada con un spinner infinito
- * al volver de background, mostrando los datos que ya estaban cargados.
+ * 🔧 FIX ARQUITECTURA: Resetear todos los isLoading antes de refocus.
+ * Se despacha el evento para que el Plugin global de Pinia limpie los spinners.
  */
 function forceResetAllLoadingStates() {
-  try {
-    useScheduleStore().$patch({ isLoading: false })
-    useRouteStore().$patch({ isLoadingRoutes: false, isLoadingStops: false })
-    useTaxiStore().$patch({ isLoading: false })
-    useShuttleStore().$patch({ isLoading: false })
-    useCouponStore().$patch({ isLoading: false })
-    // Favorites: solo existe cuando hay usuario autenticado — el bug específico
-    if (authStore.isAuthenticated) {
-      useFavoritesStore().$patch({ isLoading: false })
-    }
-    console.log('SIB | ✅ Loading states reseteados tras regreso del background')
-  } catch (e) {
-    console.warn('SIB | No se pudo resetear loading states:', e)
-  }
+  window.dispatchEvent(new CustomEvent('app-reset-loading'))
 }
 
 async function handleVisibilityChange() {

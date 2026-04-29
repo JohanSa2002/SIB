@@ -6,17 +6,33 @@ import i18n from './i18n'
 import './style.css'
 import App from './App.vue'
 
-// Force unregister service workers to clear cache for now
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then((registrations) => {
-        for (const registration of registrations) {
-            registration.unregister();
-        }
-    });
-}
-
 const app = createApp(App)
 const pinia = createPinia()
+
+// Plugin de Higiene Global SIBU
+pinia.use(({ store }) => {
+    // Cada vez que un store es inicializado, se suscribe automáticamente
+    // al evento de reseteo del navegador cuando vuelve de background
+    if (typeof window !== 'undefined') {
+        window.addEventListener('app-reset-loading', () => {
+            const keysToReset = ['isLoading', 'isLoadingRoutes', 'isLoadingStops']
+            const patchObj: any = {}
+            let doPatch = false
+            keysToReset.forEach(k => {
+                // Solo apagamos los estados que existen y se quedaron en "true"
+                if (store.$state && k in store.$state && store.$state[k] === true) {
+                    patchObj[k] = false
+                    doPatch = true
+                }
+            })
+            if (doPatch) {
+                store.$patch(patchObj)
+                console.log(`SIB | ✅ Reseteado loading en el store: ${store.$id}`)
+            }
+        })
+    }
+})
+
 pinia.use(piniaPluginPersistedstate)
 
 app.use(pinia)

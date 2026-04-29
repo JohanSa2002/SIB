@@ -8,6 +8,8 @@ import { analyticsService } from '@/services/analyticsService'
 import { useI18n } from 'vue-i18n'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
 import FavoriteButton from '@/components/FavoriteButton.vue'
+import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
+import { useShuttleStore } from '@/stores/shuttle'
 
 const route  = useRoute()
 const router = useRouter()
@@ -16,15 +18,30 @@ const { t }  = useI18n()
 const shuttle  = ref<Shuttle | null>(null)
 const cargando = ref(true)
 const error    = ref<string | null>(null)
+const shuttleStore = useShuttleStore()
 
 onMounted(async () => {
   try {
-    cargando.value = true
     const shuttleId = route.params.id as string
+    
+    // 1. Carga optimista desde el Store (0s de demora para el usuario)
+    const cachedShuttle = shuttleStore.shuttles.find(s => s.id === shuttleId)
+    if (cachedShuttle) {
+      shuttle.value = cachedShuttle
+      cargando.value = false // Ya podemos mostrar la UI al instante
+    } else {
+      cargando.value = true // Si entra directo por URL, mostramos spinner
+    }
+
+    // 2. Traer data fresca en background silenciosamente (o si no había caché)
     const { data, error: sbError } = await supabase
       .from('shuttles').select('*').eq('id', shuttleId).single()
+      
     if (sbError) throw sbError
+    
+    // Actualización reactiva invisible
     shuttle.value = data
+    
     analyticsService.logEvent({
       event_name: 'view_details',
       entity_type: 'shuttle',
@@ -32,7 +49,9 @@ onMounted(async () => {
       entity_name: data.company_name || `${data.origin}-${data.destination}`
     })
   } catch (e: any) {
-    error.value = t('shuttle.errorLoading')
+    if (!shuttle.value) { // Solo mostramos error si falló y NO teníamos caché
+      error.value = t('shuttle.errorLoading')
+    }
     console.error('SIBU | Error cargando shuttle:', e)
   } finally {
     cargando.value = false
@@ -93,8 +112,9 @@ const getTripTypeLabel = (type: string) => {
 
       <!-- ══ HERO CON OVERLAY DE RUTA ══ -->
       <div class="hero-wrap">
-        <AppImage
-          :src="shuttle.image_url"
+        <DelayedVideoMedia
+          :videoUrl="shuttle.video_url"
+          :imageUrl="shuttle.image_url"
           type="shuttle"
           :alt="`Imagen de ${shuttle.company_name || 'shuttle'}`"
           imgClass="hero-img"
