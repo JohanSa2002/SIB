@@ -551,6 +551,8 @@
   "shuttles": {
     "companyNameLabel": "Company Name",
     "transportImageLabel": "Transport Image",
+    "videoClipLabel": "Video Clip (10-15s)",
+    "videoUploadHint": "Format: MP4, WebM. Max 15MB. Recommended length: 10-15 sec.",
     "originLabel": "Origin",
     "destinationLabel": "Destination",
     "vehicleTypeLabel": "Vehicle Type",

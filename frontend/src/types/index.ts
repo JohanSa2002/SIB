@@ -77,6 +77,7 @@ export interface Coupon {
     title: string
     description?: string | null
     image_url?: string | null
+    video_url?: string | null
     social_media?: string | null
     terms?: string | null
     discount_percentage?: number | null
@@ -97,6 +98,7 @@ export interface Business {
     address?: string | null
     phone?: string | null
     image_url?: string | null
+    video_url?: string | null
     social_media?: string | null
     category?: string | null
     latitude?: number | null
@@ -209,6 +211,7 @@ export interface Shuttle {
     phone_number?: string
     english_speaking?: boolean
     image_url?: string
+    video_url?: string | null
     category?: 'local' | 'interprovincial' | 'all'
     is_active: boolean
     created_at?: string

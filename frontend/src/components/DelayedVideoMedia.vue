@@ -77,23 +77,23 @@ watch(() => props.videoUrl, () => {
     <transition name="fade">
       <video
         v-if="showingVideo && videoUrl"
+        key="video"
         ref="videoRef"
         :src="videoUrl"
-        :class="imgClass"
+        :class="['media-layer', imgClass]"
         autoplay
         muted
         playsinline
         @ended="handleVideoEnded"
-        class="media-layer"
       ></video>
-      <AppImage
-        v-else
-        :src="imageUrl"
-        :type="type"
-        :alt="alt"
-        :imgClass="imgClass"
-        class="media-layer"
-      />
+      <div v-else key="image" class="media-layer">
+        <AppImage
+          :src="imageUrl"
+          :type="type"
+          :alt="alt"
+          :imgClass="imgClass"
+        />
+      </div>
     </transition>
   </div>
 </template>
