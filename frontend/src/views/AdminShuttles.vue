@@ -1,14 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, computed, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { supabase } from '@/supabase';
+import { shuttlesService } from '@/services/shuttlesService';
 
 const { t } = useI18n();
 
 const router = useRouter();
+const route = useRoute();
 const isLoading = ref(false);
 const showMessage = ref({ text: '', type: '' });
+
+const shuttleId = computed(() => route.params.id as string | undefined);
+const isEditing = computed(() => !!shuttleId.value);
 
 const selectedFile = ref<File | null>(null);
 const selectedFileName = ref('');
@@ -18,18 +23,18 @@ const previewVideoUrl = ref('');
 
 // Form state
 const shuttleForm = ref({
-  company_name: 'Chiriqui Transfers',
-  origin: 'Boquete',
-  destination: 'Santa Catalina',
-  vehicle_type: 'Mini Van Compartida',
+  company_name: '',
+  origin: '',
+  destination: '',
+  vehicle_type: '',
   category: 'local',
   description: '',
-  price_per_person: 35,
-  price_private_trip: 180,
-  estimated_duration: '4.5 horas',
-  departure_times: 'Todos los días 8:00 AM',
-  contact_whatsapp: '50712345678',
-  phone_number: '50712345678',
+  price_per_person: 0,
+  price_private_trip: 0,
+  estimated_duration: '',
+  departure_times: '',
+  contact_whatsapp: '',
+  phone_number: '',
   english_speaking: true,
   image_url: '',
   video_url: '',
@@ -37,6 +42,36 @@ const shuttleForm = ref({
 });
 
 const previewImageUrl = ref('https://images.unsplash.com/photo-1449034446853-66c86144b0ad?q=80&w=2070&auto=format&fit=crop');
+
+onMounted(async () => {
+  if (isEditing.value) {
+    try {
+      const shuttle = await shuttlesService.getShuttleById(shuttleId.value!)
+      shuttleForm.value = {
+        company_name: shuttle.company_name ?? '',
+        origin: shuttle.origin ?? '',
+        destination: shuttle.destination ?? '',
+        vehicle_type: shuttle.vehicle_type ?? '',
+        category: shuttle.category ?? 'local',
+        description: shuttle.description ?? '',
+        price_per_person: shuttle.price_per_person ?? 0,
+        price_private_trip: shuttle.price_private_trip ?? 0,
+        estimated_duration: shuttle.estimated_duration ?? '',
+        departure_times: shuttle.departure_times ?? '',
+        contact_whatsapp: shuttle.contact_whatsapp ?? '',
+        phone_number: shuttle.phone_number ?? '',
+        english_speaking: shuttle.english_speaking ?? true,
+        image_url: shuttle.image_url ?? '',
+        video_url: shuttle.video_url ?? '',
+        is_active: shuttle.is_active ?? true,
+      }
+      if (shuttle.image_url) previewImageUrl.value = shuttle.image_url
+      if (shuttle.video_url) previewVideoUrl.value = shuttle.video_url
+    } catch (e) {
+      showMessage.value = { text: 'Error al cargar el shuttle.', type: 'error' }
+    }
+  }
+});
 
 function handleImageChange(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -105,7 +140,7 @@ async function saveShuttle() {
       origin: shuttleForm.value.origin,
       destination: shuttleForm.value.destination,
       vehicle_type: shuttleForm.value.vehicle_type,
-      category: shuttleForm.value.category,
+      category: shuttleForm.value.category as 'local' | 'interprovincial' | 'all',
       description: shuttleForm.value.description,
       company_name: shuttleForm.value.company_name,
       price_per_person: shuttleForm.value.price_per_person,
@@ -120,14 +155,15 @@ async function saveShuttle() {
       video_url: video_url
     };
 
-    const { error: insertError } = await supabase.from('shuttles').insert([payload]);
-    
-    if (insertError) {
-      throw insertError;
+    if (isEditing.value) {
+      await shuttlesService.updateShuttle(shuttleId.value!, payload)
+    } else {
+      const { error: insertError } = await supabase.from('shuttles').insert([payload]);
+      if (insertError) throw insertError;
     }
 
-    showMessage.value = { text: t('shuttles.deployedSuccess'), type: 'success' };
-    setTimeout(() => router.push('/admin'), 2000);
+    showMessage.value = { text: isEditing.value ? 'Shuttle actualizado correctamente.' : t('shuttles.deployedSuccess'), type: 'success' };
+    setTimeout(() => router.push('/promoter#shuttles'), 2000);
   } catch (error: any) {
     console.error('Error saving shuttle:', error);
     const errorDetail = error.response?.data?.detail || 'Error en el despliegue del sistema.';
@@ -141,11 +177,11 @@ async function saveShuttle() {
 <template>
   <div class="admin-shuttles-view">
     <div class="nexus-admin-header">
-      <button class="back-btn" @click="router.push('/admin')">
+      <button class="back-btn" @click="router.push('/promoter#shuttles')">
         <span class="material-icons notranslate" translate="no">arrow_back</span>
       </button>
-      <h1>Generador de Shuttles Turísticos</h1>
-      <div class="header-status">ID: SHUTTLE-MARK-I</div>
+      <h1>{{ isEditing ? 'Editar Shuttle Turístico' : 'Generador de Shuttles Turísticos' }}</h1>
+      <div class="header-status">{{ isEditing ? `ID: ${shuttleId}` : 'ID: SHUTTLE-MARK-I' }}</div>
     </div>
 
     <div class="admin-grid-layout">
@@ -274,8 +310,8 @@ async function saveShuttle() {
           </div>
 
           <button class="deploy-btn" :disabled="isLoading" @click="saveShuttle">
-            <span class="material-icons notranslate" translate="no">{{ isLoading ? 'sync' : 'rocket_launch' }}</span>
-            {{ isLoading ? 'PROCESANDO...' : 'PUBLICAR EN SIB' }}
+            <span class="material-icons notranslate" translate="no">{{ isLoading ? 'sync' : (isEditing ? 'save' : 'rocket_launch') }}</span>
+            {{ isLoading ? 'PROCESANDO...' : (isEditing ? 'GUARDAR CAMBIOS' : 'PUBLICAR EN SIB') }}
           </button>
           
           <p v-if="showMessage.text" :class="['message', showMessage.type]">{{ showMessage.text }}</p>

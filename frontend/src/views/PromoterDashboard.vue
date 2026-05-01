@@ -637,6 +637,9 @@ async function toggleCouponStatus(coupon: Coupon) {
               </td>
               <td class="text-center">
                 <div class="action-buttons justify-center">
+                  <button class="icon-btn edit" @click="localRouter.push(`/admin/shuttles/${shuttle.id}`)">
+                    <span class="material-icons notranslate" translate="no">edit</span>
+                  </button>
                   <button class="icon-btn delete" @click="deleteShuttle(shuttle.id)">
                     <span class="material-icons notranslate" translate="no">delete</span>
                   </button>

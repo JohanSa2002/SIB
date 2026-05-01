@@ -32,4 +32,11 @@ export const shuttlesService = {
         if (error) throw new Error(error.message)
         return data as Shuttle
     },
+
+    /** Update an existing shuttle */
+    async updateShuttle(id: string, payload: Partial<Shuttle>): Promise<Shuttle> {
+        const { data, error } = await supabase.from('shuttles').update(payload).eq('id', id).select().single()
+        if (error) throw new Error(error.message)
+        return data as Shuttle
+    },
 }
