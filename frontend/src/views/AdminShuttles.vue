@@ -224,6 +224,11 @@ async function saveShuttle() {
               </div>
             </div>
           </div>
+          <p style="font-size:0.7rem; color:#94a3b8; margin-top:-12px; margin-bottom:8px; line-height:1.6;">
+            💡 <strong>Recomendación de video:</strong>
+            Resolución <strong>1080×810 px</strong> (ratio 4:3) · MP4 H.264 · 10–15 seg · máx 15 MB · 30 fps.
+            Graba en <strong>horizontal</strong>, sin movimientos bruscos y sin audio (se reproduce silenciado).
+          </p>
 
           <div class="form-group grid-row">
             <div class="input-box">
