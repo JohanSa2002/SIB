@@ -365,13 +365,13 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
             </div>
           </div>
           
-          <div class="form-group checkbox-box" style="margin-top:-8px; margin-bottom:16px;">
+          <div v-if="businessForm.record_type === 'activity'" class="form-group checkbox-box" style="margin-top:-8px; margin-bottom:16px;">
              <label style="display:flex; align-items:center; cursor:pointer;" class="text-white">
                <input type="checkbox" v-model="businessForm.is_featured" style="margin-right: 8px; width: 18px; height: 18px;">
-               ⭐ {{ businessForm.record_type === 'business' ? 'Negocio' : 'Actividad' }} Destacado (Premium)
+               ⭐ Actividad Destacada (Premium)
              </label>
              <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; margin-left: 26px;">
-               Aparecerá como primera recomendación en la sección Discover y destacada en el mapa principal.
+               Aparecerá como primera recomendación en la sección Discover.
              </p>
           </div>
 

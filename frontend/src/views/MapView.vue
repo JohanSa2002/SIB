@@ -157,16 +157,14 @@ async function fetchData(isBackground = false) {
     businessService.getAllBusinesses().then(b => {
       const today = new Date().toLocaleDateString('sv-SE') // Local YYYY-MM-DD
       featuredActivities.value = b.filter(biz => {
-        if (!biz.is_featured) return false;
-        
+        if (!biz.is_featured || biz.record_type !== 'activity') return false;
+
         // Excluir actividades vencidas
-        if (biz.record_type === 'activity') {
-          if (biz.activity_type === 'weekly') {
-            if (biz.end_date && biz.end_date < today) return false;
-          } else {
-            if (biz.end_date && biz.end_date < today) return false;
-            if (!biz.end_date && biz.start_date && biz.start_date < today) return false;
-          }
+        if (biz.activity_type === 'weekly') {
+          if (biz.end_date && biz.end_date < today) return false;
+        } else {
+          if (biz.end_date && biz.end_date < today) return false;
+          if (!biz.end_date && biz.start_date && biz.start_date < today) return false;
         }
         return true;
       });

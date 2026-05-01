@@ -12,6 +12,7 @@ const props = defineProps<{
 }>()
 
 const showingVideo = ref(false)
+const hasPlayed = ref(false)
 let timeoutId: ReturnType<typeof setTimeout> | null = null
 let intersectionObserver: IntersectionObserver | null = null
 const containerRef = ref<HTMLElement | null>(null)
@@ -19,25 +20,23 @@ const isVisible = ref(false)
 
 function startCycle() {
   if (timeoutId) clearTimeout(timeoutId)
-  if (!props.videoUrl || !isVisible.value) {
+  if (!props.videoUrl || !isVisible.value || hasPlayed.value) {
     showingVideo.value = false
     return
   }
-  
-  // Show image initially
+
   showingVideo.value = false
-  
-  // Wait delayMs (default 2000), then show video
+
   timeoutId = setTimeout(() => {
-    if (isVisible.value) {
+    if (isVisible.value && !hasPlayed.value) {
       showingVideo.value = true
     }
   }, props.delayMs || 2000)
 }
 
 function handleVideoEnded() {
-  // Video finished, back to image, and restart cycle
-  startCycle()
+  hasPlayed.value = true
+  showingVideo.value = false
 }
 
 onMounted(() => {
