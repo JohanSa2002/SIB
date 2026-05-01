@@ -40,21 +40,19 @@ function handleVideoEnded() {
 }
 
 onMounted(() => {
-  if (props.videoUrl && containerRef.value) {
-    intersectionObserver = new IntersectionObserver((entries) => {
-      const entry = entries[0]
-      if (!entry) return
-      isVisible.value = entry.isIntersecting
-      if (entry.isIntersecting) {
-        startCycle()
-      } else {
-        if (timeoutId) clearTimeout(timeoutId)
-        showingVideo.value = false
-      }
-    }, { threshold: 0.1 })
-    
-    intersectionObserver.observe(containerRef.value)
-  }
+  if (!containerRef.value) return
+  intersectionObserver = new IntersectionObserver((entries) => {
+    const entry = entries[0]
+    if (!entry) return
+    isVisible.value = entry.isIntersecting
+    if (entry.isIntersecting) {
+      startCycle()
+    } else {
+      if (timeoutId) clearTimeout(timeoutId)
+      showingVideo.value = false
+    }
+  }, { threshold: 0.1 })
+  intersectionObserver.observe(containerRef.value)
 })
 
 onUnmounted(() => {
