@@ -26,10 +26,9 @@ const searchQuery = ref('')
 const categoryFilter = ref('Todas')
 
 const BUSINESS_CATEGORIES = ['Restaurante', 'Hotel', 'Café', 'Bebidas', 'Comercio']
-const ACTIVITY_CATEGORIES = ['Turismo', 'Actividades de Hoy']
 
 const categories = ['Todas', 'Restaurante', 'Hotel', 'Café', 'Bebidas', 'Comercio']
-const activityCategories = ['Todas', 'Turismo', 'Actividades de Hoy']
+const activityCategories = ['Todas', 'Turismo', 'Aventura', 'Gastronomía', 'Cultura', 'Bienestar', 'Naturaleza', 'Actividades de Hoy']
 
 // Modals
 const showModal = ref(false)
@@ -137,7 +136,7 @@ const filteredBusinesses = computed(() => {
 
 const filteredActivities = computed(() => {
   return businesses.value.filter(b => {
-    if (!b.category || !ACTIVITY_CATEGORIES.includes(b.category)) return false
+    if (b.record_type !== 'activity') return false
     const matchesSearch = b.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
                           (b.address?.toLowerCase().includes(searchQuery.value.toLowerCase()) ?? false)
     const matchesCategory = categoryFilter.value === 'Todas' || b.category === categoryFilter.value
