@@ -366,7 +366,7 @@ const getTripTypeLabel = (type: string) => {
   width: 100%;
   border-radius: 1.25rem;
   overflow: hidden;
-  aspect-ratio: 16/9;
+  aspect-ratio: 4/3;
 }
 
 .hero-img {
