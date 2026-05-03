@@ -273,7 +273,7 @@ const getTripTypeLabel = (type: string) => {
   min-height: 100dvh;
   background: var(--bg-primary);
   color: var(--text-primary);
-  padding-bottom: 6rem;
+  padding-bottom: 2rem;
 }
 
 /* ── STICKY HEADER ── */
