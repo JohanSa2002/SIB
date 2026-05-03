@@ -61,7 +61,7 @@ function handleRefocus() { shuttleStore.silentReload() }
 onMounted(async () => {
   analyticsService.logEvent({ event_name: 'screen_view', screen_name: 'ViajesTuristicos' })
   window.addEventListener('app-refocus', handleRefocus)
-  if (shuttleStore.shuttles.length === 0) await shuttleStore.loadShuttles()
+  await shuttleStore.loadShuttles()
 })
 
 onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))

@@ -615,12 +615,11 @@ function resetFilters() {
 .header-body { display: flex; flex-direction: column; gap: 0.125rem; }
 
 .disc-title {
-  font-size: 1.625rem;
+  font-size: 1.45rem;
   font-weight: 900;
   color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.03em;
-  text-wrap: balance;
 }
 
 .disc-sub {
