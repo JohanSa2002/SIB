@@ -123,7 +123,6 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
         <article
           v-for="(shuttle, idx) in filteredShuttles"
           :key="shuttle.id"
-          v-memo="[shuttle.id]"
           class="shuttle-card"
           :style="{ '--i': idx % 6 }"
           role="listitem"
@@ -228,8 +227,9 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
 
 .pills-row {
   display: flex;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0 1rem 0.5rem;
+  padding: 0 0.5rem 0.5rem;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;

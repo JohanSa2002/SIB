@@ -620,6 +620,7 @@ function resetFilters() {
   color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .disc-sub {
