@@ -102,7 +102,6 @@ const currentPromo = computed(() => {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
   color: #000;
   overflow: hidden;
-  transition: all 0.6s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -273,7 +272,7 @@ const currentPromo = computed(() => {
   border-radius: 50%;
   background: var(--border-color);
   cursor: pointer;
-  transition: all 0.25s;
+  transition: width 200ms ease, border-radius 200ms ease, background-color 200ms ease;
 }
 
 .sheet-dot--active {
@@ -283,10 +282,18 @@ const currentPromo = computed(() => {
 }
 
 /* Animations */
-.sheet-slide-enter-active, .sheet-slide-leave-active { transition: all 0.5s ease; }
+.sheet-slide-enter-active { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), opacity 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+.sheet-slide-leave-active { transition: transform 180ms ease-in, opacity 180ms ease-in; }
 .sheet-slide-enter-from, .sheet-slide-leave-to { transform: translate(-50%, 100%); opacity: 0; }
 
-.carousel-slide-enter-active, .carousel-slide-leave-active { transition: all 0.5s ease; }
+.carousel-slide-enter-active, .carousel-slide-leave-active { transition: transform 200ms ease-out, opacity 200ms ease-out; }
 .carousel-slide-enter-from { opacity: 0; transform: translateX(40px); }
 .carousel-slide-leave-to { opacity: 0; transform: translateX(-40px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-slide-enter-from, .sheet-slide-leave-to,
+  .carousel-slide-enter-from, .carousel-slide-leave-to {
+    transform: none;
+  }
+}
 </style>

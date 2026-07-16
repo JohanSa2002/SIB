@@ -191,9 +191,11 @@ onUnmounted(() => {
 
   <MainLayout v-if="!isSplashScreen && !isAuthScreen && !isLandingPage">
     <RouterView v-slot="{ Component }">
-      <KeepAlive include="PromoterDashboard">
-        <component :is="Component" />
-      </KeepAlive>
+      <Transition name="page" mode="out-in">
+        <KeepAlive include="PromoterDashboard">
+          <component :is="Component" />
+        </KeepAlive>
+      </Transition>
     </RouterView>
   </MainLayout>
   <RouterView v-else />
@@ -206,7 +208,6 @@ onUnmounted(() => {
   /* Common Variables */
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --transition-speed: 0.4s;
   --font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
 }
 
@@ -312,8 +313,10 @@ body {
   transition: transform 0.2s;
 }
 
-.pwa-update-toast button:hover {
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .pwa-update-toast button:hover {
+    transform: scale(1.05);
+  }
 }
 
 @keyframes slideInUp {
@@ -352,6 +355,13 @@ body {
   transform: translateY(-10px);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 5px;
 }
@@ -362,8 +372,10 @@ body {
   background: var(--border-color);
   border-radius: 10px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--active-color);
+  }
 }
 
 /* Reconnect overlay */

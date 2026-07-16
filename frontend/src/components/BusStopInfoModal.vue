@@ -213,14 +213,12 @@ watch(() => props.isOpen, async (isOpen) => {
   border-radius: 16px 16px 0 0;
   padding: 24px;
   box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-  animation: slide-up 0.3s ease-out;
   color: var(--text-primary);
 }
 
 @media (min-width: 768px) {
   .modal-content {
     border-radius: 16px;
-    animation: zoom-in 0.2s ease-out;
   }
 }
 
@@ -265,8 +263,10 @@ watch(() => props.isOpen, async (isOpen) => {
   transition: transform 0.2s, color 0.2s;
 }
 
-.fav-btn:hover {
-  transform: scale(1.2);
+@media (hover: hover) and (pointer: fine) {
+  .fav-btn:hover {
+    transform: scale(1.2);
+  }
 }
 
 .fav-btn .material-icons.favorited {
@@ -464,9 +464,11 @@ watch(() => props.isOpen, async (isOpen) => {
   border: 1px solid var(--border-color);
 }
 
-.action-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+@media (hover: hover) and (pointer: fine) {
+  .action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
 }
 
 .action-btn:active {
@@ -487,24 +489,46 @@ watch(() => props.isOpen, async (isOpen) => {
   }
 }
 
-@keyframes slide-up {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-
-@keyframes zoom-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 .modal-fade-enter-active,
 .modal-fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 200ms ease-out;
+}
+
+.modal-fade-leave-active {
+  transition-duration: 150ms;
+}
+
+.modal-fade-enter-active .modal-content,
+.modal-fade-leave-active .modal-content {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.modal-fade-leave-active .modal-content {
+  transition-duration: 150ms;
 }
 
 .modal-fade-enter-from,
 .modal-fade-leave-to {
   opacity: 0;
+}
+
+.modal-fade-enter-from .modal-content,
+.modal-fade-leave-to .modal-content {
+  transform: translateY(100%);
+}
+
+@media (min-width: 768px) {
+  .modal-fade-enter-from .modal-content,
+  .modal-fade-leave-to .modal-content {
+    transform: translateY(0) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-fade-enter-from .modal-content,
+  .modal-fade-leave-to .modal-content {
+    transform: none;
+  }
 }
 
 .loading-state {

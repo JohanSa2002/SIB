@@ -174,9 +174,15 @@ function goToLogin() {
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.primary-btn:hover {
-  transform: scale(1.03);
-  box-shadow: 0 10px 20px rgba(254, 231, 21, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .primary-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 10px 20px rgba(254, 231, 21, 0.3);
+  }
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
 }
 
 .secondary-btn {
@@ -192,21 +198,34 @@ function goToLogin() {
   transition: all 0.2s;
 }
 
-.secondary-btn:hover {
-  background: var(--bg-secondary);
-  border-color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  .secondary-btn:hover {
+    background: var(--bg-secondary);
+    border-color: var(--active-color);
+  }
+}
+
+.secondary-btn:active {
+  transform: scale(0.97);
 }
 
 /* ── ANIMATIONS ── */
 .fade-scale-enter-active,
 .fade-scale-leave-active {
-  transition: all 0.4s ease;
+  transition: transform 250ms ease, opacity 250ms ease;
 }
 
 .fade-scale-enter-from,
 .fade-scale-leave-to {
   opacity: 0;
   transform: scale(0.95) translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-scale-enter-from,
+  .fade-scale-leave-to {
+    transform: none;
+  }
 }
 
 @keyframes float {

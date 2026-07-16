@@ -38,7 +38,7 @@ const handleRegister = async () => {
       if (role === 'ADMIN') router.push('/admin')
       else if (role === 'DRIVER') router.push('/driver')
       else if (role === 'PROMOTER') router.push('/promoter')
-      else router.push('/map')
+      else router.push('/home')
     }, 2000)
 
   } catch (error: any) {
@@ -362,9 +362,15 @@ const handleRegister = async () => {
   transition: all 0.3s ease;
 }
 
-.submit-action:hover:not(:disabled) {
-  transform: scale(1.02);
-  box-shadow: 0 10px 20px rgba(254, 231, 21, 0.2);
+@media (hover: hover) and (pointer: fine) {
+  .submit-action:hover:not(:disabled) {
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(254, 231, 21, 0.2);
+  }
+}
+
+.submit-action:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .submit-action:disabled {

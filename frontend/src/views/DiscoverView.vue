@@ -841,8 +841,10 @@ function resetFilters() {
   display: block;
   transition: transform 12s linear;
 }
-.feat-carousel:hover .feat-card__img {
-  transform: scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+  .feat-carousel:hover .feat-card__img {
+    transform: scale(1.08);
+  }
 }
 
 .feat-card__premium-tag {
@@ -1002,12 +1004,14 @@ function resetFilters() {
   transition: opacity 0.22s ease;
 }
 
-.biz-card:hover {
-  border-color: var(--cat-accent, var(--active-color));
-  box-shadow: 0 8px 28px rgba(0,0,0,0.2), 0 0 0 1px var(--cat-accent, var(--active-color));
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .biz-card:hover {
+    border-color: var(--cat-accent, var(--active-color));
+    box-shadow: 0 8px 28px rgba(0,0,0,0.2), 0 0 0 1px var(--cat-accent, var(--active-color));
+    transform: translateY(-2px);
+  }
+  .biz-card:hover::after { opacity: 1; }
 }
-.biz-card:hover::after { opacity: 1; }
 
 .biz-card:active {
   transform: scale(0.97);
@@ -1028,7 +1032,9 @@ function resetFilters() {
   display: block;
   transition: transform 0.3s ease;
 }
-.biz-card:hover .biz-card__img { transform: scale(1.04); }
+@media (hover: hover) and (pointer: fine) {
+  .biz-card:hover .biz-card__img { transform: scale(1.04); }
+}
 
 .biz-card__cat-badge {
   position: absolute;
@@ -1191,4 +1197,16 @@ function resetFilters() {
 .fade-leave-active { transition: opacity 0.15s ease; }
 .fade-enter-from   { opacity: 0; transform: translateY(8px); }
 .fade-leave-to     { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .biz-card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .fade-enter-from {
+    transform: none;
+  }
+}
 </style>

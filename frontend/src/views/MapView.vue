@@ -899,10 +899,39 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
 .business-detail-btn-modal { width: 100%; background: var(--active-color); color: #000; border: none; padding: 15px; border-radius: 12px; font-weight: 800; cursor: pointer; }
 
 .modal-fade-enter-active, .modal-fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 200ms ease-out;
+}
+.modal-fade-leave-active {
+  transition-duration: 150ms;
 }
 .modal-fade-enter-from, .modal-fade-leave-to {
   opacity: 0;
+}
+
+.modal-fade-enter-active .promo-modal-content,
+.modal-fade-leave-active .promo-modal-content,
+.modal-fade-enter-active .disclaimer-modal,
+.modal-fade-leave-active .disclaimer-modal {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.modal-fade-leave-active .promo-modal-content,
+.modal-fade-leave-active .disclaimer-modal {
+  transition-duration: 150ms;
+}
+.modal-fade-enter-from .promo-modal-content,
+.modal-fade-leave-to .promo-modal-content,
+.modal-fade-enter-from .disclaimer-modal,
+.modal-fade-leave-to .disclaimer-modal {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-fade-enter-from .promo-modal-content,
+  .modal-fade-leave-to .promo-modal-content,
+  .modal-fade-enter-from .disclaimer-modal,
+  .modal-fade-leave-to .disclaimer-modal {
+    transform: none;
+  }
 }
 
 /* ── DISCLAIMER MODAL ── */
@@ -927,12 +956,6 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   width: 100%;
   text-align: center;
   box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-  animation: modal-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes modal-pop {
-  from { opacity: 0; transform: scale(0.9) translateY(20px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .disclaimer-icon {

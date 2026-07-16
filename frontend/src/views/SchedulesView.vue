@@ -455,7 +455,11 @@ onUnmounted(() => {
   font-family: inherit;
 }
 
-.selector-trigger:hover:not(:disabled),
+@media (hover: hover) and (pointer: fine) {
+  .selector-trigger:hover:not(:disabled) {
+    border-color: var(--active-color);
+  }
+}
 .route-selector--open .selector-trigger {
   border-color: var(--active-color);
 }
@@ -553,7 +557,9 @@ onUnmounted(() => {
 
 .dropdown-item:last-child { border-bottom: none; }
 
-.dropdown-item:hover { background: var(--bg-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .dropdown-item:hover { background: var(--bg-primary); }
+}
 
 .dropdown-item--active {
   color: var(--active-color);
@@ -592,6 +598,13 @@ onUnmounted(() => {
 .dropdown-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-enter-from,
+  .dropdown-leave-to {
+    transform: none;
+  }
 }
 
 /* ═══════════════════════════════════════════
@@ -643,7 +656,9 @@ onUnmounted(() => {
   transition: border-color 0.2s;
 }
 
-.map-btn:hover { border-color: var(--active-color); }
+@media (hover: hover) and (pointer: fine) {
+  .map-btn:hover { border-color: var(--active-color); }
+}
 .map-btn .material-icons { font-size: 1rem; }
 
 /* ═══════════════════════════════════════════
@@ -668,7 +683,9 @@ onUnmounted(() => {
   transition: all 0.18s;
 }
 
-.day-chip:hover { border-color: var(--active-color); color: var(--text-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .day-chip:hover { border-color: var(--active-color); color: var(--text-primary); }
+}
 
 .day-chip--active {
   background: var(--active-color);
@@ -701,7 +718,9 @@ onUnmounted(() => {
   transition: transform 0.15s;
 }
 
-.schedule-card:hover { transform: translateX(4px); }
+@media (hover: hover) and (pointer: fine) {
+  .schedule-card:hover { transform: translateX(4px); }
+}
 
 /* Variantes de estado */
 .schedule-card--departing {
@@ -915,9 +934,11 @@ onUnmounted(() => {
   transition: background 0.2s, color 0.2s;
 }
 
-.chip-link:hover {
-  background: var(--active-color);
-  color: #101820;
+@media (hover: hover) and (pointer: fine) {
+  .chip-link:hover {
+    background: var(--active-color);
+    color: #101820;
+  }
 }
 
 /* ═══════════════════════════════════════════

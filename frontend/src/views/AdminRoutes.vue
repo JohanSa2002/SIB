@@ -591,7 +591,9 @@ h1 { font-size: 1.5rem; font-weight: 800; color: #FEE715; margin: 0; }
     padding: 16px; border-radius: 16px; cursor: pointer; display: flex;
     justify-content: space-between; align-items: center; transition: all 0.2s;
 }
-.route-card:hover { border-color: #FEE715; background: rgba(254,231,21,0.05); }
+@media (hover: hover) and (pointer: fine) {
+    .route-card:hover { border-color: #FEE715; background: rgba(254,231,21,0.05); }
+}
 .route-info h3 { margin: 0; font-size: 1.1rem; }
 .route-info p { margin: 4px 0 10px; color: #94a3b8; font-size: 0.85rem; }
 .status { font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 6px; width: fit-content; text-transform: uppercase; }
@@ -732,8 +734,10 @@ h1 { font-size: 1.5rem; font-weight: 800; color: #FEE715; margin: 0; }
     width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; 
     border-radius: 6px; cursor: pointer; border: none; color: #94a3b8; background: transparent; transition: all 0.2s;
 }
-.move-btn:hover:not(:disabled) { background: rgba(255,255,255,0.05); color: #FEE715; }
-.remove-btn:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+@media (hover: hover) and (pointer: fine) {
+    .move-btn:hover:not(:disabled) { background: rgba(255,255,255,0.05); color: #FEE715; }
+    .remove-btn:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+}
 .move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
 .no-stops { text-align: center; padding: 40px; color: #64748b; font-style: italic; border: 1px dashed #334155; border-radius: 12px; }

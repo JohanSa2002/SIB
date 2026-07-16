@@ -602,8 +602,10 @@ async function saveShuttle() {
   font-size: 0.75rem !important;
 }
 
-.file-label:hover {
-  background: rgba(254, 231, 21, 0.2) !important;
+@media (hover: hover) and (pointer: fine) {
+  .file-label:hover {
+    background: rgba(254, 231, 21, 0.2) !important;
+  }
 }
 
 .upload-hint {
@@ -652,9 +654,11 @@ async function saveShuttle() {
   transition: all 0.3s;
 }
 
-.deploy-btn:hover:not(:disabled) {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(254, 231, 21, 0.2);
+@media (hover: hover) and (pointer: fine) {
+  .deploy-btn:hover:not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(254, 231, 21, 0.2);
+  }
 }
 
 .deploy-btn:disabled {

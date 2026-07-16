@@ -304,7 +304,9 @@ const getTripTypeLabel = (type: string) => {
   flex-shrink: 0;
   transition: background 0.15s;
 }
-.back-btn:hover  { background: var(--bg-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .back-btn:hover { background: var(--bg-secondary); }
+}
 .back-btn:focus-visible { outline: 2px solid var(--active-color); outline-offset: 2px; }
 
 .header-title {
@@ -709,13 +711,15 @@ const getTripTypeLabel = (type: string) => {
 .contact-btn:focus-visible { outline: 2px solid var(--active-color); outline-offset: 2px; }
 
 .contact-btn--wa   { background: #25D366; color: #fff; }
-.contact-btn--wa:hover { opacity: 0.92; }
 .contact-btn--call {
   background: var(--bg-primary);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
 }
-.contact-btn--call:hover { background: var(--bg-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .contact-btn--wa:hover { opacity: 0.92; }
+  .contact-btn--call:hover { background: var(--bg-secondary); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .content-wrap { animation: none; }

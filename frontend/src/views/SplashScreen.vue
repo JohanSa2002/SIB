@@ -50,7 +50,7 @@ onMounted(async () => {
   const initTimeout = setTimeout(() => {
     console.warn('Initialization taking too long, forcing navigation...')
     statusMessage.value = t('splash.offline')
-    router.replace('/map')
+    router.replace('/home')
   }, 4000)
 
   try {
@@ -81,17 +81,17 @@ async function navigate(sessionData?: any, force = false) {
   }
 
   if (!session) {
-    router.replace('/map')
+    router.replace('/home')
     return
   }
 
   // Get the role directly from user metadata for speed
   const role = session.user?.user_metadata?.role?.toUpperCase() || 'PASSENGER'
-  
+
   if (role === 'ADMIN') router.replace('/admin')
   else if (role === 'DRIVER') router.replace('/driver')
   else if (role === 'PROMOTER') router.replace('/promoter')
-  else router.replace('/map')
+  else router.replace('/home')
 }
 
 async function performInitializationTasks() {

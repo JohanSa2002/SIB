@@ -398,9 +398,11 @@ const hasVisibleItems = computed(() =>
 
 .chip-icon { font-size: 1rem; }
 
-.chip:hover {
-  color: var(--text-primary);
-  border-color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    color: var(--text-primary);
+    border-color: var(--active-color);
+  }
 }
 
 .chip--active {
@@ -452,9 +454,11 @@ const hasVisibleItems = computed(() =>
   cursor: pointer;
 }
 
-.card:hover {
-  border-color: var(--active-color);
-  transform: translateX(4px);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--active-color);
+    transform: translateX(4px);
+  }
 }
 
 .card--row {
@@ -562,11 +566,13 @@ const hasVisibleItems = computed(() =>
   color: #ef4444;
 }
 
-.heart-btn--active:hover {
-  background: #ef4444;
-  border-color: #ef4444;
-  color: white;
-  transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+  .heart-btn--active:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: white;
+    transform: scale(1.1);
+  }
 }
 
 .call-btn {
@@ -586,9 +592,11 @@ const hasVisibleItems = computed(() =>
   margin-right: -4px;
 }
 
-.call-btn:hover {
-  transform: scale(1.1);
-  box-shadow: 0 4px 15px rgba(254, 231, 21, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .call-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(254, 231, 21, 0.3);
+  }
 }
 
 .call-btn .material-icons {
@@ -605,8 +613,10 @@ const hasVisibleItems = computed(() =>
   backdrop-filter: blur(4px);
 }
 
-.heart-btn--overlay:hover {
-  background: #ef4444;
+@media (hover: hover) and (pointer: fine) {
+  .heart-btn--overlay:hover {
+    background: #ef4444;
+  }
 }
 
 /* ══════════════════════════════════════════
@@ -627,9 +637,11 @@ const hasVisibleItems = computed(() =>
   transition: border-color 0.2s, transform 0.2s;
 }
 
-.biz-card:hover {
-  border-color: var(--active-color);
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .biz-card:hover {
+    border-color: var(--active-color);
+    transform: translateY(-4px);
+  }
 }
 
 .biz-img {

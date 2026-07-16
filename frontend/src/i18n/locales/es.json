@@ -14,6 +14,7 @@
     "premium": "Destacado"
   },
   "navigation": {
+    "home": "Inicio",
     "map": "Mapa",
     "schedules": "Horarios",
     "routes": "Rutas",
@@ -84,6 +85,24 @@
     "title": "SIB",
     "switchToLightMode": "Cambiar a modo claro",
     "switchToDarkMode": "Cambiar a modo oscuro"
+  },
+  "home": {
+    "eyebrow": "SIBU",
+    "greeting": "¡Hola! 👋",
+    "greetingNamed": "¡Hola, {name}! 👋",
+    "subtitle": "¿A dónde quieres ir hoy?",
+    "ctaLiveBus": "Ver Bus en Vivo",
+    "ctaSchedules": "Conocer Horarios",
+    "activitiesTitle": "Actividades en tu área",
+    "activitiesSubtitle": "Lo más destacado cerca de ti",
+    "noActivities": "No hay actividades destacadas por ahora",
+    "moreActivities": "Ver más actividades",
+    "tripsTitle": "¿Quieres viajes personalizados?",
+    "tripsSubtitle": "Viajes turísticos y privados destacados",
+    "noTrips": "No hay viajes disponibles por ahora",
+    "from": "Desde",
+    "ctaTuristicos": "Viajes Turísticos",
+    "ctaTaxis": "Viajes Privados"
   },
   "map": {
     "title": "Mapa",

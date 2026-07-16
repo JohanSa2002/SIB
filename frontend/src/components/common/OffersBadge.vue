@@ -83,7 +83,9 @@ defineProps<{
   100% { transform: scale(1.4); opacity: 0; }
 }
 
-.loader:hover {
-  transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+  .loader:hover {
+    transform: scale(1.1);
+  }
 }
 </style>

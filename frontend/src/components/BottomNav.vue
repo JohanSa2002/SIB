@@ -8,6 +8,7 @@ const route = useRoute()
 const { t } = useI18n()
 
 const navItems = [
+  { name: 'home', path: '/home', icon: 'home' },
   { name: 'map', path: '/map', icon: 'map' },
   { name: 'schedules', path: '/schedules', icon: 'schedule' },
   { name: 'discover', path: '/discover', icon: 'explore' },
@@ -122,8 +123,10 @@ onUnmounted(() => {
   flex: 1;
 }
 
-.nav-item:hover {
-  background: var(--hover-bg);
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover {
+    background: var(--hover-bg);
+  }
 }
 
 .nav-item.active {

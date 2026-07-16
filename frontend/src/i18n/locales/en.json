@@ -13,6 +13,7 @@
     "premium": "Featured"
   },
   "navigation": {
+    "home": "Home",
     "map": "Map",
     "schedules": "Schedules",
     "routes": "Routes",
@@ -83,6 +84,24 @@
     "title": "SIB",
     "switchToLightMode": "Switch to light mode",
     "switchToDarkMode": "Switch to dark mode"
+  },
+  "home": {
+    "eyebrow": "SIBU",
+    "greeting": "Hi there! 👋",
+    "greetingNamed": "Hi, {name}! 👋",
+    "subtitle": "Where do you want to go today?",
+    "ctaLiveBus": "See Live Bus",
+    "ctaSchedules": "Check Schedules",
+    "activitiesTitle": "Activities near you",
+    "activitiesSubtitle": "Featured highlights close by",
+    "noActivities": "No featured activities right now",
+    "moreActivities": "See more activities",
+    "tripsTitle": "Want a custom trip?",
+    "tripsSubtitle": "Featured tourist and private trips",
+    "noTrips": "No trips available right now",
+    "from": "From",
+    "ctaTuristicos": "Tourist Trips",
+    "ctaTaxis": "Private Rides"
   },
   "map": {
     "title": "Map",

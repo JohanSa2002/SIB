@@ -171,28 +171,31 @@ function getCategoryIcon(category?: string | null) {
     </AuthGuard>
 
     <!-- Category Filter Sheet -->
-    <div v-if="showFilterSheet" class="bottom-sheet-overlay" @click.self="showFilterSheet = false">
-        <div class="bottom-sheet">
-            <div class="sheet-handle"></div>
-            <div class="sheet-header">
-                <h3>{{ t('coupons.filterByCategory') }}</h3>
-            </div>
-            <div class="sheet-body">
-                <div v-for="cat in CATEGORIES" :key="cat.value" class="filter-option" @click="selectedCategory = cat.value; showFilterSheet = false">
-                    <span class="material-icons notranslate" translate="no">{{ getCategoryIcon(cat.value) }}</span>
-                    <span>{{ cat.label }}</span>
-                    <span v-if="selectedCategory === cat.value" class="material-icons check notranslate" translate="no">check_circle</span>
-                </div>
-            </div>
-            <div class="sheet-footer">
-                <button class="apply-btn-full" @click="showFilterSheet = false">
-                    {{ t('coupons.apply') }}
-                </button>
-            </div>
-        </div>
-    </div>
+    <Transition name="sheet-fade">
+      <div v-if="showFilterSheet" class="bottom-sheet-overlay" @click.self="showFilterSheet = false">
+          <div class="bottom-sheet">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                  <h3>{{ t('coupons.filterByCategory') }}</h3>
+              </div>
+              <div class="sheet-body">
+                  <div v-for="cat in CATEGORIES" :key="cat.value" class="filter-option" @click="selectedCategory = cat.value; showFilterSheet = false">
+                      <span class="material-icons notranslate" translate="no">{{ getCategoryIcon(cat.value) }}</span>
+                      <span>{{ cat.label }}</span>
+                      <span v-if="selectedCategory === cat.value" class="material-icons check notranslate" translate="no">check_circle</span>
+                  </div>
+              </div>
+              <div class="sheet-footer">
+                  <button class="apply-btn-full" @click="showFilterSheet = false">
+                      {{ t('coupons.apply') }}
+                  </button>
+              </div>
+          </div>
+      </div>
+    </Transition>
 
     <!-- Detail Modal -->
+    <Transition name="modal-fade">
     <div v-if="showRedeemModal" class="modal-overlay-new" @click.self="showRedeemModal = false">
       <div class="detail-modal-new" v-if="selectedCoupon">
         <div class="modal-header-new">
@@ -259,6 +262,7 @@ function getCategoryIcon(category?: string | null) {
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>
 
@@ -467,12 +471,36 @@ function getCategoryIcon(category?: string | null) {
     width: 100%;
     border-radius: 24px 24px 0 0;
     padding: 12px 20px 30px;
-    animation: slideUp 0.3s ease-out;
 }
 
-@keyframes slideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
+.sheet-fade-enter-active,
+.sheet-fade-leave-active {
+    transition: opacity 200ms ease-out;
+}
+.sheet-fade-leave-active {
+    transition-duration: 150ms;
+}
+.sheet-fade-enter-active .bottom-sheet,
+.sheet-fade-leave-active .bottom-sheet {
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sheet-fade-leave-active .bottom-sheet {
+    transition-duration: 150ms;
+}
+.sheet-fade-enter-from,
+.sheet-fade-leave-to {
+    opacity: 0;
+}
+.sheet-fade-enter-from .bottom-sheet,
+.sheet-fade-leave-to .bottom-sheet {
+    transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet-fade-enter-from .bottom-sheet,
+    .sheet-fade-leave-to .bottom-sheet {
+        transform: none;
+    }
 }
 
 .sheet-handle {
@@ -539,6 +567,36 @@ function getCategoryIcon(category?: string | null) {
     flex-direction: column;
     overflow: hidden;
     position: relative;
+}
+
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+    transition: opacity 200ms ease-out;
+}
+.modal-fade-leave-active {
+    transition-duration: 150ms;
+}
+.modal-fade-enter-active .detail-modal-new,
+.modal-fade-leave-active .detail-modal-new {
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.modal-fade-leave-active .detail-modal-new {
+    transition-duration: 150ms;
+}
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+    opacity: 0;
+}
+.modal-fade-enter-from .detail-modal-new,
+.modal-fade-leave-to .detail-modal-new {
+    transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-fade-enter-from .detail-modal-new,
+    .modal-fade-leave-to .detail-modal-new {
+        transform: none;
+    }
 }
 
 .modal-header-new {

@@ -776,9 +776,11 @@ async function toggleCouponStatus(coupon: Coupon) {
   margin-bottom: 12px;
 }
 
-.back-analytics:hover {
-  background: var(--bg-secondary);
-  color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  .back-analytics:hover {
+    background: var(--bg-secondary);
+    color: var(--active-color);
+  }
 }
 
 .logout-btn {
@@ -795,9 +797,11 @@ async function toggleCouponStatus(coupon: Coupon) {
   transition: all 0.2s;
 }
 
-.logout-btn:hover {
-  background: #fcd5d5;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .logout-btn:hover {
+    background: #fcd5d5;
+    transform: translateY(-2px);
+  }
 }
 
 /* Header Stats */
@@ -867,9 +871,11 @@ async function toggleCouponStatus(coupon: Coupon) {
   transition: all 0.2s ease;
 }
 
-.primary-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--shadow);
+@media (hover: hover) and (pointer: fine) {
+  .primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow);
+  }
 }
 
 .tab-btn {
@@ -1018,7 +1024,9 @@ async function toggleCouponStatus(coupon: Coupon) {
 .icon-btn.edit { color: var(--active-color); }
 .icon-btn.delete { color: #d32f2f; }
 
-.icon-btn:hover { background: var(--bg-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover { background: var(--bg-secondary); }
+}
 
 .contact-info {
   display: flex;
@@ -1164,7 +1172,9 @@ async function toggleCouponStatus(coupon: Coupon) {
   transition: opacity 0.2s;
 }
 
-.submit-btn:hover { opacity: 0.9; }
+@media (hover: hover) and (pointer: fine) {
+  .submit-btn:hover { opacity: 0.9; }
+}
 
 /* Form section labels (organize modal into visual sections) */
 .form-section-label {
@@ -1325,11 +1335,13 @@ async function toggleCouponStatus(coupon: Coupon) {
   margin-right: 8px;
 }
 
-.back-link:hover, .back-analytics:hover {
-  background: var(--hover-bg);
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  transform: translateX(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .back-link:hover, .back-analytics:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    transform: translateX(-2px);
+  }
 }
 </style>
 

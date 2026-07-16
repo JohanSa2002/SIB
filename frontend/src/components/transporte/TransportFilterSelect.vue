@@ -161,9 +161,11 @@ onUnmounted(() => document.removeEventListener('mousedown', onOutsideClick))
   transition: background 0.12s ease, color 0.12s ease;
 }
 
-.dropdown-item:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .dropdown-item:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }
 
 .dropdown-item--selected {

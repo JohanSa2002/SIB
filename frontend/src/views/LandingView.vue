@@ -376,7 +376,9 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 .nav--solid .nav__logo {
   height: 36px;
 }
-.nav__brand:hover .nav__logo { transform: scale(1.05); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__brand:hover .nav__logo { transform: scale(1.05); }
+}
 
 .nav__actions { display: flex; align-items: center; gap: 24px; }
 .nav__link {
@@ -384,7 +386,9 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   font-family: inherit; font-size: 0.95rem; font-weight: 500;
   cursor: pointer; transition: color 0.2s ease;
 }
-.nav__link:hover { color: var(--text-main); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__link:hover { color: var(--text-main); }
+}
 
 /* Botón Nav Brillante */
 .btn-glow {
@@ -398,14 +402,16 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   backdrop-filter: blur(10px);
 }
 .btn-glow .material-icons { font-size: 18px; transition: transform 0.3s ease; }
-.btn-glow:hover {
-  background: var(--primary-color);
-  color: #000;
-  box-shadow: 0 0 20px var(--primary-glow);
-  transform: translateY(-2px);
-  border-color: var(--primary-color);
+@media (hover: hover) and (pointer: fine) {
+  .btn-glow:hover {
+    background: var(--primary-color);
+    color: #000;
+    box-shadow: 0 0 20px var(--primary-glow);
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+  }
+  .btn-glow:hover .material-icons { transform: translateX(4px); }
 }
-.btn-glow:hover .material-icons { transform: translateX(4px); }
 
 /* ─── HERO SECCTION ─────────────────────────────────────────── */
 .hero {
@@ -495,9 +501,11 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 10px 30px rgba(254, 231, 21, 0.2);
 }
-.btn-primary:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 15px 40px rgba(254, 231, 21, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 15px 40px rgba(254, 231, 21, 0.4);
+  }
 }
 
 .btn-secondary {
@@ -508,10 +516,12 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   cursor: pointer; transition: all 0.3s;
   backdrop-filter: blur(10px);
 }
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-3px);
+  }
 }
 
 /* ─── FEATURES ─────────────────────────────────────────────── */
@@ -537,11 +547,13 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, -20%), rgba(255,255,255,0.03), transparent 40%);
   opacity: 0; transition: opacity 0.4s;
 }
-.feature-card:hover { 
-  transform: translateY(-10px); 
-  border-color: rgba(255,255,255, 0.15);
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(255,255,255, 0.15);
+  }
+  .feature-card:hover::before { opacity: 1; }
 }
-.feature-card:hover::before { opacity: 1; }
 
 .feature-card__icon-wrap {
   width: 64px; height: 64px; border-radius: 16px;
@@ -614,10 +626,12 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   padding: 36px 32px;
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.icard:hover {
-  transform: translateY(-6px);
-  border-color: rgba(255,255,255,0.2);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+@media (hover: hover) and (pointer: fine) {
+  .icard:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
 }
 
 .icard__header {
@@ -681,7 +695,9 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
 }
 .footer__logo { height: 28px; opacity: 0.5; filter: grayscale(1); transition: opacity 0.3s; }
-.footer__logo:hover { opacity: 1; filter: grayscale(0); }
+@media (hover: hover) and (pointer: fine) {
+  .footer__logo:hover { opacity: 1; filter: grayscale(0); }
+}
 .footer__copy { color: var(--text-muted); font-size: 0.9rem; }
 
 /* ─── RESPONSIVE ───────────────────────────────────────────── */

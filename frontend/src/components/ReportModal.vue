@@ -155,9 +155,11 @@ h2 {
   transition: all 0.2s;
 }
 
-.close-btn:hover {
-  color: #ef4444;
-  transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+  .close-btn:hover {
+    color: #ef4444;
+    transform: rotate(90deg);
+  }
 }
 
 .instruction {
@@ -223,9 +225,15 @@ h2 {
   transition: all 0.2s;
 }
 
-.cancel-btn:hover {
-  background: var(--hover-bg);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .cancel-btn:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+  }
+}
+
+.cancel-btn:active {
+  transform: scale(0.97);
 }
 
 .send-btn {
@@ -243,9 +251,15 @@ h2 {
   min-width: 160px;
 }
 
-.send-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(254, 231, 21, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .send-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(254, 231, 21, 0.3);
+  }
+}
+
+.send-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .send-btn:disabled {
@@ -269,7 +283,20 @@ h2 {
 /* Transitions */
 .modal-fade-enter-active,
 .modal-fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 200ms ease-out;
+}
+
+.modal-fade-leave-active {
+  transition-duration: 150ms;
+}
+
+.modal-fade-enter-active .modal-container,
+.modal-fade-leave-active .modal-container {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.modal-fade-leave-active .modal-container {
+  transition-duration: 150ms;
 }
 
 .modal-fade-enter-from,
@@ -277,12 +304,15 @@ h2 {
   opacity: 0;
 }
 
-.modal-fade-enter-active .modal-container {
-  animation: modal-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+.modal-fade-enter-from .modal-container,
+.modal-fade-leave-to .modal-container {
+  transform: scale(0.95);
 }
 
-@keyframes modal-in {
-  from { transform: scale(0.9) translateY(20px); opacity: 0; }
-  to { transform: scale(1) translateY(0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .modal-fade-enter-from .modal-container,
+  .modal-fade-leave-to .modal-container {
+    transform: none;
+  }
 }
 </style>

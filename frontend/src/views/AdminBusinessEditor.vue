@@ -905,8 +905,10 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
   transition: all 0.3s;
 }
 
-.deploy-btn:hover:not(:disabled) {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .deploy-btn:hover:not(:disabled) {
+    transform: translateY(-4px);
+  }
 }
 
 .deploy-btn:disabled {
@@ -1084,9 +1086,11 @@ const catEmoji = computed(() => CATEGORY_EMOJI[businessForm.value.category || ''
   transition: all 0.25s;
   text-align: center;
 }
-.gallery-upload-label:hover {
-  border-color: #fee715;
-  background: rgba(254, 231, 21, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .gallery-upload-label:hover {
+    border-color: #fee715;
+    background: rgba(254, 231, 21, 0.1);
+  }
 }
 
 .gallery-thumbs {

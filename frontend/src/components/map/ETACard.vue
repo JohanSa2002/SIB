@@ -100,7 +100,7 @@
           <div 
             v-for="bus in displayBuses" 
             :key="bus.horario_id"
-            class="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-3 flex items-center justify-between transition-all"
+            class="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-3 flex items-center justify-between transition-[background-color,box-shadow,opacity,filter] duration-200"
             :class="{ 
               'ring-2 ring-green-500/50 dark:ring-green-400/50 bg-green-50/30 dark:bg-green-900/10': bus.estado === 'en_camino',
               'opacity-55 grayscale': bus.estado === 'pasó'
@@ -275,10 +275,10 @@ onUnmounted(() => {
 <style scoped>
 /* Transición de entrada/salida (Slide up de abajo hacia arriba per "Fluid Interfaces") */
 .sheet-ui-enter-active {
-  transition: all 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1), opacity 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .sheet-ui-leave-active {
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sheet-ui-enter-from,
@@ -295,18 +295,28 @@ onUnmounted(() => {
 
 /* Transición extra para el overlay */
 .fixed.inset-0 {
-  transition: opacity 0.4s ease;
+  transition: opacity 250ms ease;
 }
 
-/* Transición para el Tooltip */
+/* Transición para el Tooltip (anclado al botón de info, esquina superior derecha) */
 .fade-enter-active,
 .fade-leave-active {
-  transition: all 0.2s ease-out;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+  transform-origin: top right;
 }
 
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
-  transform: translateY(10px) scale(0.95);
+  transform: translateY(6px) scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-ui-enter-from,
+  .sheet-ui-leave-to,
+  .fade-enter-from,
+  .fade-leave-to {
+    transform: none;
+  }
 }
 </style>

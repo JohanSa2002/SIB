@@ -34,6 +34,11 @@ const router = createRouter({
             component: () => import('@/views/MapView.vue'),
         },
         {
+            path: '/home',
+            name: 'home',
+            component: () => import('@/views/HomeView.vue'),
+        },
+        {
             path: '/login',
             name: 'auth',
             component: () => import('@/views/AuthView.vue'),
@@ -241,7 +246,7 @@ router.beforeEach(async (to, _from, next) => {
             if (userRole === 'ADMIN') return next('/admin')
             else if (userRole === 'DRIVER') return next('/driver')
             else if (userRole === 'PROMOTER') return next('/promoter')
-            else return next('/map')
+            else return next('/home')
         }
     }
 

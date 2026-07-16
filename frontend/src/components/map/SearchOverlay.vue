@@ -153,9 +153,11 @@ const filteredRoutes = computed(() => {
   -webkit-tap-highlight-color: transparent;
 }
 
-.backdrop-fade-enter-active,
+.backdrop-fade-enter-active {
+  transition: opacity 250ms ease;
+}
 .backdrop-fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 180ms ease;
 }
 .backdrop-fade-enter-from,
 .backdrop-fade-leave-to {
@@ -293,11 +295,13 @@ const filteredRoutes = computed(() => {
   padding: 16px;
   border-radius: 16px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 150ms ease;
 }
 
-.uber-result-item:hover {
-  background: var(--hover-bg);
+@media (hover: hover) and (pointer: fine) {
+  .uber-result-item:hover {
+    background: var(--hover-bg);
+  }
 }
 
 .selected-route {
@@ -334,6 +338,13 @@ const filteredRoutes = computed(() => {
   color: var(--active-color);
 }
 
-.uber-slide-enter-active, .uber-slide-leave-active { transition: all 0.5s ease; }
+.uber-slide-enter-active { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), opacity 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+.uber-slide-leave-active { transition: transform 180ms ease-in, opacity 180ms ease-in; }
 .uber-slide-enter-from, .uber-slide-leave-to { transform: translateY(20px); opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uber-slide-enter-from, .uber-slide-leave-to {
+    transform: none;
+  }
+}
 </style>

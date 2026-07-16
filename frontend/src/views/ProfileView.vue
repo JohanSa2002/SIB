@@ -385,7 +385,9 @@ const getFullUrl = (path: string) => getImageUrl(path)
   transition: all 0.2s;
 }
 
-.logout-icon-btn:hover { background: #d32f2f; color: white; }
+@media (hover: hover) and (pointer: fine) {
+  .logout-icon-btn:hover { background: #d32f2f; color: white; }
+}
 
 .section-header {
   display: flex;
@@ -453,7 +455,9 @@ const getFullUrl = (path: string) => getImageUrl(path)
   transition: transform 0.2s;
 }
 
-.user-coupon-card:hover { transform: scale(1.02); }
+@media (hover: hover) and (pointer: fine) {
+  .user-coupon-card:hover { transform: scale(1.02); }
+}
 
 .coupon-main {
   padding: 1.5rem;

@@ -329,7 +329,9 @@ function editProfile() {
   transition: background 0.2s;
 }
 
-.secondary-btn:hover:not(:disabled) { background: var(--hover-bg); }
+@media (hover: hover) and (pointer: fine) {
+  .secondary-btn:hover:not(:disabled) { background: var(--hover-bg); }
+}
 .secondary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .service-controls {

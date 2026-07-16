@@ -162,11 +162,13 @@ async function confirmDelete(stop: BusStop) {
   gap: 4px;
 }
 
-.back-link:hover {
-  background: var(--hover-bg);
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  transform: translateX(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .back-link:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    transform: translateX(-2px);
+  }
 }
 
 .add-button {
@@ -230,8 +232,10 @@ async function confirmDelete(stop: BusStop) {
     border-radius: 4px;
 }
 
-.icon-btn:hover {
-    background: #f1f1f1;
+@media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+        background: #f1f1f1;
+    }
 }
 
 .edit { color: #f39c12; }

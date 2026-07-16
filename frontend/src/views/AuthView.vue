@@ -36,7 +36,7 @@ const toggleAuth = () => {
     <main class="auth-main">
       <!-- Top Navigation -->
       <nav class="auth-nav">
-        <button @click="router.push('/map')" class="glass-btn back-btn">
+        <button @click="router.push('/home')" class="glass-btn back-btn">
           <span class="material-icons notranslate" translate="no">arrow_back</span>
           <span>{{ t('auth.back') }}</span>
         </button>
@@ -337,9 +337,11 @@ const toggleAuth = () => {
   transition: all 0.2s;
 }
 
-.glass-btn:hover {
-  background: rgba(255,255,255,0.2);
-  transform: translateX(-5px);
+@media (hover: hover) and (pointer: fine) {
+  .glass-btn:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateX(-5px);
+  }
 }
 
 .auth-footer {
@@ -367,7 +369,7 @@ const toggleAuth = () => {
 
 .form-fade-enter-active,
 .form-fade-leave-active {
-  transition: all 0.3s ease;
+  transition: transform 250ms ease, opacity 250ms ease;
 }
 
 .form-fade-enter-from {
@@ -378,6 +380,13 @@ const toggleAuth = () => {
 .form-fade-leave-to {
   opacity: 0;
   transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-fade-enter-from,
+  .form-fade-leave-to {
+    transform: none;
+  }
 }
 
 /* Responsive */

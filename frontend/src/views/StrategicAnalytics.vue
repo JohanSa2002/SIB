@@ -863,11 +863,13 @@ onMounted(async () => {
   transition: all 0.3s;
 }
 
-.download-btn:hover {
-  background: var(--active-color);
-  color: #101820;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(254, 231, 21, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .download-btn:hover {
+    background: var(--active-color);
+    color: #101820;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(254, 231, 21, 0.3);
+  }
 }
 h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 .subtitle { color: var(--text-secondary); margin-top: 6px; }
@@ -876,7 +878,9 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 .tabs-control { display: flex; gap: 12px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
 .tab-btn { background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 24px; border-radius: 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.3s; font-weight: 700; }
 .tab-btn.active { background: var(--active-color); color: #101820; border-color: var(--active-color); }
-.tab-btn:hover:not(.active) { border-color: var(--active-color); color: var(--active-color); }
+@media (hover: hover) and (pointer: fine) {
+  .tab-btn:hover:not(.active) { border-color: var(--active-color); color: var(--active-color); }
+}
 
 /* CONTENT */
 .dashboard-layout { display: grid; grid-template-columns: 1fr 340px; gap: 40px; }
@@ -929,9 +933,11 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
   gap: 20px;
   transition: all 0.3s ease;
 }
-.business-card-analytics:hover {
-  border-color: rgba(254, 231, 21, 0.4);
-  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+@media (hover: hover) and (pointer: fine) {
+  .business-card-analytics:hover {
+    border-color: rgba(254, 231, 21, 0.4);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  }
 }
 
 .business-header {
@@ -1074,7 +1080,9 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
   flex-wrap: wrap;
   transition: border-color 0.2s;
 }
-.activity-analytics-row:hover { border-color: rgba(254,231,21,0.25); }
+@media (hover: hover) and (pointer: fine) {
+  .activity-analytics-row:hover { border-color: rgba(254,231,21,0.25); }
+}
 
 .act-row-title {
   display: flex;
@@ -1170,8 +1178,10 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
   cursor: pointer;
   color: var(--text-secondary);
 }
-.search-box .clear-btn:hover {
-  color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  .search-box .clear-btn:hover {
+    color: var(--active-color);
+  }
 }
 
 /* EXPIRED BADGE */

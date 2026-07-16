@@ -137,7 +137,7 @@ const navigateTo = (path: string) => {
 }
 
 const goToHome = () => {
-    router.push('/map')
+    router.push('/home')
 }
 
 const openReportModal = () => {
@@ -223,9 +223,11 @@ const handleLogout = () => {
   text-shadow: 0 0 15px rgba(254, 231, 21, 0.3);
 }
 
-.header-title:hover {
-  transform: scale(1.02);
-  letter-spacing: 0.05em;
+@media (hover: hover) and (pointer: fine) {
+  .header-title:hover {
+    transform: scale(1.02);
+    letter-spacing: 0.05em;
+  }
 }
 
 
@@ -344,17 +346,19 @@ const handleLogout = () => {
     transition: background 0.2s;
 }
 
-.sidebar-link:hover {
-    background: var(--hover-bg);
-}
-
 .sidebar-link .material-icons {
     font-size: 22px;
     color: var(--text-secondary);
 }
 
-.sidebar-link:hover .material-icons {
-    color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+    .sidebar-link:hover {
+        background: var(--hover-bg);
+    }
+
+    .sidebar-link:hover .material-icons {
+        color: var(--active-color);
+    }
 }
 
 .link-text {
@@ -458,6 +462,13 @@ const handleLogout = () => {
 .menu-slide-enter-from,
 .menu-slide-leave-to {
   transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-slide-enter-from,
+  .menu-slide-leave-to {
+    transform: none;
+  }
 }
 
 .menu-btn-custom {

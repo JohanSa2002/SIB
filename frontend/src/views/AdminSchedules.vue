@@ -401,10 +401,12 @@ async function handleDelete(id: string) {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.back-link:hover {
-  transform: translateX(-4px);
-  background: var(--hover-bg);
-  border-color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  .back-link:hover {
+    transform: translateX(-4px);
+    background: var(--hover-bg);
+    border-color: var(--active-color);
+  }
 }
 
 .premium-title {
@@ -489,9 +491,11 @@ async function handleDelete(id: string) {
   box-shadow: 0 10px 20px rgba(254, 231, 21, 0.2);
 }
 
-.premium-btn:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 15px 30px rgba(254, 231, 21, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .premium-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 30px rgba(254, 231, 21, 0.3);
+  }
 }
 
 .schedule-form-card {
@@ -596,9 +600,11 @@ async function handleDelete(id: string) {
   transition: all 0.3s ease;
 }
 
-.schedule-card-premium:hover {
-  transform: scale(1.02);
-  border-color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  .schedule-card-premium:hover {
+    transform: scale(1.02);
+    border-color: var(--active-color);
+  }
 }
 
 .draft-card {
@@ -675,9 +681,11 @@ async function handleDelete(id: string) {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.tier-btn:hover:not(:disabled) {
-  border-color: var(--active-color);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .tier-btn:hover:not(:disabled) {
+    border-color: var(--active-color);
+    color: var(--text-primary);
+  }
 }
 
 .tier-btn--active {
@@ -745,8 +753,10 @@ async function handleDelete(id: string) {
   transition: all 0.2s;
 }
 
-.edit-btn:hover { background: var(--hover-bg); color: var(--active-color); border-color: var(--active-color); }
-.delete-btn:hover { background: #fff0f0; color: #e74c3c; border-color: #ef4444; }
+@media (hover: hover) and (pointer: fine) {
+  .edit-btn:hover { background: var(--hover-bg); color: var(--active-color); border-color: var(--active-color); }
+  .delete-btn:hover { background: #fff0f0; color: #e74c3c; border-color: #ef4444; }
+}
 
 .no-selection-state {
   text-align: center;
@@ -838,8 +848,10 @@ async function handleDelete(id: string) {
   user-select: none;
 }
 
-.day-type-check:hover {
-  border-color: var(--active-color);
+@media (hover: hover) and (pointer: fine) {
+  .day-type-check:hover {
+    border-color: var(--active-color);
+  }
 }
 
 .day-type-check:has(.retro-checkbox:checked) {
