@@ -35,6 +35,7 @@ const navigateTo = async (path: string) => {
     // Revert on error
     optimisticActivePath.value = ''
   } finally {
+    optimisticActivePath.value = ''
     // Ultra-short lock to avoid mechanical double-taps only
     setTimeout(() => { isNavigating.value = false }, 50)
   }

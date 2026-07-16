@@ -258,12 +258,12 @@ onMounted(() => {
 
 .hero-cta {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 20px 12px;
-  border-radius: 1.25rem;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 0.75rem;
   font-weight: 800;
   font-size: 0.9rem;
   cursor: pointer;
@@ -272,7 +272,7 @@ onMounted(() => {
 }
 
 .hero-cta .material-icons {
-  font-size: 26px;
+  font-size: 22px;
 }
 
 .hero-cta--primary {
