@@ -372,7 +372,11 @@
     "photo": "Photo",
     "of": "of",
     "relatedBusiness": "🏪 Related business",
-    "ourActivities": "🎯 Activities"
+    "ourActivities": "🎯 Activities",
+    "bookWhatsapp": "Book via WhatsApp",
+    "activityBookingTitle": "Booking & Information",
+    "activityBookingSub": "Contact directly to book your spot.",
+    "activityWaMessage": "I saw the activity \"{name}\" on SIB PANAMA, I'm interested"
   },
   "profile": {
     "title": "Profile",

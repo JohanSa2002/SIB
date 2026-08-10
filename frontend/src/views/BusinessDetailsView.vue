@@ -201,6 +201,31 @@ const hasSocials = computed(() =>
   !!(business.value?.whatsapp || business.value?.instagram || business.value?.facebook || business.value?.latitude || business.value?.supplier_name || business.value?.supplier_description)
 )
 
+// Activities get a dedicated WhatsApp/call contact card (like tourist shuttles),
+// with a prefilled message so the business knows the lead came from SIB.
+const isActivity = computed(() => business.value?.record_type === 'activity')
+
+const activityWaMessage = computed(() =>
+  t('business.activityWaMessage', { name: bizName.value })
+)
+
+const activityWaHref = computed(() => {
+  if (!business.value?.whatsapp) return ''
+  const num = business.value.whatsapp.replace(/\D/g, '')
+  return `https://wa.me/${num}?text=${encodeURIComponent(activityWaMessage.value)}`
+})
+
+function logActivityContact(action: 'whatsapp' | 'call') {
+  if (!business.value) return
+  analyticsService.logEvent({
+    event_name: 'activity_contact',
+    entity_type: 'business',
+    entity_id: business.value.id,
+    entity_name: business.value.name,
+    properties: { action }
+  })
+}
+
 // ── Category identity system
 const CATEGORY_THEME: Record<string, { color: string; rgb: string; tagline: string; icon: string; textColor: string }> = {
   'Turismo':            { color: '#38bdf8', rgb: '56,189,248',  tagline: 'Explora lo auténtico',    icon: 'landscape',        textColor: '#0c1a24' },
@@ -416,6 +441,44 @@ const catStyle = computed(() => ({
     </section>
 
     <!-- ══════════════════════════════════════════ -->
+    <!-- SECTION 4.5 · ACTIVITY CONTACT CARD        -->
+    <!-- ══════════════════════════════════════════ -->
+    <section v-if="isActivity && (business.whatsapp || business.phone)" class="biz-section">
+      <div class="section-card contact-card">
+        <div class="contact-header">
+          <h3 class="contact-title">{{ t('business.activityBookingTitle') }}</h3>
+          <p class="contact-sub">{{ t('business.activityBookingSub') }}</p>
+        </div>
+
+        <div class="contact-actions">
+          <a
+            v-if="business.whatsapp"
+            :href="activityWaHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-btn contact-btn--wa"
+            :aria-label="`${t('business.bookWhatsapp')} - ${bizName}`"
+            @click="logActivityContact('whatsapp')"
+          >
+            <span class="material-icons notranslate" translate="no">chat</span>
+            {{ t('business.bookWhatsapp') }}
+          </a>
+
+          <a
+            v-if="business.phone"
+            :href="`tel:${business.phone}`"
+            class="contact-btn contact-btn--call"
+            :aria-label="`${t('business.call')}: ${business.phone}`"
+            @click="logActivityContact('call')"
+          >
+            <span class="material-icons notranslate" translate="no">phone_in_talk</span>
+            {{ t('business.call') }}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════ -->
     <!-- SECTION 5 · SOCIALS & CONTACT             -->
     <!-- ══════════════════════════════════════════ -->
     <section v-if="hasSocials" class="biz-section">
@@ -433,7 +496,7 @@ const catStyle = computed(() => ({
 
         <!-- WhatsApp -->
         <button
-          v-if="business.whatsapp"
+          v-if="business.whatsapp && !isActivity"
           class="social-btn social-wa"
           @click="openWhatsApp"
         >
@@ -479,7 +542,7 @@ const catStyle = computed(() => ({
 
         <!-- Phone -->
         <button
-          v-if="business.phone"
+          v-if="business.phone && !isActivity"
           class="social-btn social-phone"
           @click="callPhone"
         >
@@ -961,6 +1024,60 @@ const catStyle = computed(() => ({
 
 .social-phone-icon {
   font-size: 2rem;
+}
+
+/* ═══════════════════════════════════════════════
+   ACTIVITY CONTACT CARD
+═══════════════════════════════════════════════ */
+.section-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+}
+
+.contact-header { margin-bottom: 1.125rem; }
+.contact-title {
+  font-size: 1.0625rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem;
+  letter-spacing: -0.01em;
+}
+.contact-sub {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.contact-actions { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.contact-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.9rem;
+  border-radius: 0.875rem;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.15s;
+  min-height: 52px;
+  font-family: inherit;
+}
+.contact-btn:active { transform: scale(0.97); }
+.contact-btn:focus-visible { outline: 2px solid var(--cat-color, #fee715); outline-offset: 2px; }
+
+.contact-btn--wa   { background: #25D366; color: #fff; }
+.contact-btn--call {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+@media (hover: hover) and (pointer: fine) {
+  .contact-btn--wa:hover { opacity: 0.92; }
+  .contact-btn--call:hover { background: var(--bg-secondary); }
 }
 
 /* ═══════════════════════════════════════════════

@@ -376,7 +376,11 @@
     "photo": "Foto",
     "of": "de",
     "relatedBusiness": "🏪 Negocio relacionado",
-    "ourActivities": "🎯 Actividades"
+    "ourActivities": "🎯 Actividades",
+    "bookWhatsapp": "Reservar por WhatsApp",
+    "activityBookingTitle": "Reserva e Información",
+    "activityBookingSub": "Contacta directamente para reservar tu cupo.",
+    "activityWaMessage": "He visto la actividad \"{name}\" en SIB PANAMÁ, estoy interesado"
   },
   "profile": {
     "title": "Perfil",
