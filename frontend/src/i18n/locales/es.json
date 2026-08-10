@@ -380,7 +380,7 @@
     "bookWhatsapp": "Reservar por WhatsApp",
     "activityBookingTitle": "Reserva e Información",
     "activityBookingSub": "Contacta directamente para reservar tu cupo.",
-    "activityWaMessage": "He visto la actividad \"{name}\" en SIB PANAMÁ, estoy interesado"
+    "activityWaMessage": "Hola 👋 Vi *\"{name}\"* en SIB PANAMÁ y me gustaría saber más sobre la actividad."
   },
   "profile": {
     "title": "Perfil",

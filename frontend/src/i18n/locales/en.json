@@ -376,7 +376,7 @@
     "bookWhatsapp": "Book via WhatsApp",
     "activityBookingTitle": "Booking & Information",
     "activityBookingSub": "Contact directly to book your spot.",
-    "activityWaMessage": "I saw the activity \"{name}\" on SIB PANAMA, I'm interested"
+    "activityWaMessage": "Hi 👋 I saw *\"{name}\"* on SIB PANAMA and I'd love to know more about the activity."
   },
   "profile": {
     "title": "Profile",
