@@ -236,7 +236,7 @@
   "taxi": {
     "title": "Transport Hub",
     "tabLocal": "Local Taxis",
-    "tabIntercity": "Tourist Trips",
+    "tabIntercity": "Shuttle",
     "loadingTaxis": "Loading directory...",
     "noTaxisAvailable": "No taxis registered in this area.",
     "area": "Zone",
