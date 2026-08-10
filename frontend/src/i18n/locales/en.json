@@ -38,6 +38,9 @@
     "lightMode": "Light Mode",
     "darkMode": "Dark Mode",
     "translate": "Español (ES)",
+    "translateConfirm": "Are you sure you want to change the language to {lang}?",
+    "langEs": "Spanish",
+    "langEn": "English",
     "admin": "ADMIN",
     "driver": "DRIVER"
   },
@@ -90,7 +93,6 @@
     "greeting": "Hi there! 👋",
     "greetingNamed": "Hi, {name}! 👋",
     "subtitle": "Where do you want to go today?",
-    "ctaLiveBus": "See Route",
     "ctaSchedules": "Check Schedules",
     "activitiesTitle": "Activities near you",
     "activitiesSubtitle": "Featured highlights close by",
@@ -100,7 +102,6 @@
     "tripsSubtitle": "Featured tourist and private trips",
     "noTrips": "No trips available right now",
     "from": "From",
-    "ctaTuristicos": "Tourist Trips",
     "ctaTaxis": "Private Rides"
   },
   "map": {

@@ -54,10 +54,6 @@
                 <span class="material-icons notranslate" translate="no">favorite</span>
                 <span class="link-text">{{ t('menu.favorites') }}</span>
               </div>
-              <div class="sidebar-link" @click="toggleLanguage">
-                <span class="material-icons notranslate" translate="no">translate</span>
-                <span class="link-text">{{ t('menu.translate') }}</span>
-              </div>
             </div>
 
               <div class="sidebar-link theme-toggle-row" @click="themeStore.toggleDarkMode">
@@ -90,13 +86,15 @@
     <h1 class="header-title" @click="goToHome">{{ t('header.title') }}</h1>
     
     <div class="header-actions">
-      <!-- Side Menu handles all actions for a cleaner UI -->
+      <button class="lang-btn" @click="confirmToggleLanguage" :title="t('menu.translate')" :aria-label="t('menu.translate')">
+        <span class="material-icons notranslate" translate="no">translate</span>
+      </button>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, defineAsyncComponent } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -121,6 +119,14 @@ onMounted(() => {
 const toggleLanguage = () => {
     locale.value = locale.value === 'es' ? 'en' : 'es'
     localStorage.setItem('user_lang', locale.value)
+}
+
+const otherLangName = computed(() => t(locale.value === 'es' ? 'menu.langEn' : 'menu.langEs'))
+
+const confirmToggleLanguage = () => {
+    if (confirm(t('menu.translateConfirm', { lang: otherLangName.value }))) {
+        toggleLanguage()
+    }
 }
 
 defineEmits<{
@@ -175,6 +181,36 @@ const handleLogout = () => {
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.lang-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-primary);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lang-btn .material-icons {
+    font-size: 22px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lang-btn:hover {
+        background: var(--hover-bg);
+        color: var(--active-color);
+    }
 }
 
 .admin-badge, .driver-badge {

@@ -47,11 +47,6 @@ async function loadTrips() {
   }
 }
 
-function goToMap() {
-  analyticsService.logEvent({ event_name: 'home_cta_click', properties: { target: 'map' } })
-  router.push({ name: 'map' })
-}
-
 function goToSchedules() {
   analyticsService.logEvent({ event_name: 'home_cta_click', properties: { target: 'schedules' } })
   router.push({ name: 'schedules' })
@@ -59,11 +54,6 @@ function goToSchedules() {
 
 function goToDiscover() {
   router.push({ name: 'discover' })
-}
-
-function goToTuristicos() {
-  analyticsService.logEvent({ event_name: 'home_cta_click', properties: { target: 'viajes_turisticos' } })
-  router.push({ name: 'ViajesTuristicos' })
 }
 
 function goToTaxis() {
@@ -99,13 +89,13 @@ onMounted(() => {
       <p class="hero-subtitle">{{ t('home.subtitle') }}</p>
 
       <div class="hero-actions">
-        <button class="hero-cta hero-cta--primary" @click="goToMap">
-          <span class="material-icons notranslate" translate="no">directions_bus</span>
-          <span>{{ t('home.ctaLiveBus') }}</span>
-        </button>
-        <button class="hero-cta hero-cta--secondary" @click="goToSchedules">
+        <button class="hero-cta hero-cta--primary" @click="goToSchedules">
           <span class="material-icons notranslate" translate="no">schedule</span>
           <span>{{ t('home.ctaSchedules') }}</span>
+        </button>
+        <button class="hero-cta hero-cta--secondary" @click="goToTaxis">
+          <span class="material-icons notranslate" translate="no">local_taxi</span>
+          <span>{{ t('home.ctaTaxis') }}</span>
         </button>
       </div>
     </section>
@@ -195,17 +185,6 @@ onMounted(() => {
       </div>
 
       <p v-else class="empty-hint">{{ t('home.noTrips') }}</p>
-
-      <div class="trips-actions">
-        <button class="trips-btn" @click="goToTuristicos">
-          <span class="material-icons notranslate" translate="no">card_travel</span>
-          {{ t('home.ctaTuristicos') }}
-        </button>
-        <button class="trips-btn trips-btn--outline" @click="goToTaxis">
-          <span class="material-icons notranslate" translate="no">local_taxi</span>
-          {{ t('home.ctaTaxis') }}
-        </button>
-      </div>
     </section>
   </div>
 </template>
@@ -457,44 +436,6 @@ onMounted(() => {
   }
 }
 
-.trips-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.trips-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 12px;
-  border-radius: 1rem;
-  font-weight: 800;
-  font-size: 0.85rem;
-  cursor: pointer;
-  border: none;
-  background: var(--active-color);
-  color: #101820;
-  transition: transform 160ms ease-out;
-}
-
-.trips-btn--outline {
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-}
-
-.trips-btn:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .trips-btn:hover {
-    transform: translateY(-2px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .feature-card {
     animation: none;
@@ -508,8 +449,7 @@ onMounted(() => {
   }
 
   .hero-cta:hover,
-  .feature-card:hover,
-  .trips-btn:hover {
+  .feature-card:hover {
     transform: none;
   }
 }

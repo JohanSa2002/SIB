@@ -39,6 +39,9 @@
     "lightMode": "Modo Claro",
     "darkMode": "Modo Oscuro",
     "translate": "Translate (EN)",
+    "translateConfirm": "¿Seguro que quieres cambiar el idioma a {lang}?",
+    "langEs": "Español",
+    "langEn": "Inglés",
     "admin": "ADMIN",
     "driver": "CONDUCTOR"
   },
@@ -91,7 +94,6 @@
     "greeting": "¡Hola! 👋",
     "greetingNamed": "¡Hola, {name}! 👋",
     "subtitle": "¿A dónde quieres ir hoy?",
-    "ctaLiveBus": "Ver Ruta",
     "ctaSchedules": "Conocer Horarios",
     "activitiesTitle": "Actividades en tu área",
     "activitiesSubtitle": "Lo más destacado cerca de ti",
@@ -101,7 +103,6 @@
     "tripsSubtitle": "Viajes turísticos y privados destacados",
     "noTrips": "No hay viajes disponibles por ahora",
     "from": "Desde",
-    "ctaTuristicos": "Viajes Turísticos",
     "ctaTaxis": "Viajes Privados"
   },
   "map": {
