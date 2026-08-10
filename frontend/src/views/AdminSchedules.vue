@@ -331,24 +331,24 @@ async function saveSchedule() {
     return
   }
   const { schedule_types, ...rest } = form.value
-  const payload = { ...rest, schedule_type: schedule_types.join(',') }
   try {
+    // schedule_type es un ENUM en la BD: solo admite un valor por fila.
+    // Si se seleccionan varios tipos de día, se crea/actualiza una fila por cada uno.
     if (editingSchedule.value) {
-      await schedulesService.updateSchedule(editingSchedule.value.id, payload)
+      await schedulesService.updateSchedule(editingSchedule.value.id, { ...rest, schedule_type: schedule_types[0] })
+      for (const scheduleType of schedule_types.slice(1)) {
+        await schedulesService.createSchedule({ ...rest, schedule_type: scheduleType, route_id: selectedRouteId.value })
+      }
     } else {
-      await schedulesService.createSchedule({
-        ...payload,
-        route_id: selectedRouteId.value
-      })
+      for (const scheduleType of schedule_types) {
+        await schedulesService.createSchedule({ ...rest, schedule_type: scheduleType, route_id: selectedRouteId.value })
+      }
     }
     await loadSchedules()
     cancelForm()
   } catch (e: any) {
-    console.error('Save error details:', e.response?.data || e)
-    const errorMsg = e.response?.data?.detail
-      ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : JSON.stringify(e.response.data.detail))
-      : 'Error de conexión con el servidor'
-    alert(t('schedules.admin.errorSaving') + errorMsg)
+    console.error('Save error details:', e)
+    alert(t('schedules.admin.errorSaving') + (e?.message || 'Error de conexión con el servidor'))
   }
 }
 
@@ -358,11 +358,8 @@ async function handleDelete(id: string) {
     await schedulesService.deleteSchedule(id)
     await loadSchedules()
   } catch (e: any) {
-    console.error('Delete error:', e.response?.data || e)
-    const errorMsg = e.response?.data?.detail 
-      ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : JSON.stringify(e.response.data.detail))
-      : t('schedules.admin.errorDeletingRecord')
-    alert(t('schedules.admin.errorDeleting') + errorMsg)
+    console.error('Delete error:', e)
+    alert(t('schedules.admin.errorDeleting') + (e?.message || t('schedules.admin.errorDeletingRecord')))
   }
 }
 </script>

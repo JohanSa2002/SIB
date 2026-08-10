@@ -1,6 +1,17 @@
 import { supabase } from '@/supabase';
 import type { BusTier } from '@/types';
 
+// El enum busscheduletype en la BD quedó con "HOLIDAY" en mayúsculas por una
+// migración inconsistente (weekday/weekend/todos sí son minúsculas). Se
+// normaliza aquí para que el resto de la app siga usando 'holiday' en minúscula.
+function toDbScheduleType(scheduleType: string) {
+    return scheduleType === 'holiday' ? 'HOLIDAY' : scheduleType
+}
+function fromDbScheduleType<T extends { schedule_type?: string }>(row: T): T {
+    if (row?.schedule_type === 'HOLIDAY') return { ...row, schedule_type: 'holiday' }
+    return row
+}
+
 export const schedulesService = {
     async getRouteSchedules(routeId: string, onlyPublished = true, busTier?: BusTier) {
         let query = supabase.from('bus_schedules')
@@ -12,7 +23,7 @@ export const schedulesService = {
         if (busTier) query = query.eq('bus_tier', busTier)
         const { data, error } = await query
         if (error) throw new Error(error.message)
-        return data
+        return (data || []).map(fromDbScheduleType)
     },
 
     async getStopSchedules(stopId: string, onlyPublished = true) {
@@ -32,19 +43,25 @@ export const schedulesService = {
         if (onlyPublished) query = query.eq('is_published', true)
         const { data, error } = await query
         if (error) throw new Error(error.message)
-        return data
+        return (data || []).map(fromDbScheduleType)
     },
 
     async createSchedule(scheduleData: any) {
-        const { data, error } = await supabase.from('bus_schedules').insert([scheduleData]).select().single()
+        const payload = scheduleData.schedule_type
+            ? { ...scheduleData, schedule_type: toDbScheduleType(scheduleData.schedule_type) }
+            : scheduleData
+        const { data, error } = await supabase.from('bus_schedules').insert([payload]).select().single()
         if (error) throw new Error(error.message)
-        return data
+        return fromDbScheduleType(data)
     },
 
     async updateSchedule(scheduleId: string, updateData: any) {
-        const { data, error } = await supabase.from('bus_schedules').update(updateData).eq('id', scheduleId).select().single()
+        const payload = updateData.schedule_type
+            ? { ...updateData, schedule_type: toDbScheduleType(updateData.schedule_type) }
+            : updateData
+        const { data, error } = await supabase.from('bus_schedules').update(payload).eq('id', scheduleId).select().single()
         if (error) throw new Error(error.message)
-        return data
+        return fromDbScheduleType(data)
     },
 
     async deleteSchedule(scheduleId: string) {
