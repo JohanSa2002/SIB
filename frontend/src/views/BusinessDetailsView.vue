@@ -1062,7 +1062,7 @@ const catStyle = computed(() => ({
   font-weight: 800;
   font-size: 0.9375rem;
   text-decoration: none;
-  transition: opacity 0.15s, transform 0.15s;
+  transition: opacity 150ms ease, transform 150ms var(--ease-out);
   min-height: 52px;
   font-family: inherit;
 }

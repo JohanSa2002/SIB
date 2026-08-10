@@ -166,7 +166,7 @@ async function performInitializationTasks() {
   flex-direction: column;
   align-items: center;
   opacity: 0;
-  transition: opacity 0.8s ease-in;
+  transition: opacity 0.8s ease-out;
 }
 .loading-container.loading-visible { opacity: 1; }
 .spinner {

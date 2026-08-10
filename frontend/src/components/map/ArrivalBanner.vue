@@ -127,10 +127,10 @@ const { t } = useI18n()
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .banner-slide-enter-active {
-  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .banner-slide-leave-active {
-  transition: all 0.4s cubic-bezier(0.7, 0, 0.84, 0);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .banner-slide-enter-from, .banner-slide-leave-to {
   transform: translateY(-100%) scale(0.9);

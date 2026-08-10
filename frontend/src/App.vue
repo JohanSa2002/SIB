@@ -209,6 +209,9 @@ onUnmounted(() => {
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+
+  /* Animation easing — strong ease-out for entrances/exits/interactions */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* DARK THEME (Default & .dark) */

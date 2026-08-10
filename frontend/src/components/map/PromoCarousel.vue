@@ -283,7 +283,7 @@ const currentPromo = computed(() => {
 
 /* Animations */
 .sheet-slide-enter-active { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), opacity 250ms cubic-bezier(0.23, 1, 0.32, 1); }
-.sheet-slide-leave-active { transition: transform 180ms ease-in, opacity 180ms ease-in; }
+.sheet-slide-leave-active { transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms cubic-bezier(0.23, 1, 0.32, 1); }
 .sheet-slide-enter-from, .sheet-slide-leave-to { transform: translate(-50%, 100%); opacity: 0; }
 
 .carousel-slide-enter-active, .carousel-slide-leave-active { transition: transform 200ms ease-out, opacity 200ms ease-out; }

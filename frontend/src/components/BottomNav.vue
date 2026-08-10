@@ -118,7 +118,7 @@ onUnmounted(() => {
   gap: 4px;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 150ms ease, background 150ms ease, transform 150ms var(--ease-out);
   padding: 8px 12px;
   border-radius: 16px;
   flex: 1;
@@ -137,7 +137,7 @@ onUnmounted(() => {
 
 .material-icons {
   font-size: 26px;
-  transition: transform 0.3s;
+  transition: transform 150ms var(--ease-out);
 }
 
 .nav-item.active .material-icons {

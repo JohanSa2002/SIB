@@ -91,7 +91,7 @@ async function handleToggle() {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: relative;
   overflow: hidden;
@@ -111,7 +111,7 @@ async function handleToggle() {
 .heart-icon {
   color: #9ca3af;
   font-size: 22px;
-  transition: all 0.3s;
+  transition: color 200ms ease;
   position: relative;
   z-index: 1;
 }

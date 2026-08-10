@@ -339,7 +339,7 @@ const filteredRoutes = computed(() => {
 }
 
 .uber-slide-enter-active { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), opacity 250ms cubic-bezier(0.23, 1, 0.32, 1); }
-.uber-slide-leave-active { transition: transform 180ms ease-in, opacity 180ms ease-in; }
+.uber-slide-leave-active { transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms cubic-bezier(0.23, 1, 0.32, 1); }
 .uber-slide-enter-from, .uber-slide-leave-to { transform: translateY(20px); opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
