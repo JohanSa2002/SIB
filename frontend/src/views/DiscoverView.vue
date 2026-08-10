@@ -19,7 +19,7 @@ const isLoading        = ref(false)
 const error            = ref<string | null>(null)
 const searchQuery      = ref('')
 const selectedCategory = ref('Todas')
-const selectedDate     = ref('Hoy')
+const selectedDate     = ref('Todas')
 
 // Infinite Scroll
 const displayLimit   = ref(12)
@@ -285,13 +285,13 @@ const featuredBusinesses = computed(() =>
 )
 
 const gridBusinesses = computed(() => {
-  const hasFilter = selectedCategory.value !== 'Todas' || selectedDate.value !== 'Hoy' || searchQuery.value.trim()
+  const hasFilter = selectedCategory.value !== 'Todas' || selectedDate.value !== 'Todas' || searchQuery.value.trim()
   if (hasFilter) return filteredBusinesses.value.slice(0, displayLimit.value)
   return businesses.value.slice(3, Math.max(3, displayLimit.value + 3))
 })
 
 const isFiltering = computed(() =>
-  selectedCategory.value !== 'Todas' || selectedDate.value !== 'Hoy' || searchQuery.value.trim() !== ''
+  selectedCategory.value !== 'Todas' || selectedDate.value !== 'Todas' || searchQuery.value.trim() !== ''
 )
 
 function handleExplore(biz: Business) {
@@ -306,7 +306,7 @@ function handleExplore(biz: Business) {
 
 function resetFilters() {
   selectedCategory.value = 'Todas'
-  selectedDate.value = 'Hoy'
+  selectedDate.value = 'Todas'
   searchQuery.value = ''
 }
 </script>
