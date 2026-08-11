@@ -61,10 +61,13 @@
 
             <div class="sidebar-group">
               <div class="group-label">{{ t('menu.preferences') }}</div>
-              <div 
-                class="sidebar-link theme-toggle-row" 
+              <div
+                class="sidebar-link theme-toggle-row"
                 @click="themeStore.toggleDarkMode"
+                @keydown.enter.prevent="themeStore.toggleDarkMode"
+                @keydown.space.prevent="themeStore.toggleDarkMode"
                 role="switch"
+                tabindex="0"
                 :aria-checked="themeStore.isDarkMode"
                 :aria-label="t('menu.darkMode')"
               >
@@ -402,7 +405,7 @@ const handleLogout = () => {
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 20px;
     -webkit-overflow-scrolling: touch;
 }
@@ -432,15 +435,24 @@ const handleLogout = () => {
     gap: 12px;
     cursor: pointer;
     color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
     transition: background 0.15s ease, transform 0.15s ease;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     width: 100%;
+    box-sizing: border-box;
 }
 
 .sidebar-link:active {
     background: var(--hover-bg);
     transform: scale(0.98);
+}
+
+.sidebar-link:focus-visible,
+.close-drawer-btn:focus-visible {
+    outline: 2px solid var(--active-color);
+    outline-offset: 2px;
 }
 
 .sidebar-link-icon {
