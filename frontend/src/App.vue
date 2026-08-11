@@ -236,6 +236,11 @@ html.dark {
   /* Brand yellow read as text/icon color directly on --bg/--card (not as a filled background).
      Same as --active-color here because dark backgrounds already give it plenty of contrast. */
   --accent-text: #fee715;
+  /* Semantic accents: danger is reserved for destructive/session-ending actions (e.g. logout);
+     support is a calm, non-alarming accent for neutral support actions (e.g. send report). */
+  --danger-color: #ef4444;
+  --danger-rgb: 239, 68, 68;
+  --support-color: #60a5fa;
 
   --glass-bg: rgba(15, 23, 42, 0.6);
   --glass-border: rgba(254, 231, 21, 0.2);
@@ -261,6 +266,10 @@ html.light-theme {
   /* Brand yellow fails contrast as text/icon color on light backgrounds (~2:1).
      Darkened, same-hue gold for text/borders/icons; --active-color stays bright yellow for filled backgrounds. */
   --accent-text: #705a00;
+  /* Same danger/support red-flag pair as dark theme, darkened for AA contrast on light backgrounds. */
+  --danger-color: #dc2626;
+  --danger-rgb: 220, 38, 38;
+  --support-color: #2563eb;
 }
 
 html,

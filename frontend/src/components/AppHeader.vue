@@ -56,14 +56,17 @@
               </div>
             </div>
 
+            <div class="sidebar-group">
+              <div class="group-label">{{ t('menu.preferences') }}</div>
               <div class="sidebar-link theme-toggle-row" @click="themeStore.toggleDarkMode">
                 <span class="material-icons notranslate" translate="no">{{ themeStore.isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
                 <span class="link-text">{{ themeStore.isDarkMode ? t('menu.lightMode') : t('menu.darkMode') }}</span>
               </div>
+            </div>
 
             <div v-if="!authStore.isAdmin" class="sidebar-group">
               <div class="group-label">{{ t('menu.support') }}</div>
-              <div class="sidebar-link report-link-solid" @click="openReportModal">
+              <div class="sidebar-link report-link" @click="openReportModal">
                 <span class="material-icons notranslate" translate="no">report_problem</span>
                 <span class="link-text">{{ t('menu.sendReport') }}</span>
               </div>
@@ -353,6 +356,7 @@ const handleLogout = () => {
     padding: 20px 15px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: 25px;
 }
 
@@ -365,7 +369,7 @@ const handleLogout = () => {
 .group-label {
     font-size: 10px;
     font-weight: 900;
-    color: var(--active-color);
+    color: var(--accent-text);
     padding: 0 10px 8px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -393,7 +397,7 @@ const handleLogout = () => {
     }
 
     .sidebar-link:hover .material-icons {
-        color: var(--active-color);
+        color: var(--accent-text);
     }
 }
 
@@ -406,18 +410,8 @@ const handleLogout = () => {
     justify-content: space-between;
 }
 
-.sidebar-theme-switch {
-    transform: scale(0.9);
-}
-
-.report-link-solid {
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444 !important;
-    border-radius: 12px;
-    padding: 12px 15px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
+.report-link .material-icons {
+    color: var(--support-color);
 }
 
 .sidebar-footer-fixed {
@@ -451,9 +445,9 @@ const handleLogout = () => {
 }
 
 .session-btn.logout-solid {
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
-    border: 1.5px solid rgba(239, 68, 68, 0.2);
+    background: rgba(var(--danger-rgb), 0.1);
+    color: var(--danger-color);
+    border: 1.5px solid rgba(var(--danger-rgb), 0.2);
 }
 
 .session-btn:active {
