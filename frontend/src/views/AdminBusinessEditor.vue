@@ -3,22 +3,7 @@ import { ref, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { businessService } from '@/services/businessService';
 import type { Business } from '@/types';
-import imageCompression from 'browser-image-compression';
-
-async function compressImage(file: File) {
-  const options = {
-    maxSizeMB: 0.5,
-    maxWidthOrHeight: 1200,
-    useWebWorker: true,
-    fileType: 'image/webp'
-  };
-  try {
-    return await imageCompression(file, options);
-  } catch (err) {
-    console.error('Error compressing image', err);
-    return file; // fallback to original
-  }
-}
+import { compressToWebp } from '@/utils/imageCompression';
 
 const router = useRouter();
 const route = useRoute();
@@ -72,18 +57,24 @@ const businessForm = ref<Partial<Business>>({
 const previewImageUrl = ref('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=2074&auto=format&fit=crop');
 
 onMounted(async () => {
-    try {
-        const allBiz = await businessService.getAllBusinesses();
-        const routeId = route.params.id as string;
-        parentOptions.value = allBiz.filter(b => b.id !== routeId);
-    } catch (e) {}
+    const routeId = route.params.id as string;
+    const isEdit = !!(routeId && routeId !== 'new');
+    isEditing.value = isEdit;
+    if (isEdit) isLoading.value = true;
 
-    const id = route.params.id as string;
-    if (id && id !== 'new') {
-        isEditing.value = true;
-        try {
-            isLoading.value = true;
-            const data = await businessService.getBusiness(id);
+    // Independientes entre sí — se disparan en paralelo en vez de encadenadas
+    const [allBizResult, businessResult] = await Promise.allSettled([
+        businessService.getAllBusinesses(),
+        isEdit ? businessService.getBusiness(routeId) : Promise.resolve(null),
+    ]);
+
+    if (allBizResult.status === 'fulfilled') {
+        parentOptions.value = allBizResult.value.filter(b => b.id !== routeId);
+    }
+
+    if (isEdit) {
+        if (businessResult.status === 'fulfilled' && businessResult.value) {
+            const data = businessResult.value;
             businessForm.value = { ...data };
             if (data.image_url) {
                 previewImageUrl.value = data.image_url;
@@ -95,12 +86,11 @@ onMounted(async () => {
             if (data.gallery_images?.length) {
                 galleryPreviews.value = [...data.gallery_images];
             }
-        } catch (e) {
-            console.error(e);
+        } else {
+            console.error(businessResult.status === 'rejected' ? businessResult.reason : 'Unknown error');
             showMessage.value = { text: 'Error cargando actividad', type: 'error' };
-        } finally {
-            isLoading.value = false;
         }
+        isLoading.value = false;
     }
 });
 
@@ -208,21 +198,21 @@ async function saveBusiness() {
       formData.append('gallery_images', JSON.stringify(businessForm.value.gallery_images));
     }
 
-    // Subir archivos nuevos de galeria a Supabase Storage
+    // Subir archivos nuevos de galeria a Supabase Storage (en paralelo, no uno por uno)
     if (galleryFiles.value.length > 0) {
-      const uploadedUrls: string[] = [];
-      for (const gFile of galleryFiles.value) {
-        const compressedFile = await compressImage(gFile) as File;
-        const url = await businessService.uploadImage(compressedFile);
-        uploadedUrls.push(url);
-      }
+      const uploadedUrls = await Promise.all(
+        galleryFiles.value.map(async (gFile) => {
+          const compressedFile = await compressToWebp(gFile);
+          return businessService.uploadImage(compressedFile);
+        })
+      );
       // Combinar las URL existentes ya serializadas + las nuevas subidas
       const existing: string[] = businessForm.value.gallery_images ?? [];
       formData.set('gallery_images', JSON.stringify([...existing, ...uploadedUrls]));
     }
 
     if (selectedFile.value) {
-      const compressedMain = await compressImage(selectedFile.value) as File;
+      const compressedMain = await compressToWebp(selectedFile.value);
       formData.append('image', compressedMain);
     }
 

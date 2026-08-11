@@ -1,5 +1,9 @@
 <template>
-  <div class="app-image-wrapper" :class="{ 'is-loading': !isLoaded, [wrapperClass]: !!wrapperClass }">
+  <div
+    class="app-image-wrapper"
+    :class="{ 'is-loading': !isLoaded, [wrapperClass]: !!wrapperClass }"
+    :style="aspectRatio ? { aspectRatio } : undefined"
+  >
     <img
       :src="resolvedSrc"
       :alt="alt"
@@ -26,6 +30,10 @@ const props = withDefaults(defineProps<{
   errorFallback?: string;
   wrapperClass?: string;
   imgClass?: string;
+  /** Optional CLS guardrail, e.g. "16/9" or "1/1". Reserves space for the
+   * wrapper before the image loads. Opt-in only — existing usages that
+   * already size their wrapper via CSS are unaffected. */
+  aspectRatio?: string;
 }>(), {
   priority: false,
   wrapperClass: '',

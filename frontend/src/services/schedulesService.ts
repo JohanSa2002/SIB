@@ -55,6 +55,18 @@ export const schedulesService = {
         return fromDbScheduleType(data)
     },
 
+    /** Batch-creates several schedule rows in a single round-trip (e.g. one row per selected day-type) */
+    async createSchedules(scheduleDataList: any[]) {
+        const payloads = scheduleDataList.map(scheduleData =>
+            scheduleData.schedule_type
+                ? { ...scheduleData, schedule_type: toDbScheduleType(scheduleData.schedule_type) }
+                : scheduleData
+        )
+        const { data, error } = await supabase.from('bus_schedules').insert(payloads).select()
+        if (error) throw new Error(error.message)
+        return (data || []).map(fromDbScheduleType)
+    },
+
     async updateSchedule(scheduleId: string, updateData: any) {
         const payload = updateData.schedule_type
             ? { ...updateData, schedule_type: toDbScheduleType(updateData.schedule_type) }

@@ -1,4 +1,5 @@
 import { supabase } from '@/supabase'
+import { getCurrentUserId } from '@/utils/authUser'
 
 export interface LoginResponse {
     access_token: string
@@ -67,34 +68,43 @@ export const authService = {
     },
 
     async getCurrentUser() {
-        const { data: authData, error } = await supabase.auth.getUser()
-        if (error || !authData.user) return null
+        const userId = await getCurrentUserId()
+        if (!userId) return null
 
-        // Fetch additional custom fields from our public database wrapper 
+        // Fetch additional custom fields from our public database wrapper
         const { data: publicUser } = await supabase
             .from('users')
             .select('*')
-            .eq('id', authData.user.id)
+            .eq('id', userId)
             .single()
 
         return publicUser
     },
 
     async updateMe(formData: FormData) {
-        const { data: authData } = await supabase.auth.getUser()
-        if (!authData.user) throw new Error("No user logged in")
+        const userId = await getCurrentUserId()
+        if (!userId) throw new Error("No user logged in")
 
         const payload: any = {}
         formData.forEach((value, key) => {
+            if (value instanceof File) return
             if (value !== 'null' && value !== '') payload[key] = value
         })
 
-        // File handling logic can be added here if needed
+        const photoFile = formData.get('profile_photo')
+        if (photoFile instanceof File) {
+            const fileExt = photoFile.name.split('.').pop()
+            const filePath = `profiles/${userId}-${Date.now()}.${fileExt}`
+            const { error: upErr } = await supabase.storage.from('uploads').upload(filePath, photoFile, { cacheControl: '31536000' })
+            if (upErr) throw new Error(upErr.message)
+            const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filePath)
+            payload.profile_photo_url = urlData.publicUrl
+        }
 
         const { data, error } = await supabase
             .from('users')
             .update(payload)
-            .eq('id', authData.user.id)
+            .eq('id', userId)
             .select()
             .single()
 

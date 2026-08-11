@@ -20,9 +20,6 @@ const authStore = useAuthStore()
 const favoritesStore = useFavoritesStore()
 const { loadMaps } = useGoogleMaps()
 
-// Iniciar descarga asíncrona masiva de Google Maps al bootear VUE (Ahorra ~3 seg de espera en MapView)
-loadMaps()
-
 const { needRefresh, updateServiceWorker } = useRegisterSW()
 const reloadPWA = () => {
   updateServiceWorker(true)
@@ -148,6 +145,17 @@ onMounted(() => {
   document.addEventListener('visibilitychange', handleVisibilityChange)
   window.addEventListener('pageshow', handlePageShow)
   window.addEventListener('focus', handleWindowFocus)
+
+  // Precarga de Google Maps en tiempo idle: mantiene el ahorro de ~3s en MapView
+  // sin competir por ancho de banda/CPU con el render inicial de la ruta actual
+  // (antes se llamaba de forma síncrona en setup(), penalizando /discover, /coupons, etc.)
+  if (route.name === 'map') {
+    loadMaps()
+  } else if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => loadMaps(), { timeout: 4000 })
+  } else {
+    setTimeout(() => loadMaps(), 2000)
+  }
 })
 
 // Cargar favoritos cuando Supabase confirme la sesión (puede ser después de onMounted)

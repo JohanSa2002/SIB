@@ -13,7 +13,7 @@
       <div v-if="authStore.isAdmin" class="admin-badge">{{ t('menu.admin') }}</div>
       <div v-if="authStore.isDriver" class="driver-badge">{{ t('menu.driver') }}</div>
       
-      <ReportModal :is-open="showReportModal" @close="showReportModal = false" />
+      <ReportModal v-if="showReportModal" :is-open="showReportModal" @close="showReportModal = false" />
       
       <!-- Overlay para cerrar el menú al tocar fuera -->
       <Transition name="fade">

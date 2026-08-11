@@ -25,7 +25,7 @@
         <div class="hero__glow hero__glow--1"></div>
         <div class="hero__glow hero__glow--2"></div>
       </div>
-      <img src="/landing-bg-bus.png" fetchpriority="high" alt="Bus in background" class="hero__img" />
+      <img src="/landing-bg-bus.webp" fetchpriority="high" alt="Bus in background" class="hero__img" />
       <div class="hero__overlay"></div>
 
       <div class="hero__content">
@@ -222,27 +222,10 @@ const onScroll = () => {
   if (Math.abs(currentScrollY - lastScrollY) > 10) {
       lastScrollY = currentScrollY
   }
-  
-  // Efectos de revelado
-  revealElements()
 }
 
-// Ejecutar animaciones al hacer scroll
-const revealElements = () => {
-  const reveals = document.querySelectorAll('.reveal')
-  for (let i = 0; i < reveals.length; i++) {
-    const el = reveals[i]
-    if (!el) continue
-
-    const windowHeight = window.innerHeight
-    const elementTop = el.getBoundingClientRect().top
-    const elementVisible = 100
-    if (elementTop < windowHeight - elementVisible) {
-      el.classList.add('active')
-    }
-  }
-}
-
+// Los efectos de revelado (.reveal → .active) los maneja el IntersectionObserver
+// de abajo — es más barato que recalcular getBoundingClientRect() en cada scroll.
 let observer: IntersectionObserver | null = null
 
 onMounted(() => {

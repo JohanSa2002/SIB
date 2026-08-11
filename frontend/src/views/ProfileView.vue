@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useCouponStore } from '@/stores/coupon'
 import { authService } from '@/services/authService'
 import { getImageUrl } from '@/utils/imageUrl'
+import { compressToWebp } from '@/utils/imageCompression'
 import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
@@ -31,9 +32,7 @@ const editForm = ref({
 })
 const photoPreview = ref(userPhoto.value)
 
-onMounted(async () => {
-  await couponStore.loadMyCoupons()
-  // Refresh user data from server to be sure
+async function refreshUserData() {
   try {
     const freshUser = await authService.getCurrentUser()
     userName.value = freshUser.full_name
@@ -41,7 +40,7 @@ onMounted(async () => {
     userRole.value = freshUser.role
     userPhoto.value = freshUser.profile_photo_url || ''
     autoLocation.value = freshUser.auto_location || false
-    
+
     editForm.value.full_name = freshUser.full_name
     editForm.value.auto_location = freshUser.auto_location || false
 
@@ -51,6 +50,12 @@ onMounted(async () => {
   } catch (e) {
     console.error('Failed to refresh user data', e)
   }
+}
+
+onMounted(() => {
+  // Independientes entre sí — se disparan en paralelo en vez de encadenadas
+  couponStore.loadMyCoupons()
+  refreshUserData()
 })
 
 function handleLogout() {
@@ -84,7 +89,8 @@ async function handleUpdateProfile() {
       formData.append('password', editForm.value.password)
     }
     if (editForm.value.profile_photo) {
-      formData.append('profile_photo', editForm.value.profile_photo)
+      const compressed = await compressToWebp(editForm.value.profile_photo)
+      formData.append('profile_photo', compressed)
     }
 
     const updatedUser = await authService.updateMe(formData)

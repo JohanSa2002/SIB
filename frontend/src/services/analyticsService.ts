@@ -1,4 +1,5 @@
 import { supabase } from '@/supabase';
+import { getCurrentUserId } from '@/utils/authUser';
 
 export interface AnalyticsEvent {
     event_name: string;
@@ -15,7 +16,7 @@ export const analyticsService = {
      */
     async logEvent(event: AnalyticsEvent) {
         try {
-            const { data: userData } = await supabase.auth.getUser();
+            const userId = await getCurrentUserId();
 
             const payload = {
                 event_name: event.event_name,
@@ -23,7 +24,7 @@ export const analyticsService = {
                 entity_id: event.entity_id || 'none',
                 entity_name: event.entity_name,
                 properties: event.properties || {},
-                user_id: userData?.user ? userData.user.id : null
+                user_id: userId
             };
 
             const { error } = await supabase

@@ -843,7 +843,8 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
 }
 
 .location-btn-smart.moved {
-  width: auto; /* Expand for text */
+  /* Fixed target (not `auto`) so the width transition can actually interpolate */
+  width: 280px;
   padding: 0 20px;
   background: var(--active-color);
   color: #000;
@@ -1027,11 +1028,27 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   transform: scale(0.96);
 }
 
-.pulse { animation: pulse-animation 2s infinite; }
-@keyframes pulse-animation {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(254, 231, 21, 0.7); }
-  70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(254, 231, 21, 0); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(254, 231, 21, 0); }
+/* Anillo tipo "sonar" con transform/opacity (compositor) en vez de animar
+   box-shadow, que fuerza repintado en cada frame mientras el FAB está visible. */
+.pulse { animation: pulse-scale 2s infinite; }
+.pulse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(254, 231, 21, 0.6);
+  z-index: -1;
+  animation: pulse-ring 2s infinite;
+}
+@keyframes pulse-scale {
+  0% { transform: scale(1); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  70% { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(1.7); opacity: 0; }
 }
 
 @media (max-width: 600px) {

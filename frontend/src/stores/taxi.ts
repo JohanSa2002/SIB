@@ -9,6 +9,7 @@ export const useTaxiStore = defineStore('taxi', () => {
     const isLoading = ref(false)
     const error = ref<string | null>(null)
     const filters = ref<TaxiFilters>({})
+    const lastFetched = ref<number>(0)
 
     // Safety: nunca más de 12s cargando (protección contra thread congelado por OS al apagar pantalla)
     let _safetyTimer: ReturnType<typeof setTimeout> | null = null
@@ -26,14 +27,24 @@ export const useTaxiStore = defineStore('taxi', () => {
     }
 
     async function loadTaxis(newFilters?: TaxiFilters, isBackground = false) {
-        if (!isBackground) isLoading.value = true
-        error.value = null
+        const CACHE_TIME = 1000 * 60 * 15; // 15 minutos
+        const now = Date.now()
+
         if (newFilters) {
             filters.value = newFilters
         }
+        // Solo se cachea la lista sin filtrar; cualquier filtro activo siempre va a red.
+        const hasFilters = Object.keys(filters.value).length > 0
+        if (!hasFilters && taxis.value.length > 0 && (now - lastFetched.value < CACHE_TIME)) {
+            return
+        }
+
+        if (!isBackground) isLoading.value = true
+        error.value = null
         if (!isBackground) _startSafetyTimer()
         try {
             taxis.value = await taxisService.getAllTaxis(filters.value)
+            if (!hasFilters) lastFetched.value = now
         } catch (e) {
             error.value = e instanceof Error ? e.message : 'Failed to load taxis'
             console.error('Error loading taxis:', e)

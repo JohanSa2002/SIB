@@ -29,7 +29,7 @@ const toggleAuth = () => {
     <!-- Immersive Background -->
     <div class="auth-bg-wrapper">
       <div class="auth-bg-overlay"></div>
-      <img src="/auth-bg.png" alt="" class="auth-bg-image" />
+      <img src="/auth-bg.webp" alt="" class="auth-bg-image" />
     </div>
 
     <!-- Main Content -->

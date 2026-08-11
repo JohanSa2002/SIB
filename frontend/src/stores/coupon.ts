@@ -10,16 +10,27 @@ export const useCouponStore = defineStore('coupon', () => {
     const error = ref<string | null>(null)
     const myCoupons = ref<any[]>([])
     const filters = ref<CouponFilters>({})
+    const lastFetched = ref<number>(0)
 
     async function loadCoupons(newFilters?: CouponFilters, isBackground = false) {
+        const CACHE_TIME = 1000 * 60 * 15; // 15 minutos
+        const now = Date.now()
+
         if (isLoading.value && !isBackground) return;
-        if (!isBackground) isLoading.value = true
-        error.value = null
         if (newFilters) {
             filters.value = newFilters
         }
+        // Solo se cachea la lista sin filtrar; cualquier búsqueda/filtro activo siempre va a red.
+        const hasFilters = Object.keys(filters.value).length > 0
+        if (!hasFilters && coupons.value.length > 0 && (now - lastFetched.value < CACHE_TIME)) {
+            return
+        }
+
+        if (!isBackground) isLoading.value = true
+        error.value = null
         try {
             coupons.value = await couponsService.getAllCoupons(filters.value)
+            if (!hasFilters) lastFetched.value = now
         } catch (e) {
             error.value = e instanceof Error ? e.message : 'Failed to load coupons'
             console.error('Error loading coupons:', e)

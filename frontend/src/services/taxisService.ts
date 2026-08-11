@@ -10,10 +10,12 @@ export interface TaxiFilters {
     is_active?: boolean
 }
 
+const TAXI_FIELDS = 'id, owner_name, phone_number, license_plate, cooperative, corregimiento, vehicle_type, shifts, rating, english_speaking, is_accessible, has_camera, image_url, is_active, created_at, updated_at'
+
 export const taxisService = {
     /** Get all taxis with optional filters */
     async getAllTaxis(filters?: TaxiFilters): Promise<Taxi[]> {
-        let query = supabase.from('taxis').select('*')
+        let query = supabase.from('taxis').select(TAXI_FIELDS)
 
         if (filters?.corregimiento) query = query.eq('corregimiento', filters.corregimiento)
         if (filters?.shifts && filters.shifts.length > 0) {
@@ -30,7 +32,7 @@ export const taxisService = {
 
     /** Get a single taxi by ID */
     async getTaxiById(id: string): Promise<Taxi> {
-        const { data, error } = await supabase.from('taxis').select('*').eq('id', id).single()
+        const { data, error } = await supabase.from('taxis').select(TAXI_FIELDS).eq('id', id).single()
         if (error) throw new Error(error.message)
         return data as Taxi
     },

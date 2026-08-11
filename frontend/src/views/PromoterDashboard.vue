@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 import { supabase } from '@/supabase'
 import type { Coupon, Business, Shuttle } from '@/types'
 import AppImage from '@/components/AppImage.vue'
+import { compressToWebp } from '@/utils/imageCompression'
 
 defineOptions({ name: 'PromoterDashboard' })
 
@@ -265,8 +266,9 @@ async function saveCoupon() {
     if (data.discount_amount !== null) data.discount_amount = Number(data.discount_amount)
 
     if (couponImageFile.value) {
-      const filename = `coupons/${Date.now()}_${couponImageFile.value.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
-      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, couponImageFile.value)
+      const compressed = await compressToWebp(couponImageFile.value)
+      const filename = `coupons/${Date.now()}.webp`
+      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, compressed, { cacheControl: '31536000' })
       if (upErr) throw upErr
       const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filename)
       data.image_url = urlData.publicUrl

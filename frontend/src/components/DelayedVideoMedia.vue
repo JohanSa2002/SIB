@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import AppImage from '@/components/AppImage.vue'
+import { observeShared, unobserveShared } from '@/utils/sharedIntersectionObserver'
 
 const props = defineProps<{
   imageUrl?: string | null
@@ -14,7 +15,6 @@ const props = defineProps<{
 const showingVideo = ref(false)
 const hasPlayed = ref(false)
 let timeoutId: ReturnType<typeof setTimeout> | null = null
-let intersectionObserver: IntersectionObserver | null = null
 const containerRef = ref<HTMLElement | null>(null)
 const isVisible = ref(false)
 
@@ -41,9 +41,7 @@ function handleVideoEnded() {
 
 onMounted(() => {
   if (!containerRef.value) return
-  intersectionObserver = new IntersectionObserver((entries) => {
-    const entry = entries[0]
-    if (!entry) return
+  observeShared(containerRef.value, (entry) => {
     isVisible.value = entry.isIntersecting
     if (entry.isIntersecting) {
       startCycle()
@@ -51,13 +49,12 @@ onMounted(() => {
       if (timeoutId) clearTimeout(timeoutId)
       showingVideo.value = false
     }
-  }, { threshold: 0.1 })
-  intersectionObserver.observe(containerRef.value)
+  })
 })
 
 onUnmounted(() => {
   if (timeoutId) clearTimeout(timeoutId)
-  if (intersectionObserver) intersectionObserver.disconnect()
+  if (containerRef.value) unobserveShared(containerRef.value)
 })
 
 watch(() => props.videoUrl, () => {

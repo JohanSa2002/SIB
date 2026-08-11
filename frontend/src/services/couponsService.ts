@@ -1,6 +1,7 @@
 /** Service for coupon-related API calls */
 import { supabase } from '@/supabase'
 import type { Coupon } from '@/types'
+import { getCurrentUserId } from '@/utils/authUser'
 
 export interface CouponFilters {
     category?: string
@@ -8,10 +9,16 @@ export interface CouponFilters {
     active_only?: boolean
 }
 
+// Explicit column lists avoid overfetching: coupon cards only ever render
+// business.name/address, not the full businesses row (gallery_images, both
+// description locales, supplier fields, etc.)
+const COUPON_FIELDS = 'id, business_id, title, description, image_url, video_url, social_media, terms, discount_percentage, discount_amount, category, valid_from, valid_until, is_active, created_at, updated_at'
+const COUPON_WITH_BUSINESS = `${COUPON_FIELDS}, business:businesses(id, name, address)`
+
 export const couponsService = {
     /** Get all coupons with optional filters */
     async getAllCoupons(filters?: CouponFilters): Promise<Coupon[]> {
-        let query = supabase.from('coupons').select('*, business:businesses(*)')
+        let query = supabase.from('coupons').select(COUPON_WITH_BUSINESS)
 
         if (filters?.category) query = query.eq('category', filters.category)
         if (filters?.is_active !== undefined) query = query.eq('is_active', filters.is_active)
@@ -26,7 +33,7 @@ export const couponsService = {
 
     /** Get a single coupon by ID */
     async getCouponById(id: string): Promise<Coupon> {
-        const { data, error } = await supabase.from('coupons').select('*, business:businesses(*)').eq('id', id).single()
+        const { data, error } = await supabase.from('coupons').select(COUPON_WITH_BUSINESS).eq('id', id).single()
         if (error) throw new Error(error.message)
         return data as Coupon
     },
@@ -56,11 +63,11 @@ export const couponsService = {
 
     /** Claim a coupon */
     async claimCoupon(id: string): Promise<any> {
-        const { data: userData, error: userError } = await supabase.auth.getUser()
-        if (userError || !userData?.user) throw new Error('User not logged in.')
+        const userId = await getCurrentUserId()
+        if (!userId) throw new Error('User not logged in.')
 
         const claimPayload = {
-            user_id: userData.user.id,
+            user_id: userId,
             coupon_id: id,
             status: 'claimed',
             redemption_code: Math.random().toString(36).substring(2, 8).toUpperCase()
@@ -75,13 +82,13 @@ export const couponsService = {
 
     /** Get current user's claimed coupons */
     async getMyCoupons(): Promise<any[]> {
-        const { data: userData } = await supabase.auth.getUser()
-        if (!userData || !userData.user) return []
+        const userId = await getCurrentUserId()
+        if (!userId) return []
 
         const { data, error } = await supabase
             .from('user_coupons')
-            .select('*, coupon:coupons(*, business:businesses(*))')
-            .eq('user_id', userData.user.id)
+            .select(`id, user_id, coupon_id, status, redemption_code, claimed_at, redeemed_at, coupon:coupons(${COUPON_WITH_BUSINESS})`)
+            .eq('user_id', userId)
 
         if (error) throw new Error(error.message)
         return data || []

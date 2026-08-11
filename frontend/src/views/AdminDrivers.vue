@@ -206,6 +206,7 @@ import { supabase } from '@/supabase'
 import AppImage from '@/components/AppImage.vue'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
 import LoadingBranded from '@/components/common/LoadingBranded.vue'
+import { compressToWebp } from '@/utils/imageCompression'
 
 const { t } = useI18n()
 const isLoading = ref(false)
@@ -300,9 +301,9 @@ async function saveTaxi() {
   try {
     let image_url = editingTaxi.value?.image_url ?? null
     if (photoFile.value) {
-      const ext = photoFile.value.name.split('.').pop()
-      const filename = `taxis/${Date.now()}.${ext}`
-      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, photoFile.value)
+      const compressed = await compressToWebp(photoFile.value)
+      const filename = `taxis/${Date.now()}.webp`
+      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, compressed, { cacheControl: '31536000' })
       if (upErr) throw upErr
       const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filename)
       image_url = urlData.publicUrl

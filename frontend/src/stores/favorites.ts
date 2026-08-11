@@ -1,6 +1,7 @@
 ﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { supabase } from '@/supabase'
+import { getCurrentUserId } from '@/utils/authUser'
 
 export interface Favorite {
     id: string
@@ -33,13 +34,13 @@ export const useFavoritesStore = defineStore('favorites', () => {
             }
         }, 12000)
         try {
-            const { data: userData } = await supabase.auth.getUser()
-            if (!userData?.user) { favorites.value = []; return }
+            const userId = await getCurrentUserId()
+            if (!userId) { favorites.value = []; return }
 
             const { data, error } = await supabase
                 .from('favorites')
                 .select('*')
-                .eq('user_id', userData.user.id)
+                .eq('user_id', userId)
             if (error) throw error
             favorites.value = data as Favorite[]
         } catch (error) {
@@ -57,11 +58,11 @@ export const useFavoritesStore = defineStore('favorites', () => {
         itemImage?: string
     ) {
         try {
-            const { data: userData } = await supabase.auth.getUser()
-            if (!userData?.user) throw new Error('Not authenticated')
+            const userId = await getCurrentUserId()
+            if (!userId) throw new Error('Not authenticated')
 
             const { data, error } = await supabase.from('favorites').insert([{
-                user_id: userData.user.id,
+                user_id: userId,
                 item_type: itemType,
                 item_id: itemId,
                 item_name: itemName,
@@ -78,12 +79,12 @@ export const useFavoritesStore = defineStore('favorites', () => {
 
     async function removeFavorite(itemType: string, itemId: string) {
         try {
-            const { data: userData } = await supabase.auth.getUser()
-            if (!userData?.user) throw new Error('Not authenticated')
+            const userId = await getCurrentUserId()
+            if (!userId) throw new Error('Not authenticated')
 
             const { error } = await supabase.from('favorites')
                 .delete()
-                .eq('user_id', userData.user.id)
+                .eq('user_id', userId)
                 .eq('item_type', itemType)
                 .eq('item_id', itemId)
             if (error) throw error

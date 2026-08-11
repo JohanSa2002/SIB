@@ -11,7 +11,7 @@ export const businessService = {
         const fileName = `${Math.random()}-${Date.now()}.${fileExt}`
         const filePath = `businesses/${fileName}`
 
-        const { error } = await supabase.storage.from('uploads').upload(filePath, file)
+        const { error } = await supabase.storage.from('uploads').upload(filePath, file, { cacheControl: '31536000' })
         if (error) throw new Error(error.message)
 
         const { data } = supabase.storage.from('uploads').getPublicUrl(filePath)

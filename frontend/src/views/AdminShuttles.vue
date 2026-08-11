@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { supabase } from '@/supabase';
 import { shuttlesService } from '@/services/shuttlesService';
+import { compressToWebp } from '@/utils/imageCompression';
 
 const { t } = useI18n();
 
@@ -117,9 +118,9 @@ async function saveShuttle() {
     let image_url = '';
 
     if (selectedFile.value) {
-      const ext = selectedFile.value.name.split('.').pop();
-      const filename = `shuttles/${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, selectedFile.value);
+      const compressed = await compressToWebp(selectedFile.value);
+      const filename = `shuttles/${Date.now()}.webp`;
+      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, compressed, { cacheControl: '31536000' });
       if (upErr) throw upErr;
       const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filename);
       image_url = urlData.publicUrl;
@@ -129,7 +130,7 @@ async function saveShuttle() {
     if (selectedVideoFile.value) {
       const ext = selectedVideoFile.value.name.split('.').pop();
       const filename = `shuttles/videos/${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, selectedVideoFile.value);
+      const { error: upErr } = await supabase.storage.from('uploads').upload(filename, selectedVideoFile.value, { cacheControl: '31536000' });
       if (upErr) throw upErr;
       const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(filename);
       video_url = urlData.publicUrl;

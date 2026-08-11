@@ -336,13 +336,16 @@ async function saveSchedule() {
     // Si se seleccionan varios tipos de día, se crea/actualiza una fila por cada uno.
     if (editingSchedule.value) {
       await schedulesService.updateSchedule(editingSchedule.value.id, { ...rest, schedule_type: schedule_types[0] })
-      for (const scheduleType of schedule_types.slice(1)) {
-        await schedulesService.createSchedule({ ...rest, schedule_type: scheduleType, route_id: selectedRouteId.value })
+      const remaining = schedule_types.slice(1)
+      if (remaining.length > 0) {
+        await schedulesService.createSchedules(
+          remaining.map(scheduleType => ({ ...rest, schedule_type: scheduleType, route_id: selectedRouteId.value }))
+        )
       }
     } else {
-      for (const scheduleType of schedule_types) {
-        await schedulesService.createSchedule({ ...rest, schedule_type: scheduleType, route_id: selectedRouteId.value })
-      }
+      await schedulesService.createSchedules(
+        schedule_types.map(scheduleType => ({ ...rest, schedule_type: scheduleType, route_id: selectedRouteId.value }))
+      )
     }
     await loadSchedules()
     cancelForm()
