@@ -131,7 +131,7 @@ onUnmounted(() => {
 }
 
 .nav-item.active {
-  color: var(--active-color);
+  color: var(--accent-text);
   transform: translateY(-4px);
 }
 

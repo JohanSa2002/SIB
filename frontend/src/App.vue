@@ -233,7 +233,10 @@ html.dark {
   --active-color: #fee715;
   --accent-color: #fee715;
   --accent-hover: #fde047;
-  
+  /* Brand yellow read as text/icon color directly on --bg/--card (not as a filled background).
+     Same as --active-color here because dark backgrounds already give it plenty of contrast. */
+  --accent-text: #fee715;
+
   --glass-bg: rgba(15, 23, 42, 0.6);
   --glass-border: rgba(254, 231, 21, 0.2);
 }
@@ -253,8 +256,11 @@ html.light-theme {
   --glass-border: rgba(254, 231, 21, 0.2);
   --shadow: 0 15px 40px rgba(15, 23, 42, 0.1);
   --active-bg: rgba(254, 231, 21, 0.15);
-  --active-color: #fee715; 
+  --active-color: #fee715;
   --accent-color: #fee715;
+  /* Brand yellow fails contrast as text/icon color on light backgrounds (~2:1).
+     Darkened, same-hue gold for text/borders/icons; --active-color stays bright yellow for filled backgrounds. */
+  --accent-text: #705a00;
 }
 
 html,

@@ -211,7 +211,7 @@ onMounted(() => {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--active-color);
+  color: var(--accent-text);
   margin: 0 0 6px;
 }
 
@@ -413,7 +413,7 @@ onMounted(() => {
   gap: 6px;
   background: transparent;
   border: none;
-  color: var(--active-color);
+  color: var(--accent-text);
   font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;

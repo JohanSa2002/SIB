@@ -709,8 +709,8 @@ function resetFilters() {
 .pill:active { transform: scale(0.92); }
 .pill--active {
   background: var(--active-bg);
-  border-color: var(--active-color);
-  color: var(--active-color);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 .pill__emoji { font-size: 0.9375rem; line-height: 1; }
 
@@ -743,8 +743,8 @@ function resetFilters() {
 .date-pill:active { transform: scale(0.92); }
 .date-pill--active {
   background: var(--active-bg);
-  border-color: var(--active-color);
-  color: var(--active-color);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 /* ─────────────────────────────
