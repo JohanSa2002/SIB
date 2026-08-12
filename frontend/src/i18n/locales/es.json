@@ -643,34 +643,45 @@
     "editProfileComingSoon": "Función de edición de perfil próximamente"
   },
   "landing": {
+    "nav": {
+      "howToInstall": "¿Cómo instalar?",
+      "openApp": "Abrir app"
+    },
     "hero": {
-      "title": "La ciudad en tus manos",
-      "tagline": "Toda la red de transporte y ofertas locales en un solo lugar.",
-      "launchApp": "Lanzar Aplicación",
-      "howToInstall": "¿Cómo instalar?"
+      "imgAlt": "Bus en Boquete",
+      "titleLine1": "Movilidad y",
+      "titleLine2": "experiencias en Boquete",
+      "desc": "Estimación de tiempo para transporte. Descubre eventos y actividades en el área. Comunícate con transportistas locales para tus viajes.",
+      "trust": "Valorada por usuarios",
+      "trackNow": "Rastrear ahora",
+      "addToHome": "Añadir a inicio"
     },
     "features": {
-      "realtime": "Tiempo Real",
-      "realtimeDesc": "Rastrea buses y consulta horarios exactos.",
-      "localOffers": "Actividades y Experiencias",
-      "localOffersDesc": "Descubre actividades increíbles cerca de ti.",
-      "noDownload": "Sin Descargas",
-      "noDownloadDesc": "Instálalo al instante sin ocupar espacio."
+      "trackTitle": "Monitorea tus viajes",
+      "trackDesc": "Conoce los horarios de transporte o accede a vehículos privados para mejorar tu experiencia en la provincia. Se acabaron los viajes a ciegas.",
+      "offersTitle": "Ofertas Locales",
+      "offersDesc": "Descubre negocios cerca de tu ruta y accede a descuentos exclusivos mientras esperas o viajas.",
+      "instantTitle": "Acceso Instantáneo",
+      "instantDesc": "Nuestra tecnología PWA la instala directo en tu pantalla de inicio en segundos, sin pasar por los molestos registros de la App Store."
     },
     "install": {
-      "title": "Instala SIB en tu móvil",
-      "ios": "Para iPhone (Safari)",
-      "iosStep1": "Toca el icono de 'Compartir' en Safari.",
-      "iosStep2": "Selecciona 'Agregar a la pantalla de inicio'.",
-      "iosStep3": "Confirma tocando 'Agregar'.",
-      "android": "Para Android (Chrome)",
-      "androidStep1": "Toca los 3 puntos en la esquina superior.",
-      "androidStep2": "Selecciona 'Instalar aplicación'.",
-      "androidStep3": "Confirma la instalación."
+      "eyebrow": "Sin descargas pesadas",
+      "title": "Añade SIB a tu inicio",
+      "sub": "Disfruta de la experiencia completa como una app nativa. Ligera, rápida y siempre a mano.",
+      "iosDevice": "iPhone / iPad",
+      "iosBrowser": "Requiere Safari",
+      "iosStep1": "Abre esta página en <strong>Safari</strong>",
+      "iosStep2": "Toca el botón <strong>Compartir</strong>",
+      "iosStep3": "Selecciona <strong>Agregar a inicio</strong>",
+      "androidDevice": "Android",
+      "androidBrowser": "Google Chrome",
+      "androidStep1": "Abre esta página en <strong>Chrome</strong>",
+      "androidStep2": "Toca el menú <strong>⋮</strong> arriba a la derecha",
+      "androidStep3": "Elige <strong>Instalar Aplicación</strong>",
+      "continueButton": "Continuar a la Aplicación"
     },
     "footer": {
-      "rights": "© 2026 SIB System. Todos los derechos reservados.",
-      "dev": "Desarrollado para la movilidad inteligente."
+      "copy": "© 2026 SIB. Redefiniendo la movilidad inteligente."
     }
   }
 }

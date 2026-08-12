@@ -12,10 +12,10 @@
             <span class="material-icons notranslate" translate="no">translate</span>
           </button>
           <button class="nav__link hidden-mobile" @click="scrollToInstall">
-            ¿Cómo instalar?
+            {{ t('landing.nav.howToInstall') }}
           </button>
           <button class="btn-glow" @click="launchApp">
-            <span>Abrir app</span>
+            <span>{{ t('landing.nav.openApp') }}</span>
             <span class="material-icons notranslate" translate="no">arrow_forward</span>
           </button>
         </div>
@@ -28,19 +28,19 @@
         <div class="hero__glow hero__glow--1"></div>
         <div class="hero__glow hero__glow--2"></div>
       </div>
-      <img src="/landing-bg-bus.webp" fetchpriority="high" alt="Bus in background" class="hero__img" />
+      <img src="/landing-bg-bus.webp" fetchpriority="high" :alt="t('landing.hero.imgAlt')" class="hero__img" />
       <div class="hero__overlay"></div>
 
       <div class="hero__content">
-        
+
 
             <h1 class="hero__title fade-in-up" style="animation-delay: 0.2s;">
-              Movilidad y <br />
-              <span class="text-gradient">experiencias en Boquete</span>
+              {{ t('landing.hero.titleLine1') }} <br />
+              <span class="text-gradient">{{ t('landing.hero.titleLine2') }}</span>
             </h1>
 
             <p class="hero__desc fade-in-up" style="animation-delay: 0.3s;">
-              Estimación de tiempo para transporte. Descubre eventos y actividades en el área. Comunícate con transportistas locales para tus viajes.
+              {{ t('landing.hero.desc') }}
             </p>
 
             <div class="hero__trust fade-in-up" style="animation-delay: 0.35s;">
@@ -50,18 +50,18 @@
                 <span class="material-icons notranslate" translate="no">star</span>
                 <span class="material-icons notranslate" translate="no">star</span>
                 <span class="material-icons notranslate" translate="no">star</span>
-                <span class="trust-text">Valorada por usuarios</span>
+                <span class="trust-text">{{ t('landing.hero.trust') }}</span>
               </div>
             </div>
 
             <div class="hero__btns fade-in-up" style="animation-delay: 0.4s;">
               <button class="btn-primary" @click="launchApp">
                 <span class="material-icons notranslate" translate="no">directions_bus</span>
-                Rastrear ahora
+                {{ t('landing.hero.trackNow') }}
               </button>
               <button class="btn-secondary" @click="scrollToInstall">
                 <span class="material-icons notranslate" translate="no">add_box</span>
-                Añadir a inicio
+                {{ t('landing.hero.addToHome') }}
               </button>
             </div>
       </div>
@@ -75,24 +75,24 @@
           <div class="feature-card__icon-wrap cyan-glow">
             <span class="material-icons feature-card__icon notranslate" translate="no">my_location</span>
           </div>
-          <h3 class="feature-card__title">Monitorea tus viajes</h3>
-          <p class="feature-card__desc">Conoce los horarios de transporte o accede a vehículos privados para mejorar tu experiencia en la provincia. Se acabaron los viajes a ciegas.</p>
+          <h3 class="feature-card__title">{{ t('landing.features.trackTitle') }}</h3>
+          <p class="feature-card__desc">{{ t('landing.features.trackDesc') }}</p>
         </div>
 
         <div class="feature-card reveal" style="transition-delay: 0.1s;">
           <div class="feature-card__icon-wrap yellow-glow">
             <span class="material-icons feature-card__icon notranslate" translate="no">local_offer</span>
           </div>
-          <h3 class="feature-card__title">Ofertas Locales</h3>
-          <p class="feature-card__desc">Descubre negocios cerca de tu ruta y accede a descuentos exclusivos mientras esperas o viajas.</p>
+          <h3 class="feature-card__title">{{ t('landing.features.offersTitle') }}</h3>
+          <p class="feature-card__desc">{{ t('landing.features.offersDesc') }}</p>
         </div>
 
         <div class="feature-card reveal" style="transition-delay: 0.2s;">
           <div class="feature-card__icon-wrap pink-glow">
             <span class="material-icons feature-card__icon notranslate" translate="no">bolt</span>
           </div>
-          <h3 class="feature-card__title">Acceso Instantáneo</h3>
-          <p class="feature-card__desc">Nuestra tecnología PWA la instala directo en tu pantalla de inicio en segundos, sin pasar por los molestos registros de la App Store.</p>
+          <h3 class="feature-card__title">{{ t('landing.features.instantTitle') }}</h3>
+          <p class="feature-card__desc">{{ t('landing.features.instantDesc') }}</p>
         </div>
 
       </div>
@@ -105,9 +105,9 @@
       <div class="install__wrap">
         
         <div class="install__header reveal">
-          <p class="install__eyebrow">Sin descargas pesadas</p>
-          <h2 class="install__title">Añade SIB a tu inicio</h2>
-          <p class="install__sub">Disfruta de la experiencia completa como una app nativa. Ligera, rápida y siempre a mano.</p>
+          <p class="install__eyebrow">{{ t('landing.install.eyebrow') }}</p>
+          <h2 class="install__title">{{ t('landing.install.title') }}</h2>
+          <p class="install__sub">{{ t('landing.install.sub') }}</p>
         </div>
 
         <div class="install__grid">
@@ -121,22 +121,22 @@
                 </svg>
               </div>
               <div>
-                <h3 class="icard__device">iPhone / iPad</h3>
-                <span class="icard__browser">Requiere Safari</span>
+                <h3 class="icard__device">{{ t('landing.install.iosDevice') }}</h3>
+                <span class="icard__browser">{{ t('landing.install.iosBrowser') }}</span>
               </div>
             </div>
             <ol class="icard__steps">
               <li>
                 <div class="icard__step-num">1</div>
-                <div>Abre esta página en <strong>Safari</strong></div>
+                <div v-html="t('landing.install.iosStep1')"></div>
               </li>
               <li>
                 <div class="icard__step-num">2</div>
-                <div>Toca el botón <strong>Compartir</strong> <span class="material-icons step-inline-icon notranslate" translate="no">ios_share</span></div>
+                <div><span v-html="t('landing.install.iosStep2')"></span> <span class="material-icons step-inline-icon notranslate" translate="no">ios_share</span></div>
               </li>
               <li>
                 <div class="icard__step-num">3</div>
-                <div>Selecciona <strong>Agregar a inicio</strong> <span class="material-icons step-inline-icon notranslate" translate="no">add_box</span></div>
+                <div><span v-html="t('landing.install.iosStep3')"></span> <span class="material-icons step-inline-icon notranslate" translate="no">add_box</span></div>
               </li>
             </ol>
           </div>
@@ -148,22 +148,22 @@
                 <span class="material-icons notranslate" translate="no">android</span>
               </div>
               <div>
-                <h3 class="icard__device">Android</h3>
-                <span class="icard__browser">Google Chrome</span>
+                <h3 class="icard__device">{{ t('landing.install.androidDevice') }}</h3>
+                <span class="icard__browser">{{ t('landing.install.androidBrowser') }}</span>
               </div>
             </div>
             <ol class="icard__steps">
               <li>
                 <div class="icard__step-num">1</div>
-                <div>Abre esta página en <strong>Chrome</strong></div>
+                <div v-html="t('landing.install.androidStep1')"></div>
               </li>
               <li>
                 <div class="icard__step-num">2</div>
-                <div>Toca el menú <strong>⋮</strong> arriba a la derecha</div>
+                <div v-html="t('landing.install.androidStep2')"></div>
               </li>
               <li>
                 <div class="icard__step-num">3</div>
-                <div>Elige <strong>Instalar Aplicación</strong></div>
+                <div v-html="t('landing.install.androidStep3')"></div>
               </li>
             </ol>
           </div>
@@ -173,7 +173,7 @@
         <div class="install__footer reveal">
           <button class="btn-primary btn-primary--large" @click="launchApp">
             <span class="material-icons notranslate" translate="no">directions_bus</span>
-            Continuar a la Aplicación
+            {{ t('landing.install.continueButton') }}
           </button>
         </div>
 
@@ -184,7 +184,7 @@
     <footer class="footer">
       <div class="footer__wrap">
         <img src="/titulosib.png" alt="SIB" class="footer__logo" />
-        <p class="footer__copy">© 2026 SIB. Redefiniendo la movilidad inteligente.</p>
+        <p class="footer__copy">{{ t('landing.footer.copy') }}</p>
       </div>
     </footer>
 

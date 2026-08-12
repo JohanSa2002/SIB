@@ -638,34 +638,45 @@
     "editProfileComingSoon": "Profile editing feature coming soon"
   },
   "landing": {
+    "nav": {
+      "howToInstall": "How to install?",
+      "openApp": "Open app"
+    },
     "hero": {
-      "title": "The city in your hands",
-      "tagline": "The entire transport network and local offers in one place.",
-      "launchApp": "Launch Application",
-      "howToInstall": "How to install?"
+      "imgAlt": "Bus in Boquete",
+      "titleLine1": "Mobility and",
+      "titleLine2": "experiences in Boquete",
+      "desc": "Real-time transport estimates. Discover events and activities in the area. Connect with local drivers for your trips.",
+      "trust": "Rated by users",
+      "trackNow": "Track now",
+      "addToHome": "Add to home"
     },
     "features": {
-      "realtime": "Real-Time",
-      "realtimeDesc": "Track buses and check exact schedules.",
-      "localOffers": "Local Offers",
-      "localOffersDesc": "Save with exclusive discounts at local stores.",
-      "noDownload": "No Downloads",
-      "noDownloadDesc": "Install instantly without taking up space."
+      "trackTitle": "Track your trips",
+      "trackDesc": "Check transport schedules or access private vehicles to improve your experience in the province. No more blind trips.",
+      "offersTitle": "Local Offers",
+      "offersDesc": "Discover businesses near your route and get exclusive discounts while you wait or travel.",
+      "instantTitle": "Instant Access",
+      "instantDesc": "Our PWA technology installs straight to your home screen in seconds, no annoying App Store sign-ups required."
     },
     "install": {
-      "title": "Install SIB on your mobile",
-      "ios": "For iPhone (Safari)",
-      "iosStep1": "Tap the 'Share' icon in Safari.",
-      "iosStep2": "Select 'Add to Home Screen'.",
-      "iosStep3": "Confirm by tapping 'Add'.",
-      "android": "For Android (Chrome)",
-      "androidStep1": "Tap the 3 dots in the top corner.",
-      "androidStep2": "Select 'Install app'.",
-      "androidStep3": "Confirm the installation."
+      "eyebrow": "No heavy downloads",
+      "title": "Add SIB to your home screen",
+      "sub": "Enjoy the full experience like a native app. Light, fast, and always at hand.",
+      "iosDevice": "iPhone / iPad",
+      "iosBrowser": "Requires Safari",
+      "iosStep1": "Open this page in <strong>Safari</strong>",
+      "iosStep2": "Tap the <strong>Share</strong> button",
+      "iosStep3": "Select <strong>Add to Home Screen</strong>",
+      "androidDevice": "Android",
+      "androidBrowser": "Google Chrome",
+      "androidStep1": "Open this page in <strong>Chrome</strong>",
+      "androidStep2": "Tap the <strong>⋮</strong> menu at the top right",
+      "androidStep3": "Choose <strong>Install App</strong>",
+      "continueButton": "Continue to the App"
     },
     "footer": {
-      "rights": "© 2026 SIB System. All rights reserved.",
-      "dev": "Developed for smart mobility."
+      "copy": "© 2026 SIB. Redefining smart mobility."
     }
   }
 }
