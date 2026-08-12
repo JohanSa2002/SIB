@@ -136,7 +136,7 @@ async function handleSend() {
 }
 
 .report-icon {
-  color: var(--active-color);
+  color: var(--accent-text);
   font-size: 28px;
 }
 
@@ -186,7 +186,7 @@ h2 {
 
 .report-textarea:focus {
   outline: none;
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   background: rgba(254, 231, 21, 0.05);
 }
 

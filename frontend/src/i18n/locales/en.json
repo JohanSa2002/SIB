@@ -283,6 +283,7 @@
     "bookingInfo": "Booking & Information",
     "contactOperator": "Contact the operator directly to confirm availability.",
     "bookWhatsapp": "Book via WhatsApp",
+    "whatsappMessage": "Hi 👋 I saw the shuttle *\"{origin} → {destination}\"* on SIB PANAMA and I'd love more information about the trip.",
     "callOperator": "Call Operator",
     "errorLoading": "Could not load trip information",
     "auth": {
@@ -413,7 +414,7 @@
   },
   "auth": {
     "back": "Back",
-    "brandingSubtitle": "Public Transport System",
+    "brandingSubtitle": "Experiences and Mobility for Boquete",
     "loginTab": "Login",
     "registerTab": "Create Account",
     "sessionExpired": "Your session has expired. Please log in again.",

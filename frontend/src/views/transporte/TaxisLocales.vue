@@ -345,7 +345,7 @@ function getShiftLabel(shift: string) {
 }
 
 .search-bar:focus-within {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px rgba(254, 231, 21, 0.12);
 }
 
@@ -415,12 +415,12 @@ function getShiftLabel(shift: string) {
 
 .lang-pill--active {
   background: rgba(254, 231, 21, 0.1);
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   color: var(--text-primary);
 }
 
 .lang-pill:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -460,7 +460,7 @@ function getShiftLabel(shift: string) {
 @media (hover: hover) {
   .taxi-card:hover {
     transform: translateY(-6px);
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
   }
 }
@@ -579,7 +579,7 @@ function getShiftLabel(shift: string) {
 }
 
 .star-filled {
-  color: var(--active-color);
+  color: var(--accent-text);
   font-size: 1rem;
 }
 
@@ -625,7 +625,7 @@ function getShiftLabel(shift: string) {
 
 .detail-icon {
   font-size: 1rem;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .card-actions {
@@ -731,7 +731,7 @@ function getShiftLabel(shift: string) {
 }
 
 .clear-filters-btn:hover {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 
 .state-container {

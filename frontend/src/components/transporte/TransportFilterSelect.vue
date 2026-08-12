@@ -103,23 +103,23 @@ onUnmounted(() => document.removeEventListener('mousedown', onOutsideClick))
 }
 
 .filter-trigger--active {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   background: rgba(254, 231, 21, 0.1);
   color: var(--text-primary);
 }
 
 .filter-trigger--open {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 
 .filter-trigger:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
 .trigger-icon {
   font-size: 0.9375rem;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .chevron {
@@ -175,13 +175,13 @@ onUnmounted(() => document.removeEventListener('mousedown', onOutsideClick))
 
 .item-icon {
   font-size: 1rem;
-  color: var(--active-color);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
 .check-icon {
   font-size: 1rem;
-  color: var(--active-color);
+  color: var(--accent-text);
   margin-left: auto;
 }
 

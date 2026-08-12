@@ -8,6 +8,9 @@
           <img src="/titulosib.png" alt="SIB" class="nav__logo" />
         </div>
         <div class="nav__actions">
+          <button class="lang-btn" @click="confirmToggleLanguage" :title="t('menu.translate')" :aria-label="t('menu.translate')">
+            <span class="material-icons notranslate" translate="no">translate</span>
+          </button>
           <button class="nav__link hidden-mobile" @click="scrollToInstall">
             ¿Cómo instalar?
           </button>
@@ -189,14 +192,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { analyticsService } from '@/services/analyticsService'
 
 const router = useRouter()
+const { t, locale } = useI18n()
 const scrolled = ref(false)
 const navVisible = ref(true)
 let lastScrollY = 0
+
+const toggleLanguage = () => {
+  locale.value = locale.value === 'es' ? 'en' : 'es'
+  localStorage.setItem('user_lang', locale.value)
+}
+const otherLangName = computed(() => t(locale.value === 'es' ? 'menu.langEn' : 'menu.langEs'))
+const confirmToggleLanguage = () => {
+  if (confirm(t('menu.translateConfirm', { lang: otherLangName.value }))) {
+    toggleLanguage()
+  }
+}
 
 // Lógica mejorada del scroll con Hysteresis para evitar el "flickering" o jittering (Bug Fix de la Navbar)
 const onScroll = () => {
@@ -229,6 +245,11 @@ const onScroll = () => {
 let observer: IntersectionObserver | null = null
 
 onMounted(() => {
+  const savedLang = localStorage.getItem('user_lang')
+  if (savedLang) {
+    locale.value = savedLang
+  }
+
   window.addEventListener('scroll', onScroll, { passive: true })
 
   // IntersectionObserver ES más fiable que scroll manual para las animaciones
@@ -364,6 +385,27 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 .nav__actions { display: flex; align-items: center; gap: 24px; }
+
+.lang-btn {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+.lang-btn .material-icons { font-size: 20px; }
+@media (hover: hover) and (pointer: fine) {
+  .lang-btn:hover {
+    background: var(--primary-color);
+    color: #000;
+    border-color: var(--primary-color);
+  }
+}
+
 .nav__link {
   background: none; border: none; color: var(--text-muted);
   font-family: inherit; font-size: 0.95rem; font-weight: 500;

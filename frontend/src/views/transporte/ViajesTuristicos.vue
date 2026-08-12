@@ -182,7 +182,7 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
 
             <!-- Vehicle type -->
             <div class="vehicle-chip">
-              <span class="material-icons notranslate" translate="no" style="font-size:0.875rem;color:var(--active-color)">directions_bus</span>
+              <span class="material-icons notranslate" translate="no" style="font-size:0.875rem;color:var(--accent-text)">directions_bus</span>
               {{ shuttle.vehicle_type }}
             </div>
 
@@ -262,8 +262,8 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
 .pill:active { transform: scale(0.92); }
 .pill--active {
   background: var(--active-bg);
-  border-color: var(--active-color);
-  color: var(--active-color);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 /* ── GRID ── */
@@ -299,19 +299,19 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
   animation-delay: calc(var(--i, 0) * 0.07s);
 }
 .shuttle-card:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 @media (hover: hover) {
   .shuttle-card:hover {
     transform: translateY(-4px);
-    border-color: var(--active-color);
-    box-shadow: 0 16px 36px rgba(0,0,0,0.22), 0 0 0 1px var(--active-color);
+    border-color: var(--accent-text);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.22), 0 0 0 1px var(--accent-text);
   }
   .shuttle-card:hover .cta-circle {
     background: var(--active-color);
     color: #101820;
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
     transform: rotate(-45deg);
   }
   .shuttle-card:hover .card-img { transform: scale(1.06); }
@@ -493,7 +493,7 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
 .price-val {
   font-size: 1.375rem;
   font-weight: 900;
-  color: var(--active-color);
+  color: var(--accent-text);
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
@@ -570,7 +570,7 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
   min-height: 44px;
   font-family: inherit;
 }
-.clear-filters-btn:hover { border-color: var(--active-color); }
+.clear-filters-btn:hover { border-color: var(--accent-text); }
 
 @media (prefers-reduced-motion: reduce) {
   .shuttle-card, .card-img, .cta-circle, .retry-btn, .clear-filters-btn {

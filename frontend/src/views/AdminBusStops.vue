@@ -165,8 +165,8 @@ async function confirmDelete(stop: BusStop) {
 @media (hover: hover) and (pointer: fine) {
   .back-link:hover {
     background: var(--hover-bg);
-    border-color: var(--accent-color);
-    color: var(--accent-color);
+    border-color: var(--accent-text);
+    color: var(--accent-text);
     transform: translateX(-2px);
   }
 }

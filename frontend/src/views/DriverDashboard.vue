@@ -275,7 +275,7 @@ function editProfile() {
 }
 
 .dashboard-card.active-service {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   box-shadow: 0 0 15px rgba(25, 118, 210, 0.2);
 }
 
@@ -348,7 +348,7 @@ function editProfile() {
     text-align: center;
 }
 .service-hint.active {
-    color: var(--active-color);
+    color: var(--accent-text);
     font-weight: 600;
 }
 

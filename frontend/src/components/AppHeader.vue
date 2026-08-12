@@ -227,7 +227,7 @@ const handleLogout = () => {
 @media (hover: hover) and (pointer: fine) {
     .lang-btn:hover {
         background: var(--hover-bg);
-        color: var(--active-color);
+        color: var(--accent-text);
     }
 }
 
@@ -243,7 +243,7 @@ const handleLogout = () => {
 
 .admin-badge {
     background: rgba(254, 231, 21, 0.15);
-    color: var(--active-color);
+    color: var(--accent-text);
     border: 1px solid rgba(254, 231, 21, 0.3);
 }
 
@@ -273,7 +273,7 @@ const handleLogout = () => {
 }
 
 :global(.dark) .header-title {
-  color: var(--active-color);
+  color: var(--accent-text);
   text-shadow: 0 0 15px rgba(254, 231, 21, 0.3);
 }
 
@@ -310,7 +310,7 @@ const handleLogout = () => {
 .sib-header-plain {
     padding: calc(var(--safe-area-top) + 20px) 16px 16px;
     background: var(--bg-primary);
-    border-bottom: 2px solid var(--active-color);
+    border-bottom: 2px solid var(--accent-text);
 }
 
 .user-profile-optimized {
@@ -451,7 +451,7 @@ const handleLogout = () => {
 
 .sidebar-link:focus-visible,
 .close-drawer-btn:focus-visible {
-    outline: 2px solid var(--active-color);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -477,7 +477,7 @@ const handleLogout = () => {
 
     .close-drawer-btn:hover {
         background: var(--hover-bg);
-        color: var(--active-color);
+        color: var(--accent-text);
     }
 }
 

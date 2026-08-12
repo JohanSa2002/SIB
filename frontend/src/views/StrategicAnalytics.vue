@@ -850,8 +850,8 @@ onMounted(async () => {
 
 .download-btn {
   background: rgba(254, 231, 21, 0.1);
-  border: 1px solid var(--active-color);
-  color: var(--active-color);
+  border: 1px solid var(--accent-text);
+  color: var(--accent-text);
   padding: 8px 16px;
   border-radius: 12px;
   display: flex;
@@ -877,9 +877,9 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 /* TABS */
 .tabs-control { display: flex; gap: 12px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
 .tab-btn { background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 24px; border-radius: 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.3s; font-weight: 700; }
-.tab-btn.active { background: var(--active-color); color: #101820; border-color: var(--active-color); }
+.tab-btn.active { background: var(--active-color); color: #101820; border-color: var(--accent-text); }
 @media (hover: hover) and (pointer: fine) {
-  .tab-btn:hover:not(.active) { border-color: var(--active-color); color: var(--active-color); }
+  .tab-btn:hover:not(.active) { border-color: var(--accent-text); color: var(--accent-text); }
 }
 
 /* CONTENT */
@@ -1150,7 +1150,7 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
   max-width: 320px;
 }
 .search-box:focus-within {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 .search-box .material-icons {
   color: var(--text-secondary);
@@ -1180,7 +1180,7 @@ h1 { font-size: 2.2rem; font-weight: 900; margin: 0; }
 }
 @media (hover: hover) and (pointer: fine) {
   .search-box .clear-btn:hover {
-    color: var(--active-color);
+    color: var(--accent-text);
   }
 }
 

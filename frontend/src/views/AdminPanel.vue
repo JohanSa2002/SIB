@@ -108,7 +108,7 @@ const sections = [
   gap: 0.375rem;
   padding: 0.3rem 0.875rem;
   background: rgba(254, 231, 21, 0.08);
-  color: var(--active-color);
+  color: var(--accent-text);
   border: 1px solid rgba(254, 231, 21, 0.2);
   border-radius: 99px;
   font-size: 0.6875rem;
@@ -166,7 +166,7 @@ h1 {
 
 .section-icon {
   font-size: 0.9375rem;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 /* ── Cards ── */
@@ -192,7 +192,7 @@ h1 {
 }
 
 .nav-card:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 

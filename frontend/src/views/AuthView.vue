@@ -227,7 +227,7 @@ const toggleAuth = () => {
 }
 
 .feature-item .material-icons {
-  color: var(--active-color);
+  color: var(--accent-text);
   background: rgba(254, 231, 21, 0.1);
   padding: 0.5rem;
   border-radius: 12px;

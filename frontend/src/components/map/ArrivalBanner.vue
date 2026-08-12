@@ -105,7 +105,7 @@ const { t } = useI18n()
 .eta-value {
   font-weight: 900;
   font-size: 1rem;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .eta-unit {
@@ -119,7 +119,7 @@ const { t } = useI18n()
   width: 14px;
   height: 14px;
   border: 2px solid rgba(254, 231, 21, 0.2);
-  border-top-color: var(--active-color);
+  border-top-color: var(--accent-text);
   border-radius: 50%;
   animation: spin 1s infinite linear;
 }

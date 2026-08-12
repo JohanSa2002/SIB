@@ -640,8 +640,8 @@ function resetFilters() {
   padding: 0.75rem 1rem;
   transition: border-color 0.2s;
 }
-.search-wrap:focus-within { border-color: var(--active-color); }
-.search-icon { font-size: 1.25rem; color: var(--active-color); flex-shrink: 0; }
+.search-wrap:focus-within { border-color: var(--accent-text); }
+.search-icon { font-size: 1.25rem; color: var(--accent-text); flex-shrink: 0; }
 .search-input {
   flex: 1;
   border: none;

@@ -781,7 +781,7 @@ async function toggleCouponStatus(coupon: Coupon) {
 @media (hover: hover) and (pointer: fine) {
   .back-analytics:hover {
     background: var(--bg-secondary);
-    color: var(--active-color);
+    color: var(--accent-text);
   }
 }
 
@@ -892,8 +892,8 @@ async function toggleCouponStatus(coupon: Coupon) {
 }
 
 .tab-btn.active {
-  color: var(--active-color);
-  border-bottom-color: var(--active-color);
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
 }
 
 /* Table and Cards */
@@ -967,7 +967,7 @@ async function toggleCouponStatus(coupon: Coupon) {
   align-items: center;
   gap: 4px;
   font-size: 0.75rem;
-  color: var(--active-color);
+  color: var(--accent-text);
   font-weight: 600;
   margin-top: 2px;
 }
@@ -1023,7 +1023,7 @@ async function toggleCouponStatus(coupon: Coupon) {
   border-radius: 4px;
 }
 
-.icon-btn.edit { color: var(--active-color); }
+.icon-btn.edit { color: var(--accent-text); }
 .icon-btn.delete { color: #d32f2f; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1049,7 +1049,7 @@ async function toggleCouponStatus(coupon: Coupon) {
 }
 
 .social-tag {
-  color: var(--active-color);
+  color: var(--accent-text);
   font-weight: 500;
 }
 
@@ -1184,7 +1184,7 @@ async function toggleCouponStatus(coupon: Coupon) {
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--active-color);
+  color: var(--accent-text);
   padding: 8px 0 2px;
   border-bottom: 1px solid var(--border-color);
   margin-top: 4px;
@@ -1265,7 +1265,7 @@ async function toggleCouponStatus(coupon: Coupon) {
 }
 .badge.area-badge {
   background: var(--bg-secondary);
-  color: var(--active-color);
+  color: var(--accent-text);
   border: 1px solid var(--border-color);
 }
 
@@ -1340,8 +1340,8 @@ async function toggleCouponStatus(coupon: Coupon) {
 @media (hover: hover) and (pointer: fine) {
   .back-link:hover, .back-analytics:hover {
     background: var(--hover-bg);
-    border-color: var(--accent-color);
-    color: var(--accent-color);
+    border-color: var(--accent-text);
+    color: var(--accent-text);
     transform: translateX(-2px);
   }
 }

@@ -139,7 +139,7 @@ onMounted(async () => {
 }
 
 .hub-tab:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -253,7 +253,7 @@ onMounted(async () => {
 }
 
 .retry-btn:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 </style>

@@ -405,7 +405,7 @@ async function handleDelete(id: string) {
   .back-link:hover {
     transform: translateX(-4px);
     background: var(--hover-bg);
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
   }
 }
 
@@ -444,7 +444,7 @@ async function handleDelete(id: string) {
 }
 
 .input-w-icon .material-icons {
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .premium-select {
@@ -504,7 +504,7 @@ async function handleDelete(id: string) {
 }
 
 .active-border {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 
 .form-title {
@@ -603,7 +603,7 @@ async function handleDelete(id: string) {
 @media (hover: hover) and (pointer: fine) {
   .schedule-card-premium:hover {
     transform: scale(1.02);
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
   }
 }
 
@@ -657,7 +657,7 @@ async function handleDelete(id: string) {
   margin-bottom: 14px;
 }
 
-.tier-switcher-label .material-icons { color: var(--active-color); font-size: 1.1rem; }
+.tier-switcher-label .material-icons { color: var(--accent-text); font-size: 1.1rem; }
 
 .tier-switcher {
   display: flex;
@@ -683,15 +683,15 @@ async function handleDelete(id: string) {
 
 @media (hover: hover) and (pointer: fine) {
   .tier-btn:hover:not(:disabled) {
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
     color: var(--text-primary);
   }
 }
 
 .tier-btn--active {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   background: rgba(254, 231, 21, 0.08);
-  color: var(--active-color);
+  color: var(--accent-text);
   box-shadow: 0 0 16px rgba(254, 231, 21, 0.15);
 }
 
@@ -754,7 +754,7 @@ async function handleDelete(id: string) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .edit-btn:hover { background: var(--hover-bg); color: var(--active-color); border-color: var(--active-color); }
+  .edit-btn:hover { background: var(--hover-bg); color: var(--accent-text); border-color: var(--accent-text); }
   .delete-btn:hover { background: #fff0f0; color: #e74c3c; border-color: #ef4444; }
 }
 
@@ -776,7 +776,7 @@ async function handleDelete(id: string) {
 
 .icon-circle .material-icons {
   font-size: 3rem;
-  color: var(--active-color);
+  color: var(--accent-text);
   opacity: 0.5;
 }
 
@@ -802,7 +802,7 @@ async function handleDelete(id: string) {
   display: block;
   margin: 0 auto 12px;
   font-size: 2rem;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 @keyframes spin {
@@ -850,14 +850,14 @@ async function handleDelete(id: string) {
 
 @media (hover: hover) and (pointer: fine) {
   .day-type-check:hover {
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
   }
 }
 
 .day-type-check:has(.retro-checkbox:checked) {
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   background: rgba(254, 231, 21, 0.07);
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .day-type-icon {

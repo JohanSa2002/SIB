@@ -401,14 +401,14 @@ const hasVisibleItems = computed(() =>
 @media (hover: hover) and (pointer: fine) {
   .chip:hover {
     color: var(--text-primary);
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
   }
 }
 
 .chip--active {
   background: var(--active-color);
   color: #101820;
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 
 /* ══════════════════════════════════════════
@@ -438,7 +438,7 @@ const hasVisibleItems = computed(() =>
 
 .section-label .material-icons {
   font-size: 1.25rem;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 /* ══════════════════════════════════════════
@@ -456,7 +456,7 @@ const hasVisibleItems = computed(() =>
 
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
     transform: translateX(4px);
   }
 }
@@ -639,7 +639,7 @@ const hasVisibleItems = computed(() =>
 
 @media (hover: hover) and (pointer: fine) {
   .biz-card:hover {
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
     transform: translateY(-4px);
   }
 }
@@ -679,7 +679,7 @@ const hasVisibleItems = computed(() =>
 }
 
 .biz-body .card-sub {
-  color: var(--active-color);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -700,7 +700,7 @@ const hasVisibleItems = computed(() =>
   width: 2rem;
   height: 2rem;
   border: 2.5px solid var(--border-color);
-  border-top-color: var(--active-color);
+  border-top-color: var(--accent-text);
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
 }

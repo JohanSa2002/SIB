@@ -831,7 +831,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   border: 1px solid var(--border-color);
   height: 50px;
   border-radius: 25px;
-  color: var(--active-color);
+  color: var(--accent-text);
   box-shadow: var(--shadow);
   padding: 0 13px;
   transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -895,7 +895,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
 .promo-badge-modal { position: absolute; bottom: 0; left: 0; background: #EAB308; color: #000; padding: 5px 15px; font-weight: 800; border-top-right-radius: 12px; }
 .promo-body-modal { padding: 25px; }
 .promo-title-modal { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
-.promo-biz { color: var(--active-color); font-weight: 700; margin-bottom: 15px; }
+.promo-biz { color: var(--accent-text); font-weight: 700; margin-bottom: 15px; }
 .promo-actions-modal { padding: 0 25px 25px; }
 .business-detail-btn-modal { width: 100%; background: var(--active-color); color: #000; border: none; padding: 15px; border-radius: 12px; font-weight: 800; cursor: pointer; }
 
@@ -971,14 +971,14 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
 }
 .disclaimer-icon .material-icons {
   font-size: 38px;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .disclaimer-title {
   margin: 0 0 16px;
   font-size: 1.8rem;
   font-weight: 900;
-  color: var(--active-color);
+  color: var(--accent-text);
   letter-spacing: 2px;
   text-transform: uppercase;
   font-family: 'Orbitron', sans-serif; /* Si existe, si no usa la default pesada */
@@ -993,7 +993,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
 
 .disclaimer-tip {
   background: rgba(254, 231, 21, 0.08);
-  border-left: 3px solid var(--active-color);
+  border-left: 3px solid var(--accent-text);
   padding: 12px 16px;
   border-radius: 8px;
   font-size: 0.875rem;
@@ -1008,7 +1008,7 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
 }
 .disclaimer-tip .material-icons {
   font-size: 20px;
-  color: var(--active-color);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 

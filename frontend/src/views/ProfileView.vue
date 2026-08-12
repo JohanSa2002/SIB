@@ -365,7 +365,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
 
 .role-badge {
   background: var(--active-bg);
-  color: var(--active-color);
+  color: var(--accent-text);
   padding: 4px 12px;
   border-radius: 12px;
   font-size: 0.75rem;
@@ -473,7 +473,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
 }
 
 .coupon-details h3 { font-size: 1.1rem; margin-bottom: 4px; }
-.biz-name { font-size: 0.9rem; color: var(--active-color); font-weight: 700; }
+.biz-name { font-size: 0.9rem; color: var(--accent-text); font-weight: 700; }
 
 .code-row {
   margin-top: 12px;
@@ -697,7 +697,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
 .qr-header h3 { font-size: 1.5rem; }
 
 .promo-title {
-  color: var(--active-color);
+  color: var(--accent-text);
   font-weight: 800;
   margin-bottom: 2rem;
   font-size: 1.1rem;
@@ -798,7 +798,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
 
 .custom-checkbox input:checked + .checkmark {
   background: var(--active-color);
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 
 .checkmark:after {

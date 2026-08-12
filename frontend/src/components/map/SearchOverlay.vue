@@ -279,7 +279,7 @@ const filteredRoutes = computed(() => {
 
 .route-search-input:focus {
   outline: none;
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px rgba(254, 231, 21, 0.2);
 }
 
@@ -306,7 +306,7 @@ const filteredRoutes = computed(() => {
 
 .selected-route {
   background: rgba(254, 231, 21, 0.1);
-  border: 1px solid var(--active-color);
+  border: 1px solid var(--accent-text);
 }
 
 .result-icon {
@@ -317,7 +317,7 @@ const filteredRoutes = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .result-content {
@@ -335,7 +335,7 @@ const filteredRoutes = computed(() => {
 }
 
 .check-icon {
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .uber-slide-enter-active { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), opacity 250ms cubic-bezier(0.23, 1, 0.32, 1); }

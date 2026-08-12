@@ -370,7 +370,7 @@ function getShiftLabel(shift: string) {
 }
 
 .btn-add:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 
@@ -461,7 +461,7 @@ function getShiftLabel(shift: string) {
 
 .avatar .material-icons {
   font-size: 1.5rem;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .card-info {
@@ -494,7 +494,7 @@ function getShiftLabel(shift: string) {
 }
 
 .phone-link:hover {
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .card-actions {
@@ -518,7 +518,7 @@ function getShiftLabel(shift: string) {
 }
 
 .icon-btn:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -529,7 +529,7 @@ function getShiftLabel(shift: string) {
 @media (hover: hover) {
   .icon-btn:hover {
     background: var(--hover-bg);
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
     color: var(--text-primary);
   }
 
@@ -592,7 +592,7 @@ function getShiftLabel(shift: string) {
 
 .shift-pill {
   background: rgba(254, 231, 21, 0.12);
-  color: var(--active-color);
+  color: var(--accent-text);
   border: 1px solid rgba(254, 231, 21, 0.25);
   padding: 0.125rem 0.5rem;
   border-radius: 99px;
@@ -615,7 +615,7 @@ function getShiftLabel(shift: string) {
   gap: 0.125rem;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: var(--active-color);
+  color: var(--accent-text);
 }
 
 .rating .material-icons {
@@ -713,7 +713,7 @@ function getShiftLabel(shift: string) {
 }
 
 .modal-close:focus-visible {
-  outline: 2px solid var(--active-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -775,7 +775,7 @@ function getShiftLabel(shift: string) {
 .form-field input:focus,
 .form-field select:focus {
   outline: none;
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 
 .form-field input[type="file"] {

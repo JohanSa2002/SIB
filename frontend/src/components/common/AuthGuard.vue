@@ -201,7 +201,7 @@ function goToLogin() {
 @media (hover: hover) and (pointer: fine) {
   .secondary-btn:hover {
     background: var(--bg-secondary);
-    border-color: var(--active-color);
+    border-color: var(--accent-text);
   }
 }
 

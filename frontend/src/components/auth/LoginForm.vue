@@ -196,7 +196,7 @@ const handleLogin = async () => {
 .input-inner input:focus {
   outline: none;
   background: rgba(255,255,255,0.08);
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 4px rgba(254, 231, 21, 0.1);
 }
 
@@ -235,7 +235,7 @@ const handleLogin = async () => {
 
 .custom-checkbox input:checked + .checkmark {
   background: var(--active-color);
-  border-color: var(--active-color);
+  border-color: var(--accent-text);
 }
 
 .checkmark:after {
@@ -316,7 +316,7 @@ const handleLogin = async () => {
 .text-link {
   background: none;
   border: none;
-  color: var(--active-color);
+  color: var(--accent-text);
   font-weight: 800;
   padding: 0;
   margin-left: 0.5rem;

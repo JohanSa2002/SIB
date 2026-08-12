@@ -239,7 +239,7 @@ const getTripTypeLabel = (type: string) => {
         <div class="contact-actions">
           <a
             v-if="shuttle.contact_whatsapp"
-            :href="`https://wa.me/${shuttle.contact_whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hola, me gustaría información sobre el shuttle de ${shuttle.origin} a ${shuttle.destination}`)}`"
+            :href="`https://wa.me/${shuttle.contact_whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(t('shuttle.whatsappMessage', { origin: shuttle.origin, destination: shuttle.destination }))}`"
             target="_blank"
             rel="noopener noreferrer"
             class="contact-btn contact-btn--wa"
@@ -307,7 +307,7 @@ const getTripTypeLabel = (type: string) => {
 @media (hover: hover) and (pointer: fine) {
   .back-btn:hover { background: var(--bg-secondary); }
 }
-.back-btn:focus-visible { outline: 2px solid var(--active-color); outline-offset: 2px; }
+.back-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .header-title {
   font-size: 1.0625rem;
@@ -432,7 +432,7 @@ const getTripTypeLabel = (type: string) => {
 }
 .hero-dest { opacity: 0.85; }
 .hero-arrow {
-  color: var(--active-color);
+  color: var(--accent-text);
   font-size: 1.375rem !important;
   flex-shrink: 0;
   text-shadow: none;
@@ -708,7 +708,7 @@ const getTripTypeLabel = (type: string) => {
   font-family: inherit;
 }
 .contact-btn:active { transform: scale(0.97); }
-.contact-btn:focus-visible { outline: 2px solid var(--active-color); outline-offset: 2px; }
+.contact-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .contact-btn--wa   { background: #25D366; color: #fff; }
 .contact-btn--call {
