@@ -28,7 +28,7 @@ const reloadPWA = () => {
 const isLandingPage = computed(() => route.name === 'landing')
 const isSplashScreen = computed(() => route.name === 'splash')
 const isAuthScreen = computed(() => {
-  return route.path === '/login' || route.path === '/register' || route.name === 'auth'
+  return route.path === '/login' || route.path === '/register' || route.name === 'auth' || route.name === 'auth-callback'
 })
 
 const isReconnecting = ref(false)
