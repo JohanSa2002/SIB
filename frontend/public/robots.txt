@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /promoter
+Disallow: /driver
+Disallow: /profile
+Disallow: /login
+Disallow: /auth/callback
+Disallow: /splash
+
+Sitemap: https://sibpanama.com/sitemap.xml
