@@ -107,6 +107,18 @@ export const useAuthStore = defineStore('auth', () => {
         }
     }
 
+    async function loginWithGoogle() {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/auth/callback`
+            }
+        })
+        if (error) throw new Error(error.message)
+        // Supabase redirige el navegador a Google y, al volver, a /auth/callback.
+        // La sesión se restaura ahí vía onAuthStateChange (evento SIGNED_IN de arriba).
+    }
+
     function logout() {
         // Limpiar estado de Pinia inmediatamente
         userSession.value = null
@@ -156,6 +168,7 @@ export const useAuthStore = defineStore('auth', () => {
         isPassenger,
         login,
         register,
+        loginWithGoogle,
         logout,
         updateProfile
     }

@@ -19,18 +19,6 @@ export const authService = {
         return data
     },
 
-    async googleLogin() {
-        const { error } = await supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-                redirectTo: window.location.origin
-            }
-        })
-        if (error) throw new Error(error.message)
-        // Note: For OAuth, Supabase redirects the browser automatically.
-        // Session state is restored upon return.
-    },
-
     async registerPassenger(userData: any) {
         const { data, error } = await supabase.auth.signUp({
             email: userData.email,

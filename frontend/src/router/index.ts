@@ -43,6 +43,11 @@ const router = createRouter({
             name: 'auth',
             component: () => import('@/views/AuthView.vue'),
         },
+        {
+            path: '/auth/callback',
+            name: 'auth-callback',
+            component: () => import('@/views/AuthCallback.vue'),
+        },
 
         // ─── Vistas de Transporte ────────────────────────────────────────────
         {
