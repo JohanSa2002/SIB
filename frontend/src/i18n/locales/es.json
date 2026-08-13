@@ -401,6 +401,8 @@
     "hasAccount": "¿Ya tienes cuenta?",
     "loginHere": "Inicia sesión",
     "successTitle": "¡Registro exitoso!",
+    "welcomeTitle": "¡Bienvenido, {name}!",
+    "welcomeMessage": "Tu cuenta ha sido creada exitosamente.",
     "fullNameLabel": "Nombre completo",
     "fullNamePlaceholder": "Tu nombre",
     "passMin8": "Mínimo 8 caracteres",

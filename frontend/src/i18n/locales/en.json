@@ -433,6 +433,8 @@
     "hasAccount": "Already have an account?",
     "loginHere": "Login",
     "successTitle": "Successful registration!",
+    "welcomeTitle": "Welcome, {name}!",
+    "welcomeMessage": "Your account has been created successfully.",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "Your name",
     "passMin8": "Minimum 8 characters",

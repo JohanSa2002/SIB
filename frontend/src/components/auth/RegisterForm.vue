@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useI18n } from 'vue-i18n'
@@ -18,6 +18,8 @@ const isGoogleLoading = ref(false)
 const errorMessage = ref('')
 const showPassword = ref(false)
 const isSuccess = ref(false)
+
+const firstName = computed(() => fullName.value.trim().split(/\s+/)[0] || '')
 
 const handleGoogleRegister = async () => {
   isGoogleLoading.value = true
@@ -73,8 +75,8 @@ const handleRegister = async () => {
       <div class="glow-circle">
         <span class="material-icons notranslate" translate="no">check_circle</span>
       </div>
-      <h2>¡Bienvenido!</h2>
-      <p>Tu cuenta ha sido creada exitosamente.</p>
+      <h2>{{ t('auth.welcomeTitle', { name: firstName }) }}</h2>
+      <p>{{ t('auth.welcomeMessage') }}</p>
       <div class="dots-loader">
         <span></span><span></span><span></span>
       </div>
