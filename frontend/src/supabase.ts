@@ -37,6 +37,15 @@ export const supabase = createClient(SUPABASE_URL || '', SUPABASE_ANON_KEY || ''
     auth: {
         storage: authStorage as any,
         autoRefreshToken: true,
-        persistSession: true
+        persistSession: true,
+        // PKCE explícito (no depender del default del SDK) para que el callback
+        // de OAuth reciba siempre `?code=` de forma predecible entre entornos.
+        flowType: 'pkce',
+        // Desactivado a propósito: si el SDK detectara y canjeara el `code` de la
+        // URL automáticamente en su init, competiría con el canje explícito que
+        // hace AuthCallback.vue (exchangeCodeForSession). El código PKCE es de un
+        // solo uso, así que ese doble canje falla de forma intermitente y confusa.
+        // AuthCallback.vue es el único responsable de procesar `/auth/callback`.
+        detectSessionInUrl: false
     }
 })

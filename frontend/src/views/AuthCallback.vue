@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import { supabase } from '@/supabase'
 
 const router = useRouter()
 const { t } = useI18n()
 const authStore = useAuthStore()
 const errorMessage = ref('')
-
-let poll: ReturnType<typeof setInterval> | null = null
-let timeout: ReturnType<typeof setTimeout> | null = null
 
 function redirectByRole() {
   const role = (authStore.role || 'PASSENGER').toUpperCase()
@@ -20,42 +18,73 @@ function redirectByRole() {
   else router.replace('/home')
 }
 
-function stopWaiting() {
-  if (poll) clearInterval(poll)
-  if (timeout) clearTimeout(timeout)
+// Distingue el motivo real del fallo en vez de mostrar siempre
+// "credenciales inválidas" para cualquier error de OAuth.
+function describeExchangeError(error: any): string {
+  // El code_verifier de PKCE se guardó en localStorage al iniciar el login,
+  // en el mismo origen. Si no aparece, casi siempre es porque el navegador
+  // limpió el storage (privado/incógnito) o el link se abrió en otro
+  // dispositivo/perfil — típico en el salto PWA→Safari→PWA de iOS.
+  if (error?.code === 'pkce_code_verifier_not_found') {
+    return t('auth.oauthDifferentContext')
+  }
+  return t('auth.oauthExchangeFailed')
 }
 
-onMounted(() => {
+onMounted(async () => {
   const params = new URLSearchParams(window.location.search)
   const oauthError = params.get('error_description') || params.get('error')
+  const code = params.get('code')
+
+  // El `code` de PKCE es de un solo uso: limpiamos la query string de inmediato
+  // para que una recarga o un "atrás" del navegador no intente reenviarlo.
+  if (code || oauthError) {
+    window.history.replaceState({}, '', window.location.pathname)
+  }
+
   if (oauthError) {
-    errorMessage.value = oauthError
+    console.warn('SIB | OAuth callback error:', oauthError)
+    errorMessage.value = oauthError === 'access_denied'
+      ? t('auth.oauthCancelled')
+      : t('auth.oauthExchangeFailed')
     return
   }
 
-  if (authStore.isAuthenticated) {
-    redirectByRole()
-    return
-  }
-
-  // Supabase aún está procesando el hash/código de la redirección de Google;
-  // esperamos a que onAuthStateChange (en el store) reciba SIGNED_IN.
-  poll = setInterval(() => {
+  if (!code) {
+    // Sin `code`: puede ser una sesión ya restaurada (recarga de esta ruta con
+    // sesión viva) o una visita directa/inválida a /auth/callback.
     if (authStore.isAuthenticated) {
-      stopWaiting()
       redirectByRole()
+    } else {
+      errorMessage.value = t('auth.callbackMissingCode')
     }
-  }, 200)
+    return
+  }
 
-  timeout = setTimeout(() => {
-    stopWaiting()
-    if (!authStore.isAuthenticated) {
-      errorMessage.value = t('auth.invalidCreds')
+  try {
+    // exchangeCodeForSession() espera internamente a que termine el listener
+    // onAuthStateChange del store (incluida la carga de perfil) antes de
+    // resolver, así que aquí authStore.userSession/userProfile ya están listos
+    // — no hace falta poll ni timers para "esperar" a que la sesión aparezca.
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+
+    if (error) {
+      console.error('SIB | exchangeCodeForSession error:', error.name, error.code)
+      errorMessage.value = describeExchangeError(error)
+      return
     }
-  }, 10000)
+
+    if (!data.session) {
+      errorMessage.value = t('auth.oauthExchangeFailed')
+      return
+    }
+
+    redirectByRole()
+  } catch (err: any) {
+    console.error('SIB | OAuth callback unexpected error:', err?.message)
+    errorMessage.value = t('auth.callbackUnexpectedError')
+  }
 })
-
-onUnmounted(stopWaiting)
 </script>
 
 <template>

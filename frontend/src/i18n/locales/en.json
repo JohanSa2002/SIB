@@ -439,7 +439,12 @@
     "smartLocation": "Allow to detect my location automatically (Smart Location)",
     "emailRegistered": "Email is already registered.",
     "invalidCreds": "Incorrect email or password.",
-    "loginLink": "Already have an account, log in"
+    "loginLink": "Already have an account, log in",
+    "oauthCancelled": "You cancelled the Google sign-in.",
+    "oauthExchangeFailed": "We couldn't complete Google sign-in. The link may have expired or already been used.",
+    "oauthDifferentContext": "Sign-in was completed in a different tab or app. Please try again from here.",
+    "callbackMissingCode": "This sign-in link is invalid or has already been used.",
+    "callbackUnexpectedError": "Something went wrong while signing in. Please try again."
   },
   "routesView": {
     "title": "Transport",

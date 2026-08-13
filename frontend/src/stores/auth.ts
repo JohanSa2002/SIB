@@ -17,6 +17,34 @@ export const useAuthStore = defineStore('auth', () => {
     const isPromoter = computed(() => role.value?.toUpperCase() === 'PROMOTER')
     const isPassenger = computed(() => !role.value || role.value?.toUpperCase() === 'PASSENGER')
 
+    // Deduplica fetches de perfil concurrentes para el mismo usuario (p.ej. el
+    // canje explícito de exchangeCodeForSession() en el callback OAuth espera a
+    // este mismo listener, así que sin esto podrían dispararse dos SELECT en
+    // paralelo a `users` para el mismo id).
+    let profileFetchInFlight: { userId: string; promise: Promise<any> } | null = null
+
+    function fetchUserProfile(userId: string) {
+        if (profileFetchInFlight?.userId === userId) return profileFetchInFlight.promise
+
+        const promise = (async () => {
+            try {
+                const { data } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('id', userId)
+                    .single()
+                return data ?? null
+            } catch {
+                return null
+            } finally {
+                if (profileFetchInFlight?.userId === userId) profileFetchInFlight = null
+            }
+        })()
+
+        profileFetchInFlight = { userId, promise }
+        return promise
+    }
+
     /** Listens for Supabase Auth state changes */
     supabase.auth.onAuthStateChange(async (event, session) => {
         userSession.value = session
@@ -32,20 +60,7 @@ export const useAuthStore = defineStore('auth', () => {
             // Timeout de seguridad: si la red está inestable al despertar,
             // no bloquear indefinidamente
             const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 10000))
-            const profileFetch = (async () => {
-                try {
-                    const { data } = await supabase
-                        .from('users')
-                        .select('*')
-                        .eq('id', session.user!.id)
-                        .single()
-                    return data ?? null
-                } catch {
-                    return null
-                }
-            })()
-
-            const data = await Promise.race([profileFetch, timeout])
+            const data = await Promise.race([fetchUserProfile(session.user.id), timeout])
             if (data) userProfile.value = data
         } else if (!session?.user) {
             userProfile.value = null
@@ -115,8 +130,10 @@ export const useAuthStore = defineStore('auth', () => {
             }
         })
         if (error) throw new Error(error.message)
-        // Supabase redirige el navegador a Google y, al volver, a /auth/callback.
-        // La sesión se restaura ahí vía onAuthStateChange (evento SIGNED_IN de arriba).
+        // Supabase redirige el navegador a Google y, al volver, a /auth/callback?code=...
+        // AuthCallback.vue es quien canjea ese `code` explícitamente
+        // (supabase.auth.exchangeCodeForSession), lo que dispara este mismo
+        // listener de arriba (evento SIGNED_IN) antes de redirigir por rol.
     }
 
     function logout() {
