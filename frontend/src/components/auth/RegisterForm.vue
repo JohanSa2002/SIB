@@ -14,24 +14,11 @@ const email = ref('')
 const password = ref('')
 const autoLocation = ref(false)
 const isLoading = ref(false)
-const isGoogleLoading = ref(false)
 const errorMessage = ref('')
 const showPassword = ref(false)
 const isSuccess = ref(false)
 
 const firstName = computed(() => fullName.value.trim().split(/\s+/)[0] || '')
-
-const handleGoogleRegister = async () => {
-  isGoogleLoading.value = true
-  errorMessage.value = ''
-  try {
-    await authStore.loginWithGoogle()
-  } catch (error: any) {
-    console.error('SIBU | Error Google Register:', error)
-    errorMessage.value = error.message || t('common.error')
-    isGoogleLoading.value = false
-  }
-}
 
 const handleRegister = async () => {
   if (!email.value || !password.value || !fullName.value) return
@@ -86,23 +73,6 @@ const handleRegister = async () => {
       <div class="welcome-header">
         <h2>{{ t('auth.registerTab') }}</h2>
         <p>Únete a la nueva red de transporte</p>
-      </div>
-
-      <button type="button" class="google-btn" :disabled="isGoogleLoading" @click="handleGoogleRegister">
-        <span v-if="isGoogleLoading" class="loader-google"></span>
-        <template v-else>
-          <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
-            <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
-            <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
-            <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
-          </svg>
-          <span>{{ t('auth.googleRegister') }}</span>
-        </template>
-      </button>
-
-      <div class="or-divider">
-        <span>{{ t('auth.orEmail') }}</span>
       </div>
 
       <div class="input-group">
@@ -261,69 +231,6 @@ const handleRegister = async () => {
   font-size: 0.9rem;
   color: rgba(255,255,255,0.5);
   margin: 0.25rem 0 0;
-}
-
-/* Google OAuth */
-.google-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0.9rem;
-  background: #fff;
-  color: #1f1f1f;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 1.25rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .google-btn:hover:not(:disabled) {
-    background: #f5f5f5;
-    transform: scale(1.01);
-  }
-}
-
-.google-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.google-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
-}
-
-.loader-google {
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 3px solid rgba(0, 0, 0, 0.1);
-  border-top-color: #1f1f1f;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-.or-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.or-divider::before,
-.or-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.1);
 }
 
 .input-group {
