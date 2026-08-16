@@ -5,7 +5,7 @@
     <nav class="nav" :class="{ 'nav--solid': scrolled, 'nav--hidden': !navVisible }">
       <div class="nav__wrap">
         <div class="nav__brand" @click="scrollToTop">
-          <img src="/titulosib.png" alt="SIB" class="nav__logo" />
+          <img src="/titulosib.png" alt="SIB Panamá" class="nav__logo" />
         </div>
         <div class="nav__actions">
           <button class="lang-btn" @click="confirmToggleLanguage" :title="t('menu.translate')" :aria-label="t('menu.translate')">
@@ -183,7 +183,7 @@
     <!-- FOOTER -->
     <footer class="footer">
       <div class="footer__wrap">
-        <img src="/titulosib.png" alt="SIB" class="footer__logo" />
+        <img src="/titulosib.png" alt="SIB Panamá" class="footer__logo" />
         <p class="footer__copy">{{ t('landing.footer.copy') }}</p>
       </div>
     </footer>

@@ -651,8 +651,8 @@
     },
     "hero": {
       "imgAlt": "Bus en Boquete",
-      "titleLine1": "Movilidad y",
-      "titleLine2": "experiencias en Boquete",
+      "titleLine1": "SIB Panamá",
+      "titleLine2": "Movilidad y experiencias en Boquete",
       "desc": "Estimación de tiempo para transporte. Descubre eventos y actividades en el área. Comunícate con transportistas locales para tus viajes.",
       "trust": "Valorada por usuarios",
       "trackNow": "Rastrear ahora",
@@ -668,7 +668,7 @@
     },
     "install": {
       "eyebrow": "Sin descargas pesadas",
-      "title": "Añade SIB a tu inicio",
+      "title": "Añade SIB Panamá a tu inicio",
       "sub": "Disfruta de la experiencia completa como una app nativa. Ligera, rápida y siempre a mano.",
       "iosDevice": "iPhone / iPad",
       "iosBrowser": "Requiere Safari",
@@ -683,7 +683,7 @@
       "continueButton": "Continuar a la Aplicación"
     },
     "footer": {
-      "copy": "© 2026 SIB. Redefiniendo la movilidad inteligente."
+      "copy": "© 2026 SIB Panamá. Redefiniendo la movilidad inteligente."
     }
   }
 }

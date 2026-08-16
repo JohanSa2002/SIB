@@ -22,9 +22,9 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['icono.png', 'icon-192.png', 'icon-512.png', 'icon-1024.png', 'favicon.ico'],
         manifest: {
-          name: 'SIB - Sistema de Transporte',
-          short_name: 'SIB',
-          description: 'Sistema de Transporte Público',
+          name: 'SIB Panamá - Turismo y Transporte',
+          short_name: 'SIB Panamá',
+          description: 'Plataforma de movilidad y turismo: rastrea tu bus, descubre actividades y experiencias en Panamá.',
           theme_color: '#fee715',
           background_color: '#ffffff',
           display: 'standalone',
