@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { businessService } from '@/services/businessService'
 import { shuttlesService } from '@/services/shuttlesService'
 import { analyticsService } from '@/services/analyticsService'
-import DelayedVideoMedia from '@/components/DelayedVideoMedia.vue'
+import AppImage from '@/components/AppImage.vue'
 import type { Business, Shuttle } from '@/types'
 
 const router = useRouter()
@@ -120,9 +120,8 @@ onMounted(() => {
           @click="openActivity(biz)"
         >
           <div class="feature-card__media">
-            <DelayedVideoMedia
-              :videoUrl="biz.video_url"
-              :imageUrl="biz.image_url"
+            <AppImage
+              :src="biz.image_url"
               type="business"
               :alt="biz.name"
               imgClass="feature-card__img"
@@ -166,9 +165,8 @@ onMounted(() => {
           @click="openTrip(shuttle)"
         >
           <div class="feature-card__media">
-            <DelayedVideoMedia
-              :videoUrl="shuttle.video_url"
-              :imageUrl="shuttle.image_url"
+            <AppImage
+              :src="shuttle.image_url"
               type="shuttle"
               :alt="shuttle.route_name"
               imgClass="feature-card__img"
