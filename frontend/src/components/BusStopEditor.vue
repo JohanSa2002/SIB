@@ -86,7 +86,8 @@ const formData = ref({
     city: 'David', // Default
 })
 
-const { initMap, addMarker, setCenter, isLoaded: isMapLoaded } = useGoogleMaps()
+const { initMap, addMarker, setCenter, isLoaded: isMapLoaded, loadMaps } = useGoogleMaps()
+loadMaps()
 let marker: google.maps.Marker | null = null
 
 onMounted(async () => {

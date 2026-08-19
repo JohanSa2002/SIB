@@ -1,5 +1,5 @@
 /** Composable for Google Maps integration */
-import { ref, shallowRef, onMounted } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader'
 import { useMapState } from './useMapState'
 
@@ -554,10 +554,6 @@ export function useGoogleMaps() {
         // Manual DOM scraping fallback removed as it causes "removeChild" errors
         // with Google Maps' native OverlayView management.
     }
-
-    onMounted(() => {
-        loadMaps()
-    })
 
     return {
         map,

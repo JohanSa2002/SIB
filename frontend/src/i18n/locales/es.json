@@ -683,7 +683,10 @@
       "continueButton": "Continuar a la Aplicación"
     },
     "footer": {
-      "copy": "© 2026 SIB Panamá. Redefiniendo la movilidad inteligente."
+      "copy": "© 2026 SIB Panamá. Redefiniendo la movilidad inteligente.",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "contact": "Contacto"
     }
   }
 }

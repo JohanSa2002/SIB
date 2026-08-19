@@ -62,6 +62,18 @@ const ROUTE_SEO: Record<string, RouteSeo> = {
     title: 'SIB Panamá | Cupones y ofertas locales en Panamá',
     description: 'Aprovecha descuentos y promociones de negocios locales en Boquete, Panamá.',
   },
+  'privacy-policy': {
+    title: 'SIB Panamá | Política de Privacidad',
+    description: 'Cómo SIB Panamá recopila, usa y protege tus datos personales y de geolocalización.',
+  },
+  terms: {
+    title: 'SIB Panamá | Términos de Servicio',
+    description: 'Condiciones de uso de la plataforma SIB Panamá.',
+  },
+  contact: {
+    title: 'SIB Panamá | Contacto',
+    description: 'Contacta al equipo de SIB Panamá o súmate como transportista o negocio local.',
+  },
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {

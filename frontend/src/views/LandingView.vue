@@ -9,14 +9,14 @@
         </div>
         <div class="nav__actions">
           <button class="lang-btn" @click="confirmToggleLanguage" :title="t('menu.translate')" :aria-label="t('menu.translate')">
-            <span class="material-icons notranslate" translate="no">translate</span>
+            <span class="material-icons notranslate" translate="no" aria-hidden="true">translate</span>
           </button>
           <button class="nav__link hidden-mobile" @click="scrollToInstall">
             {{ t('landing.nav.howToInstall') }}
           </button>
-          <button class="btn-glow" @click="launchApp">
+          <button class="btn-glow" @click="launchApp('nav')">
             <span>{{ t('landing.nav.openApp') }}</span>
-            <span class="material-icons notranslate" translate="no">arrow_forward</span>
+            <span class="material-icons notranslate" translate="no" aria-hidden="true">arrow_forward</span>
           </button>
         </div>
       </div>
@@ -45,22 +45,22 @@
 
             <div class="hero__trust fade-in-up" style="animation-delay: 0.35s;">
               <div class="trust-pill">
-                <span class="material-icons notranslate" translate="no">star</span>
-                <span class="material-icons notranslate" translate="no">star</span>
-                <span class="material-icons notranslate" translate="no">star</span>
-                <span class="material-icons notranslate" translate="no">star</span>
-                <span class="material-icons notranslate" translate="no">star</span>
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">star</span>
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">star</span>
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">star</span>
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">star</span>
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">star</span>
                 <span class="trust-text">{{ t('landing.hero.trust') }}</span>
               </div>
             </div>
 
             <div class="hero__btns fade-in-up" style="animation-delay: 0.4s;">
-              <button class="btn-primary" @click="launchApp">
-                <span class="material-icons notranslate" translate="no">directions_bus</span>
+              <button class="btn-primary" @click="launchApp('hero')">
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">directions_bus</span>
                 {{ t('landing.hero.trackNow') }}
               </button>
               <button class="btn-secondary" @click="scrollToInstall">
-                <span class="material-icons notranslate" translate="no">add_box</span>
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">add_box</span>
                 {{ t('landing.hero.addToHome') }}
               </button>
             </div>
@@ -73,7 +73,7 @@
         
         <div class="feature-card reveal">
           <div class="feature-card__icon-wrap cyan-glow">
-            <span class="material-icons feature-card__icon notranslate" translate="no">my_location</span>
+            <span class="material-icons feature-card__icon notranslate" translate="no" aria-hidden="true">my_location</span>
           </div>
           <h3 class="feature-card__title">{{ t('landing.features.trackTitle') }}</h3>
           <p class="feature-card__desc">{{ t('landing.features.trackDesc') }}</p>
@@ -81,7 +81,7 @@
 
         <div class="feature-card reveal" style="transition-delay: 0.1s;">
           <div class="feature-card__icon-wrap yellow-glow">
-            <span class="material-icons feature-card__icon notranslate" translate="no">local_offer</span>
+            <span class="material-icons feature-card__icon notranslate" translate="no" aria-hidden="true">local_offer</span>
           </div>
           <h3 class="feature-card__title">{{ t('landing.features.offersTitle') }}</h3>
           <p class="feature-card__desc">{{ t('landing.features.offersDesc') }}</p>
@@ -89,7 +89,7 @@
 
         <div class="feature-card reveal" style="transition-delay: 0.2s;">
           <div class="feature-card__icon-wrap pink-glow">
-            <span class="material-icons feature-card__icon notranslate" translate="no">bolt</span>
+            <span class="material-icons feature-card__icon notranslate" translate="no" aria-hidden="true">bolt</span>
           </div>
           <h3 class="feature-card__title">{{ t('landing.features.instantTitle') }}</h3>
           <p class="feature-card__desc">{{ t('landing.features.instantDesc') }}</p>
@@ -116,7 +116,7 @@
           <div class="icard reveal">
             <div class="icard__header">
               <div class="icard__icon icard__icon--apple">
-                <svg viewBox="0 0 170 170" fill="currentColor" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
+                <svg viewBox="0 0 170 170" fill="currentColor" width="26" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.197-2.12-9.973-3.17-14.34-3.17-4.58 0-9.492 1.05-14.746 3.17-5.262 2.13-9.501 3.24-12.742 3.35-4.929.21-9.842-1.96-14.746-6.52-3.13-2.73-7.045-7.41-11.735-14.04-5.032-7.08-9.169-15.29-12.41-24.65-3.471-10.11-5.211-19.9-5.211-29.378 0-10.857 2.346-20.221 7.045-28.068 3.693-6.303 8.606-11.275 14.755-14.925s12.793-5.51 19.948-5.629c3.915 0 9.049 1.211 15.429 3.591 6.362 2.388 10.447 3.599 12.238 3.599 1.339 0 5.877-1.416 13.57-4.239 7.275-2.618 13.415-3.702 18.445-3.275 13.63 1.1 23.87 6.473 30.68 16.153-12.19 7.386-18.22 17.731-18.1 31.002.11 10.337 3.86 18.939 11.23 25.769 3.34 3.17 7.07 5.62 11.22 7.36-.9 2.61-1.85 5.11-2.86 7.51zM119.11 7.24c0 8.102-2.96 15.667-8.86 22.669-7.12 8.324-15.732 13.134-25.071 12.375a25.222 25.222 0 0 1-.188-3.07c0-7.778 3.386-16.102 9.399-22.908 3.002-3.446 6.82-6.311 11.45-8.597 4.62-2.252 8.99-3.497 13.1-3.71.12 1.017.17 2.033.17 3.041z"/>
                 </svg>
               </div>
@@ -132,11 +132,11 @@
               </li>
               <li>
                 <div class="icard__step-num">2</div>
-                <div><span v-html="t('landing.install.iosStep2')"></span> <span class="material-icons step-inline-icon notranslate" translate="no">ios_share</span></div>
+                <div><span v-html="t('landing.install.iosStep2')"></span> <span class="material-icons step-inline-icon notranslate" translate="no" aria-hidden="true">ios_share</span></div>
               </li>
               <li>
                 <div class="icard__step-num">3</div>
-                <div><span v-html="t('landing.install.iosStep3')"></span> <span class="material-icons step-inline-icon notranslate" translate="no">add_box</span></div>
+                <div><span v-html="t('landing.install.iosStep3')"></span> <span class="material-icons step-inline-icon notranslate" translate="no" aria-hidden="true">add_box</span></div>
               </li>
             </ol>
           </div>
@@ -145,7 +145,7 @@
           <div class="icard reveal" style="transition-delay: 0.15s;">
             <div class="icard__header">
               <div class="icard__icon icard__icon--android">
-                <span class="material-icons notranslate" translate="no">android</span>
+                <span class="material-icons notranslate" translate="no" aria-hidden="true">android</span>
               </div>
               <div>
                 <h3 class="icard__device">{{ t('landing.install.androidDevice') }}</h3>
@@ -171,8 +171,8 @@
         </div>
 
         <div class="install__footer reveal">
-          <button class="btn-primary btn-primary--large" @click="launchApp">
-            <span class="material-icons notranslate" translate="no">directions_bus</span>
+          <button class="btn-primary btn-primary--large" @click="launchApp('install_footer')">
+            <span class="material-icons notranslate" translate="no" aria-hidden="true">directions_bus</span>
             {{ t('landing.install.continueButton') }}
           </button>
         </div>
@@ -184,6 +184,11 @@
     <footer class="footer">
       <div class="footer__wrap">
         <img src="/titulosib.png" alt="SIB Panamá" class="footer__logo" />
+        <nav class="footer__links" aria-label="Enlaces legales">
+          <router-link to="/privacy-policy">{{ t('landing.footer.privacy') }}</router-link>
+          <router-link to="/terms">{{ t('landing.footer.terms') }}</router-link>
+          <router-link to="/contact">{{ t('landing.footer.contact') }}</router-link>
+        </nav>
         <p class="footer__copy">{{ t('landing.footer.copy') }}</p>
       </div>
     </footer>
@@ -244,13 +249,52 @@ const onScroll = () => {
 // de abajo — es más barato que recalcular getBoundingClientRect() en cada scroll.
 let observer: IntersectionObserver | null = null
 
+// Embudo de analítica (ticket F4): profundidad de scroll, se dispara una sola vez.
+let scroll75Logged = false
+const onScrollDepth = () => {
+  if (scroll75Logged) return
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight
+  if (scrollable <= 0) return
+  const pct = (window.scrollY / scrollable) * 100
+  if (pct >= 75) {
+    scroll75Logged = true
+    try {
+      analyticsService.logEvent({ event_name: 'scroll_75' })
+    } catch (e) { /* noop */ }
+  }
+}
+
+// Captura beforeinstallprompt solo para medir el embudo de instalación (F4).
+// El botón de instalación de un toque (C3) se implementa en un sprint aparte;
+// aquí únicamente registramos si el navegador ofreció instalar y qué eligió el usuario.
+let deferredInstallPrompt: any = null
+const onBeforeInstallPrompt = (e: Event) => {
+  deferredInstallPrompt = e
+  try {
+    analyticsService.logEvent({ event_name: 'install_prompt_shown' })
+  } catch (err) { /* noop */ }
+}
+const onAppInstalled = () => {
+  try {
+    analyticsService.logEvent({ event_name: 'install_accepted' })
+  } catch (e) { /* noop */ }
+  deferredInstallPrompt = null
+}
+
 onMounted(() => {
   const savedLang = localStorage.getItem('user_lang')
   if (savedLang) {
     locale.value = savedLang
   }
 
+  try {
+    analyticsService.logEvent({ event_name: 'landing_view' })
+  } catch (e) { /* noop */ }
+
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', onScrollDepth, { passive: true })
+  window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
+  window.addEventListener('appinstalled', onAppInstalled)
 
   // IntersectionObserver ES más fiable que scroll manual para las animaciones
   observer = new IntersectionObserver(
@@ -280,12 +324,20 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('scroll', onScrollDepth)
+  window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt)
+  window.removeEventListener('appinstalled', onAppInstalled)
   observer?.disconnect()
 })
 
-const launchApp = () => {
+// source distingue el punto de entrada para el embudo de analítica (F4):
+// 'hero' es la conversión primaria; 'nav'/'install_footer' son reingresos secundarios.
+const launchApp = (source: 'hero' | 'nav' | 'install_footer' = 'hero') => {
   try {
-    analyticsService.logEvent({ event_name: 'hero_cta_click', properties: { cta: 'rastrear_ahora' } })
+    analyticsService.logEvent({
+      event_name: source === 'hero' ? 'cta_primary_click' : 'continue_to_app',
+      properties: { cta: source },
+    })
   } catch (e) { /* noop */ }
   router.push('/splash')
 }
@@ -722,6 +774,11 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 .footer__logo { height: 28px; opacity: 0.5; filter: grayscale(1); transition: opacity 0.3s; }
 @media (hover: hover) and (pointer: fine) {
   .footer__logo:hover { opacity: 1; filter: grayscale(0); }
+}
+.footer__links { display: flex; gap: 20px; }
+.footer__links a { color: var(--text-muted); font-size: 0.9rem; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .footer__links a:hover { color: var(--text-main); }
 }
 .footer__copy { color: var(--text-muted); font-size: 0.9rem; }
 

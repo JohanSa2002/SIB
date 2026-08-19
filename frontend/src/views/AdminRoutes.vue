@@ -230,7 +230,8 @@ const isFormValid = computed(() => {
 })
 
 // Map integration
-const { initMap, addNumberedMarker, addRoutePolyline, clearAllOverlays, isLoaded: mapsLoaded, map: gmap } = useGoogleMaps()
+const { initMap, addNumberedMarker, addRoutePolyline, clearAllOverlays, isLoaded: mapsLoaded, loadMaps, map: gmap } = useGoogleMaps()
+loadMaps()
 
 onMounted(async () => {
     await loadInitialData()

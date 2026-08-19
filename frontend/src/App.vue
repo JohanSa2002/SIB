@@ -147,14 +147,17 @@ onMounted(() => {
   window.addEventListener('focus', handleWindowFocus)
 
   // Precarga de Google Maps en tiempo idle: mantiene el ahorro de ~3s en MapView
-  // sin competir por ancho de banda/CPU con el render inicial de la ruta actual
-  // (antes se llamaba de forma síncrona en setup(), penalizando /discover, /coupons, etc.)
+  // sin competir por ancho de banda/CPU con el render inicial de la ruta actual.
+  // Nunca se precarga en landing/splash/auth: esas pantallas no usan mapa y no
+  // deben pagar los ~360 KB del SDK (ticket A1 del plan de landing).
   if (route.name === 'map') {
     loadMaps()
-  } else if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(() => loadMaps(), { timeout: 4000 })
-  } else {
-    setTimeout(() => loadMaps(), 2000)
+  } else if (!isLandingPage.value && !isSplashScreen.value && !isAuthScreen.value) {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => loadMaps(), { timeout: 4000 })
+    } else {
+      setTimeout(() => loadMaps(), 2000)
+    }
   }
 })
 
