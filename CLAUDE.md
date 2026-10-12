@@ -4,129 +4,64 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-SIBU (Sistema de Transporte) is a PWA for public transportation in Panama. It has two main parts:
-- **Backend**: FastAPI + SQLModel + PostgreSQL (in `backend/`), managed with `uv`
-- **Frontend**: Vue 3 + Vite + TypeScript + Tailwind CSS (in `frontend/`), managed with `bun`
+SIBU / "SIB Panamá" is a public-transport and tourism app for Panama: a Vue 3 + Vite + TypeScript + Tailwind CSS SPA in `frontend/`, managed with `bun`, and packaged for Android with Capacitor (`frontend/android/`, appId `com.sibu.app`).
 
-The frontend uses **Supabase** for auth and real-time data, while the backend provides the REST API. Both can be used together or independently.
-
----
+**There is no custom backend.** The FastAPI/Python backend was removed in commit `84055a2` ("migrate fully to Supabase"). All data, auth and storage go straight from the browser to **Supabase** through `@supabase/supabase-js`. Some files still describe the old backend and are out of date: the backend targets in the `Makefile`, `README.md`, `.cursor/rules/main.mdc`, `.gitea/workflows/quality_assurance.yaml` and `VITE_API_URL` in `.env.example`. Don't follow them, and don't recreate `backend/` unless asked.
 
 ## Commands
 
-### Development
+Run these from `frontend/`:
 ```bash
-make dev              # Run both backend + frontend concurrently
-make dev-backend      # Backend only → http://localhost:8000
-make dev-frontend     # Frontend only → http://localhost:5173
+bun install
+bun run dev            # http://localhost:5173
+bun run build          # vite build only, no type-check
+bun run preview
+bunx vue-tsc --noEmit -p tsconfig.app.json   # type-check (vue-tsc is installed, but no script runs it)
 ```
+From the repo root, `make dev-frontend`, `make install-frontend` and `make build-frontend` still work. The other targets (`dev`, `migrate-*`, `seed`, `db-*`, `import-coordinates`, `*-backend`) point at the deleted backend.
 
-### Install
-```bash
-make setup            # Install all deps + instructions
-make install-backend  # uv sync
-make install-frontend # bun install
+There is no test runner, linter or formatter set up (no `test`, `lint` or `format` scripts in `package.json`).
+
+**Package management:** NEVER edit `package.json` by hand; use `bun add <package>`.
+
+## Environment Variables (`frontend/.env.development`, `.env.production`)
 ```
-
-### Migrations
-```bash
-make migrate-up                        # Apply all pending
-make migrate-down                      # Rollback last
-make migrate-create NAME=nombre        # Create new migration
-make migrate-history                   # Show history
-```
-
-### Lint & Format
-```bash
-make lint-backend      # ruff check --fix
-make format-backend    # ruff format
-make lint-frontend     # bun run build (type-check via vue-tsc)
-```
-
-### Tests
-```bash
-make test-backend      # uv run pytest
-make test-frontend     # bun run test
-```
-
-### Database utilities
-```bash
-make seed              # Seed initial data
-make db-reset          # Drop all tables + recreate (asks for confirmation)
-make import-coordinates ROUTE="Boquete>David"  # Import coords from Supabase
-make import-coordinates ALL=true
-```
-
----
-
-## Package Management Rules
-
-- **Backend**: NEVER edit `pyproject.toml` manually — use `uv add <package>`
-- **Frontend**: NEVER edit `package.json` manually — use `bun add <package>`
-
----
-
-## Environment Variables
-
-### Backend (`backend/.env.development`)
-```
-DATABASE_URL=postgresql+asyncpg://localhost:5432/sibu_dev
-ENVIRONMENT=development
-DEBUG=true
-```
-
-### Frontend (`frontend/.env.development`)
-```
-VITE_API_URL=http://localhost:8000
-VITE_GOOGLE_MAPS_API_KEY=...
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
+VITE_GOOGLE_MAPS_API_KEY=...
 ```
+`src/supabase.ts` logs an error (and `alert`s in dev) when the Supabase vars are missing.
 
----
+## Database (Supabase)
 
-## Architecture
+- `supabase_schema.sql` (repo root) is the base schema; `supabase/migrations/*.sql` holds the later incremental changes (date-prefixed `YYYYMMDD_name.sql`). Add schema changes as a new file there.
+- Access control is done with Supabase RLS policies, not app code, so a new table or query usually needs a matching policy.
+- `src/types/supabase.ts` is empty. Generated types are not wired in, and shared types live in `src/types/index.ts`.
 
-### Frontend Architecture
+## Frontend Architecture
 
-**Auth** is handled by Supabase (`src/supabase.ts`). The `useAuthStore` (Pinia) listens to `onAuthStateChange` and only reloads the user profile on `SIGNED_IN` / `INITIAL_SESSION` events — not on `TOKEN_REFRESHED` — to avoid network hangs on mobile wake.
+**Data flow:** views/components → Pinia stores (`src/stores/`, one per domain) → services (`src/services/`, one per resource) → Supabase client (`src/supabase.ts`). Services call Supabase directly. `telemetryService` is a no-op stub; live driver GPS tracking isn't built yet, and no Supabase Realtime channels are in use.
 
-**User roles**: `PASSENGER` (default), `DRIVER`, `PROMOTER`, `ADMIN`. The router (`src/router/index.ts`) enforces role-based access via `meta.requiresAuth` and `meta.role`. Auth check has a 3-second timeout to avoid blocking the UI.
+**Auth** (`src/supabase.ts` and `src/stores/auth.ts`):
+- The Supabase client uses a hybrid storage adapter. Sessions go to `localStorage` by default, or stay in `sessionStorage` when one is already there (the non-persistent "remember me off" case).
+- `useAuthStore` listens to `onAuthStateChange` and reloads the user profile only on `SIGNED_IN` and `INITIAL_SESSION`, never on `TOKEN_REFRESHED`. Reloading on token refresh caused network hangs when a phone woke from sleep.
+- User roles are `PASSENGER` (default), `DRIVER`, `PROMOTER` and `ADMIN`.
 
-**State**: Pinia stores in `src/stores/` — one per domain (`auth`, `route`, `busStop`, `map`, `shuttle`, `taxi`, `coupon`, `favorites`, `schedule`, `theme`). State is persisted via `pinia-plugin-persistedstate`.
+**Router** (`src/router/index.ts`): `meta.requiresAuth` plus `meta.role`, where `role` is a single role or an array, e.g. `['DRIVER', 'ADMIN']`. The `beforeEach` guard races `supabase.auth.getSession()` against a 3-second timeout so the UI never blocks. Per-route SEO tags live in `router/seoMeta.ts`.
 
-**Services** (`src/services/`) are thin API clients — one per resource. They call the FastAPI backend or Supabase directly.
+**State persistence:** `pinia-plugin-persistedstate` is registered in `main.ts`, but only stores that opt in with `persist` are saved: `auth`, `coupon`, `map`, `route`, `shuttle` and `taxi`.
 
-**Composables** (`src/composables/`) contain map logic: `useGoogleMaps`, `useMapState`, `useDirectionsRoute`, `useETA`, `useParadaCercana`, `useFlujoPrincipal`.
+**Maps:** the Google Maps logic lives in composables: `useGoogleMaps`, `useMapState`, `useDirectionsRoute`, `useETA`, `useParadaCercana` and `useFlujoPrincipal`, which drives the main map flow. Map UI pieces are in `components/map/`.
 
-**Routing structure**:
-- `/` — Landing
-- `/map` — Main Google Maps view
-- `/routes`, `/schedules`, `/bus-stop/:id` — Transit info
-- `/transporte/viajes-turisticos` — Tourist shuttles (nested layout)
-- `/transporte/taxis-locales` — Local taxis
-- `/discover`, `/coupons`, `/favorites`, `/profile` — App features
-- `/admin`, `/driver`, `/promoter` — Role-protected dashboards
+**PWA / caching** (`vite.config.ts`): `vite-plugin-pwa` is configured with `selfDestroying: true`, so the service worker is currently being unregistered and is effectively off. If it is re-enabled, the Workbox config is already in place. It uses StaleWhileRevalidate for Supabase `routes`, `bus_stops` and `businesses`, NetworkFirst for the rest of `/rest/v1`, CacheFirst for Storage images and Maps, and denies `/api` and `/rest/v1` as navigation fallbacks to prevent blank screens.
 
-**PWA**: Configured with `vite-plugin-pwa`. Service worker uses `autoUpdate`. API routes (`/api`, `/rest/v1`) are excluded from navigation fallback to prevent blank screens.
+**i18n:** `vue-i18n` with `es` (primary) and `en` in `src/i18n/locales/`. User-facing strings and code comments are mostly in Spanish.
 
-**i18n**: `vue-i18n` with `es` and `en` locales in `src/i18n/locales/`.
+## Deployment
 
-### Backend Architecture
+- The web build (`bun install && bun run build` → `dist/`) is deployed through Nixpacks (`frontend/nixpacks.toml`) and Coolify, triggered by `.gitea/workflows/deploy.yaml` on every push to `main`. `frontend/vercel.json` adds an SPA rewrite for Vercel.
+- Android: `bun run build`, then `bunx cap sync android`. Capacitor serves `dist/`.
 
-```
-backend/app/
-  ├── api/        # Route handlers (FastAPI routers)
-  ├── core/       # config.py (pydantic-settings), database.py, seed.py
-  ├── models/     # SQLModel table models
-  ├── schemas/    # Pydantic request/response schemas
-  └── services/   # Business logic layer
-```
-
-Config is loaded from `app/core/config.py` using `pydantic-settings`. Database sessions use async SQLAlchemy via `asyncpg`. All API routes use the `/api/` prefix.
-
-### Vue Component Conventions
-- Always use `<script setup>` with TypeScript
-- Import paths use the `@/` alias for `src/`
-- Components are split: `components/` (reusable), `views/` (full screens)
-- Map-related components live in `components/map/`
+## Conventions
+- Always use `<script setup lang="ts">`, and the `@/` alias for `src/`.
+- `components/` holds reusable pieces (grouped into `admin/`, `auth/`, `common/`, `layouts/`, `map/` and `transporte/`); `views/` holds full screens. Admin screens are `views/Admin*.vue`.

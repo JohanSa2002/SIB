@@ -282,7 +282,7 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
 
 /* ── CARD ── */
 @keyframes card-in {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -295,8 +295,8 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
   display: flex;
   flex-direction: column;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  animation: card-in 0.35s ease both;
-  animation-delay: calc(var(--i, 0) * 0.07s);
+  animation: card-in 300ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
 }
 .shuttle-card:focus-visible {
   outline: 2px solid var(--accent-text);
@@ -508,7 +508,7 @@ onUnmounted(() => window.removeEventListener('app-refocus', handleRefocus))
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s ease;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 250ms var(--ease-out);
   flex-shrink: 0;
 }
 

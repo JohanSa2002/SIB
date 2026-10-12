@@ -893,14 +893,21 @@ function getShiftLabel(shift: string) {
 }
 
 /* ── Modal transition ── */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
+/* Entrada 200ms, salida 150ms (salir siempre más rápido que entrar) */
+.modal-enter-active {
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
-.modal-enter-active .modal-sheet,
+.modal-leave-active {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.modal-enter-active .modal-sheet {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
 .modal-leave-active .modal-sheet {
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .modal-enter-from,
@@ -910,7 +917,7 @@ function getShiftLabel(shift: string) {
 
 .modal-enter-from .modal-sheet,
 .modal-leave-to .modal-sheet {
-  transform: translateY(40px) scale(0.97);
+  transform: translateY(16px) scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -148,21 +148,22 @@ onMounted(async () => {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 100%;
-  height: 100%;
+  width: 200%;
+  height: 200%;
   background: white;
   border-radius: 50%;
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0);
-  transition: all 0.4s ease;
+  /* Solo transform + opacity (GPU). Nunca desde scale(0). */
+  transform: translate(-50%, -50%) scale(0.4);
+  transition: transform 300ms var(--ease-out), opacity 300ms var(--ease-out);
+  pointer-events: none;
 }
 
+/* Asimétrico: al presionar responde rápido, al soltar se desvanece */
 .hub-tab:active::after {
-  width: 200%;
-  height: 200%;
   opacity: 0.1;
   transform: translate(-50%, -50%) scale(1);
-  transition: 0s;
+  transition-duration: 120ms;
 }
 
 .hub-tab.active {
@@ -181,7 +182,8 @@ onMounted(async () => {
   width: calc(50% - 6px);
   background: #FEE715;
   border-radius: 12px;
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Se mueve en pantalla → ease-in-out; sin rebote en una pestaña de uso frecuente */
+  transition: transform 260ms var(--ease-in-out);
   z-index: 1;
   box-shadow: 0 4px 20px rgba(254, 231, 21, 0.4);
   will-change: transform;
@@ -244,12 +246,12 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-press) var(--ease-out);
   min-height: 44px;
 }
 
 .retry-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 .retry-btn:focus-visible {

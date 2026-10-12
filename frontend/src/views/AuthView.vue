@@ -184,7 +184,7 @@ const toggleAuth = () => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  animation: slideInLeft 0.8s ease-out;
+  animation: slideInLeft 500ms var(--ease-out) both;
 }
 
 .brand-logo {
@@ -237,7 +237,7 @@ const toggleAuth = () => {
 .form-section {
   display: flex;
   justify-content: center;
-  animation: slideInRight 0.8s ease-out;
+  animation: slideInRight 500ms var(--ease-out) 60ms both;
 }
 
 .glass-card {
@@ -288,7 +288,7 @@ const toggleAuth = () => {
   font-weight: 700;
   cursor: pointer;
   z-index: 2;
-  transition: all 0.3s ease;
+  transition: color 200ms ease;
 }
 
 .pill-btn.active {
@@ -303,7 +303,8 @@ const toggleAuth = () => {
   width: calc(50% - 0.4rem);
   background: var(--active-color);
   border-radius: 1.1rem;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Se desplaza en pantalla → ease-in-out fuerte, bajo 300ms */
+  transition: transform 260ms var(--ease-in-out);
   z-index: 1;
 }
 
@@ -334,7 +335,7 @@ const toggleAuth = () => {
   gap: 0.5rem;
   cursor: pointer;
   font-weight: 600;
-  transition: all 0.2s;
+  transition: background-color 200ms ease, transform 200ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -358,18 +359,21 @@ const toggleAuth = () => {
 
 /* Animations */
 @keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-50px); }
+  from { opacity: 0; transform: translateX(-24px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes slideInRight {
-  from { opacity: 0; transform: translateX(50px); }
+  from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
-.form-fade-enter-active,
+.form-fade-enter-active {
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+
 .form-fade-leave-active {
-  transition: transform 250ms ease, opacity 250ms ease;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
 
 .form-fade-enter-from {
@@ -379,7 +383,7 @@ const toggleAuth = () => {
 
 .form-fade-leave-to {
   opacity: 0;
-  transform: scale(1.05);
+  transform: scale(1.02);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -387,6 +391,14 @@ const toggleAuth = () => {
   .form-fade-leave-to {
     transform: none;
   }
+  .branding-section,
+  .form-section {
+    animation-name: fadeOnly;
+  }
+}
+
+@keyframes fadeOnly {
+  from { opacity: 0; }
 }
 
 /* Responsive */

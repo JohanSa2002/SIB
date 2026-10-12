@@ -387,8 +387,9 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(20px);
+  /* Marketing: puede ser más lento, pero solo transform + opacity */
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
 }
 .reveal.active {
   opacity: 1;
@@ -403,7 +404,12 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   height: 90px; 
   display: flex; align-items: center; 
   padding: 0 4%;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 300ms var(--ease-out),
+    opacity 300ms var(--ease-out),
+    height 300ms var(--ease-out),
+    background-color 300ms ease,
+    box-shadow 300ms ease;
   background: transparent;
 }
 .nav--hidden {
@@ -446,7 +452,7 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   color: var(--text-main);
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: all 0.3s ease;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform var(--dur-press) var(--ease-out);
   backdrop-filter: blur(10px);
 }
 .lang-btn .material-icons { font-size: 20px; }
@@ -475,10 +481,12 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   color: var(--text-main);
   padding: 10px 20px; border-radius: 999px;
   font-weight: 600; font-size: 0.9rem;
-  cursor: pointer; transition: all 0.3s ease;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms var(--ease-out);
   backdrop-filter: blur(10px);
 }
-.btn-glow .material-icons { font-size: 18px; transition: transform 0.3s ease; }
+.btn-glow .material-icons { font-size: 18px; transition: transform 200ms var(--ease-out); }
+.btn-glow:active, .lang-btn:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
   .btn-glow:hover {
     background: var(--primary-color);
@@ -575,7 +583,8 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   background: var(--primary-color); color: #000;
   border: none; border-radius: 12px;
   padding: 16px 32px; font-size: 1.05rem; font-weight: 700;
-  cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease;
   box-shadow: 0 10px 30px rgba(254, 231, 21, 0.2);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -590,7 +599,8 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   background: rgba(255, 255, 255, 0.05); color: var(--text-main);
   border: 1px solid var(--border-subtle); border-radius: 12px;
   padding: 16px 32px; font-size: 1.05rem; font-weight: 600;
-  cursor: pointer; transition: all 0.3s;
+  cursor: pointer;
+  transition: transform 200ms var(--ease-out), background-color 200ms ease, border-color 200ms ease;
   backdrop-filter: blur(10px);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -797,5 +807,19 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   .footer__wrap { flex-direction: column; text-align: center; }
   .install { padding: 80px 4%; }
   .glass-card { padding: 32px 24px; }
+}
+
+/* Feedback de pulsación (gana a :hover al presionar) */
+.btn-primary:active,
+.btn-secondary:active {
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transform: none;
+    transition: opacity 400ms ease;
+  }
 }
 </style>

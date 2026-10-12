@@ -171,7 +171,7 @@ function goToLogin() {
   font-size: 0.75rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow 200ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -195,7 +195,7 @@ function goToLogin() {
   font-size: 0.75rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: background-color 200ms ease, border-color 200ms ease, transform var(--dur-press) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {

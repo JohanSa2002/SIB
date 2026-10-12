@@ -37,7 +37,12 @@ defineProps<{
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  /* Rebote sutil: es un elemento decorativo/lúdico, pero sin animar `all` */
+  transition:
+    transform 300ms cubic-bezier(0.34, 1.3, 0.64, 1),
+    border-radius 300ms var(--ease-out),
+    border-color 200ms ease,
+    box-shadow 200ms ease;
   box-shadow: 0 0 20px var(--color-glow);
   border: 2px solid var(--color-main);
   overflow: visible;

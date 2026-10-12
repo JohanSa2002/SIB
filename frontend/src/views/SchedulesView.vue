@@ -590,14 +590,19 @@ onUnmounted(() => {
 }
 
 /* Animación dropdown */
-.dropdown-enter-active,
-.dropdown-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
+.dropdown-enter-active {
+  transform-origin: top center;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
+.dropdown-leave-active {
+  transform-origin: top center;
+  transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+}
+/* Se despliega desde su disparador (arriba), no desde el centro */
 .dropdown-enter-from,
 .dropdown-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(-4px) scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -680,12 +685,14 @@ onUnmounted(() => {
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.18s;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform var(--dur-press) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .day-chip:hover { border-color: var(--accent-text); color: var(--text-primary); }
 }
+
+.day-chip:active { transform: scale(0.95); }
 
 .day-chip--active {
   background: var(--active-color);

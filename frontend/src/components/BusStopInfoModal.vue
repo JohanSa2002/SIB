@@ -448,7 +448,7 @@ watch(() => props.isOpen, async (isOpen) => {
   cursor: pointer;
   border: none;
   font-size: 0.9rem;
-  transition: all 0.2s ease;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow 200ms ease, background-color 200ms ease;
 }
 
 .action-btn.primary {
@@ -472,7 +472,7 @@ watch(() => props.isOpen, async (isOpen) => {
 }
 
 .action-btn:active {
-  transform: translateY(0);
+  transform: scale(0.97);
 }
 
 /* Animations */

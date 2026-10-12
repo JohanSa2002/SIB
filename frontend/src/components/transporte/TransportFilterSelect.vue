@@ -186,14 +186,19 @@ onUnmounted(() => document.removeEventListener('mousedown', onOutsideClick))
 }
 
 /* Transition */
-.drop-enter-active,
+/* Se despliega desde su disparador (arriba), no desde el centro */
+.drop-enter-active {
+  transform-origin: top center;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
 .drop-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform-origin: top center;
+  transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
 }
 .drop-enter-from,
 .drop-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-4px) scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -63,7 +63,7 @@ const handleScroll = () => {
 }
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll)
+  window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
@@ -103,7 +103,8 @@ onUnmounted(() => {
   padding-bottom: var(--safe-area-bottom);
   z-index: 1000;
   box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Curva tipo drawer de iOS: arranca rápido, se asienta suave */
+  transition: transform var(--dur-slow) var(--ease-drawer);
   will-change: transform;
 }
 
@@ -122,6 +123,16 @@ onUnmounted(() => {
   padding: 8px 12px;
   border-radius: 16px;
   flex: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Feedback de pulsación: la interfaz "escucha" el toque */
+.nav-item:active {
+  transform: scale(0.94);
+}
+
+.nav-item.active:active {
+  transform: translateY(-4px) scale(0.94);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -148,6 +159,14 @@ onUnmounted(() => {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav,
+  .nav-item,
+  .material-icons {
+    transition-property: color, background, opacity;
+  }
 }
 
 @media (min-width: 900px) {

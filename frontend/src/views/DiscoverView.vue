@@ -971,7 +971,7 @@ function resetFilters() {
 
 /* Stagger entrance animation */
 @keyframes card-enter {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -986,8 +986,9 @@ function resetFilters() {
   position: relative;
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  animation: card-enter 0.35s ease both;
-  animation-delay: calc(var(--i, 0) * 0.055s);
+  animation: card-enter 300ms var(--ease-out) both;
+  /* Stagger corto y con tope: la tarjeta 12 no debe esperar ~600ms */
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
 }
 
 /* Category color bottom strip */
@@ -1193,8 +1194,8 @@ function resetFilters() {
 /* ─────────────────────────────
    TRANSITIONS
 ───────────────────────────── */
-.fade-enter-active { transition: opacity 0.25s ease, transform 0.25s ease; }
-.fade-leave-active { transition: opacity 0.15s ease; }
+.fade-enter-active { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.fade-leave-active { transition: opacity var(--dur-fast) var(--ease-out); }
 .fade-enter-from   { opacity: 0; transform: translateY(8px); }
 .fade-leave-to     { opacity: 0; }
 

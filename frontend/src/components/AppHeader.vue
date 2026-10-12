@@ -268,7 +268,7 @@ const handleLogout = () => {
   text-align: center;
   grid-column: 2;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 200ms var(--ease-out);
   text-transform: uppercase;
 }
 
@@ -280,7 +280,6 @@ const handleLogout = () => {
 @media (hover: hover) and (pointer: fine) {
   .header-title:hover {
     transform: scale(1.02);
-    letter-spacing: 0.05em;
   }
 }
 
@@ -600,9 +599,14 @@ const handleLogout = () => {
     z-index: 9999;
 }
 
-.fade-enter-active,
+/* Drawer lateral: entrada con curva tipo iOS, salida más rápida (asimétrico).
+   El backdrop comparte duración para que ambos se sientan como un solo gesto. */
+.fade-enter-active {
+    transition: opacity var(--dur-slow) var(--ease-out);
+}
+
 .fade-leave-active {
-    transition: opacity 0.28s ease;
+    transition: opacity 200ms var(--ease-out);
 }
 
 .fade-enter-from,
@@ -610,9 +614,12 @@ const handleLogout = () => {
     opacity: 0;
 }
 
-.menu-slide-enter-active,
+.menu-slide-enter-active {
+    transition: transform var(--dur-slow) var(--ease-drawer);
+}
+
 .menu-slide-leave-active {
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 200ms var(--ease-out);
 }
 
 .menu-slide-enter-from,

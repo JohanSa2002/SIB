@@ -392,9 +392,11 @@ const hasVisibleItems = computed(() =>
   background: var(--bg-primary);
   color: var(--text-secondary);
   border-color: var(--border-color);
-  transition: all 0.18s ease;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform var(--dur-press) var(--ease-out);
   flex-shrink: 0;
 }
+
+.chip:active { transform: scale(0.96); }
 
 .chip-icon { font-size: 1rem; }
 
@@ -555,8 +557,10 @@ const hasVisibleItems = computed(() =>
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.2s;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform var(--dur-press) var(--ease-out);
 }
+
+.heart-btn:active { transform: scale(0.9); }
 
 .heart-btn .material-icons { font-size: 1.125rem; }
 
@@ -586,7 +590,7 @@ const hasVisibleItems = computed(() =>
   justify-content: center;
   color: #101820;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow 200ms ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   flex-shrink: 0;
   margin-right: -4px;
@@ -598,6 +602,8 @@ const hasVisibleItems = computed(() =>
     box-shadow: 0 4px 15px rgba(254, 231, 21, 0.3);
   }
 }
+
+.call-btn:active { transform: scale(0.92); }
 
 .call-btn .material-icons {
   font-size: 20px;

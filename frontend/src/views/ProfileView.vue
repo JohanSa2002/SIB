@@ -388,8 +388,10 @@ const getFullUrl = (path: string) => getImageUrl(path)
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 200ms ease, color 200ms ease, transform var(--dur-press) var(--ease-out);
 }
+
+.logout-icon-btn:active { transform: scale(0.94); }
 
 @media (hover: hover) and (pointer: fine) {
   .logout-icon-btn:hover { background: #d32f2f; color: white; }
@@ -793,7 +795,7 @@ const getFullUrl = (path: string) => getImageUrl(path)
   border: 1.5px solid var(--border-color);
   border-radius: 6px;
   position: relative;
-  transition: all 0.2s;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .custom-checkbox input:checked + .checkmark {

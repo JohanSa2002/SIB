@@ -835,12 +835,24 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   color: var(--accent-text);
   box-shadow: var(--shadow);
   padding: 0 13px;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Morph círculo → píldora: forma con ease-out fuerte, color con ease.
+     Sin overshoot (el rebote sobre width provoca relayout visible). */
+  transition:
+    width 300ms var(--ease-out),
+    padding 300ms var(--ease-out),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    transform var(--dur-press) var(--ease-out);
   display: flex;
   align-items: center;
   justify-content: center;
   width: 50px; /* Default circular */
   overflow: hidden;
+}
+
+.location-btn-smart:active {
+  transform: scale(0.96);
 }
 
 .location-btn-smart.moved {
@@ -866,15 +878,26 @@ watch([() => authStore.userProfile?.auto_location, isLoaded], ([canLocate, loade
   letter-spacing: 0.5px;
 }
 
-.fade-scale-enter-active,
-.fade-scale-leave-active {
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+.fade-scale-enter-active {
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
 }
 
+.fade-scale-leave-active {
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+/* Nada aparece desde la nada: escala mínima 0.9 + opacidad */
 .fade-scale-enter-from,
 .fade-scale-leave-to {
   opacity: 0;
-  transform: scale(0.5) translateY(20px);
+  transform: scale(0.9) translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-scale-enter-from,
+  .fade-scale-leave-to {
+    transform: none;
+  }
 }
 
 .promo-modal-overlay {

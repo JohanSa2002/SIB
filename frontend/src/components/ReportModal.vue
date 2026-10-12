@@ -152,7 +152,7 @@ h2 {
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: color 200ms ease, transform 200ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -180,7 +180,7 @@ h2 {
   font-family: inherit;
   font-size: 1rem;
   resize: none;
-  transition: all 0.3s;
+  transition: border-color 200ms ease, background-color 200ms ease;
   margin-bottom: 16px;
 }
 
@@ -222,7 +222,7 @@ h2 {
   border-radius: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 200ms ease, color 200ms ease, transform var(--dur-press) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -244,7 +244,7 @@ h2 {
   border-radius: 14px;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow 200ms ease, opacity 200ms ease;
   display: flex;
   align-items: center;
   justify-content: center;

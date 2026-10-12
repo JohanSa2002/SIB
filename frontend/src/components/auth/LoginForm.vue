@@ -190,7 +190,7 @@ const handleLogin = async () => {
   color: #fff;
   font-family: inherit;
   font-size: 1rem;
-  transition: all 0.2s;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
 
 .input-inner input:focus {
@@ -230,7 +230,11 @@ const handleLogin = async () => {
   border: 1.5px solid rgba(255,255,255,0.1);
   border-radius: 6px;
   position: relative;
-  transition: all 0.2s;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.custom-checkbox:active .checkmark {
+  transform: scale(0.9);
 }
 
 .custom-checkbox input:checked + .checkmark {
@@ -275,7 +279,7 @@ const handleLogin = async () => {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow 200ms ease, opacity 200ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -286,7 +290,7 @@ const handleLogin = async () => {
 }
 
 .submit-action:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .submit-action:disabled {
@@ -337,6 +341,20 @@ const handleLogin = async () => {
 
 .shake-enter-active {
   animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Salida rápida del error (antes desaparecía de golpe) */
+.shake-leave-active {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.shake-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake-enter-active {
+    animation: none;
+  }
 }
 
 @keyframes shake {

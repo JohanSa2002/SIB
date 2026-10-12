@@ -354,7 +354,7 @@ const getTripTypeLabel = (type: string) => {
   gap: 1rem;
   max-width: 520px;
   margin: 0 auto;
-  animation: fade-up 0.28s ease-out forwards;
+  animation: fade-up 280ms var(--ease-out) both;
 }
 
 @keyframes fade-up {

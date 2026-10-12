@@ -326,8 +326,8 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   transition: transform 160ms ease-out, box-shadow 160ms ease-out;
-  animation: feature-card-enter 300ms ease-out both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  animation: feature-card-enter 300ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
 }
 
 .feature-card:active {
@@ -392,7 +392,7 @@ onMounted(() => {
 }
 
 @keyframes feature-card-enter {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

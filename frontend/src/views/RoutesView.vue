@@ -94,7 +94,7 @@ const correlimientos = computed(() => {
       <div class="bg-slate-50 dark:bg-card-dark rounded-[2.5rem] p-1.5 flex shadow-inner border border-slate-200 dark:border-white/5">
         <button 
           @click="activeTab = 'routes'"
-          class="flex-1 py-3 px-4 rounded-[2rem] flex items-center justify-center gap-2 text-sm font-bold transition-all"
+          class="flex-1 py-3 px-4 rounded-[2rem] flex items-center justify-center gap-2 text-sm font-bold transition-[transform,background-color,color,filter] duration-150 ease-out"
           :class="activeTab === 'routes' ? 'bg-primary shadow-lg text-slate-900' : 'bg-transparent text-slate-500 dark:text-gray-500'"
         >
           <span class="material-icons text-lg notranslate" translate="no">directions_bus</span>
@@ -102,7 +102,7 @@ const correlimientos = computed(() => {
         </button>
         <button 
           @click="activeTab = 'taxis'"
-          class="flex-1 py-3 px-4 rounded-[2rem] flex items-center justify-center gap-2 text-sm font-bold transition-all"
+          class="flex-1 py-3 px-4 rounded-[2rem] flex items-center justify-center gap-2 text-sm font-bold transition-[transform,background-color,color,filter] duration-150 ease-out"
           :class="activeTab === 'taxis' ? 'bg-primary shadow-lg text-slate-900' : 'bg-transparent text-slate-500 dark:text-gray-500'"
         >
           <span class="material-icons text-lg notranslate" translate="no">local_taxi</span>
@@ -135,7 +135,7 @@ const correlimientos = computed(() => {
               />
             </div>
           </div>
-          <button @click="handleBusSearch" class="w-full bg-primary py-4 rounded-2xl text-slate-900 font-bold uppercase tracking-widest text-xs shadow-lg active:scale-95 transition-all">
+          <button @click="handleBusSearch" class="w-full bg-primary py-4 rounded-2xl text-slate-900 font-bold uppercase tracking-widest text-xs shadow-lg active:scale-[0.97] transition-[transform,background-color,color,filter] duration-150 ease-out">
             {{ t('routesView.searchBtn') }}
           </button>
         </div>
@@ -191,7 +191,7 @@ const correlimientos = computed(() => {
           v-for="route in routeStore.allRoutes" 
           :key="route.id"
           v-memo="[route.id]"
-          class="bg-slate-50 dark:bg-card-dark p-5 rounded-[2rem] shadow-sm border border-slate-200 dark:border-white/5 flex flex-col gap-4 active:scale-[0.98] transition-all cursor-pointer"
+          class="bg-slate-50 dark:bg-card-dark p-5 rounded-[2rem] shadow-sm border border-slate-200 dark:border-white/5 flex flex-col gap-4 active:scale-[0.98] transition-[transform,background-color,color,filter] duration-150 ease-out cursor-pointer"
           @click="goToSchedules(route)"
         >
           <div class="flex justify-between items-center">
@@ -221,7 +221,7 @@ const correlimientos = computed(() => {
             <div class="flex items-center gap-2 bg-white dark:bg-input-dark px-3 py-2 rounded-xl border border-slate-200 dark:border-white/5">
               <span class="text-[10px] font-black dark:text-gray-200">{{ route.estimated_duration_minutes }} {{ t('routesView.minutes') }} • {{ route.distance_km }} {{ t('routesView.km') }}</span>
             </div>
-            <button class="bg-primary px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm hover:brightness-110 text-slate-900 transition-all">
+            <button class="bg-primary px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm hover:brightness-110 active:scale-[0.97] text-slate-900 transition-[transform,background-color,color,filter] duration-150 ease-out">
               {{ t('routesView.findSchedules') }}
             </button>
           </div>
@@ -237,7 +237,7 @@ const correlimientos = computed(() => {
           v-for="taxi in taxiStore.taxis" 
           :key="taxi.id"
           v-memo="[taxi.id]"
-          class="bg-slate-50 dark:bg-card-dark p-5 rounded-[2rem] shadow-sm border border-slate-200 dark:border-white/5 flex flex-col gap-4 active:scale-[0.98] transition-all"
+          class="bg-slate-50 dark:bg-card-dark p-5 rounded-[2rem] shadow-sm border border-slate-200 dark:border-white/5 flex flex-col gap-4 active:scale-[0.98] transition-[transform,background-color,color,filter] duration-150 ease-out"
         >
           <div class="flex justify-between items-center">
             <div class="flex items-center gap-4">
@@ -272,7 +272,7 @@ const correlimientos = computed(() => {
             </div>
             <button 
               @click="callTaxi(taxi.phone_number)"
-              class="bg-primary px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm hover:brightness-110 text-slate-900 transition-all"
+              class="bg-primary px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm hover:brightness-110 active:scale-[0.97] text-slate-900 transition-[transform,background-color,color,filter] duration-150 ease-out"
             >
               {{ t('routesView.contact') }}
             </button>

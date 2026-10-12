@@ -221,8 +221,16 @@ onUnmounted(() => {
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
 
-  /* Animation easing — strong ease-out for entrances/exits/interactions */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Motion tokens — curvas fuertes (las de CSS por defecto son demasiado débiles).
+     Nota: --ease-out / --ease-in-out también sobrescriben el tema de Tailwind v4,
+     así que las utilidades `ease-out` / `ease-in-out` usan estas mismas curvas. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* entradas, salidas, interacciones */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* elementos que se mueven en pantalla */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* sheets / barras tipo iOS */
+  --dur-press: 160ms;   /* feedback de pulsación */
+  --dur-fast: 150ms;    /* salidas, dropdowns pequeños */
+  --dur-base: 200ms;    /* entradas, modales */
+  --dur-slow: 280ms;    /* drawers, sheets */
 }
 
 /* DARK THEME (Default & .dark) */
@@ -292,7 +300,7 @@ body {
   overflow-x: hidden;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color 0.5s ease-in-out;
+  transition: background-color 300ms ease;
   font-family: var(--font-family);
   letter-spacing: -0.02em;
 }
@@ -323,7 +331,7 @@ body {
   gap: 0.5rem;
   box-shadow: 0 10px 25px rgba(254, 231, 21, 0.4);
   font-weight: 600;
-  animation: slideInUp 0.3s ease-out forwards;
+  animation: slideInUp 250ms var(--ease-out) both;
 }
 
 .pwa-update-toast p {
@@ -339,17 +347,21 @@ body {
   border-radius: 0.5rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: transform var(--dur-press) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pwa-update-toast button:hover {
-    transform: scale(1.05);
+    transform: scale(1.03);
   }
 }
 
+.pwa-update-toast button:active {
+  transform: scale(0.97);
+}
+
 @keyframes slideInUp {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(100%); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -368,20 +380,23 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* App Transition */
-.page-enter-active,
+/* App Transition — se navega decenas de veces al día con mode="out-in":
+   salida casi instantánea (solo opacidad) y entrada corta con ease-out. */
+.page-enter-active {
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+
 .page-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 100ms ease-out;
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(6px);
 }
 
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-10px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -389,6 +404,13 @@ body {
   .page-leave-to {
     transform: none;
   }
+  .pwa-update-toast {
+    animation-name: fadeIn;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
 }
 
 ::-webkit-scrollbar {
