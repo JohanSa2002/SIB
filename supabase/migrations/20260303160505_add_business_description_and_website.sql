@@ -1,0 +1,4 @@
+ALTER TABLE public.businesses 
+ADD COLUMN IF NOT EXISTS description TEXT,
+ADD COLUMN IF NOT EXISTS website TEXT;
+;

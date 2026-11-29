@@ -5,3 +5,4 @@ ALTER TABLE businesses
 -- Index for common filter
 CREATE INDEX IF NOT EXISTS idx_businesses_record_type ON businesses (record_type);
 CREATE INDEX IF NOT EXISTS idx_businesses_parent ON businesses (parent_business_id);
+;

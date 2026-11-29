@@ -8,3 +8,4 @@ ALTER TABLE businesses
 -- activity_type: 'once' | 'weekly'
 -- recurrence_day: null for 'once', 0-6 for 'weekly'
 -- end_date on weekly = expiry date (stop showing after this date)
+;

@@ -4,4 +4,4 @@ ALTER TABLE businesses
   ADD COLUMN IF NOT EXISTS end_date DATE;
 
 -- Index for date range queries
-CREATE INDEX IF NOT EXISTS idx_businesses_start_date ON businesses (start_date);
+CREATE INDEX IF NOT EXISTS idx_businesses_start_date ON businesses (start_date);;
