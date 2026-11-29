@@ -261,8 +261,8 @@ router.beforeEach(async (to, _from, next) => {
 
     // Si la ruta requiere un rol específico, verificar usando el store
     if (to.meta.role) {
-        // Usar el store de auth (ya tiene el rol cargado desde el JWT)
-        const authStore = useAuthStore()
+        // El rol viene del perfil en la base; al recargar la página puede no haber llegado aún
+        await authStore.ensureProfile()
         const userRole = authStore.role?.toUpperCase() || 'PASSENGER'
 
         const allowedRoles = Array.isArray(to.meta.role)

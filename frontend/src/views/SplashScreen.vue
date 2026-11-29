@@ -28,6 +28,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRouteStore } from '@/stores/route'
 import { useBusStopStore } from '@/stores/busStop'
+import { useAuthStore } from '@/stores/auth'
 import { supabase } from '@/supabase'
 import { useI18n } from 'vue-i18n'
 
@@ -35,6 +36,7 @@ const router = useRouter()
 const { t } = useI18n()
 const routeStore = useRouteStore()
 const busStopStore = useBusStopStore()
+const authStore = useAuthStore()
 
 const logoVisible = ref(false)
 const showLoading = ref(false)
@@ -85,8 +87,13 @@ async function navigate(sessionData?: any, force = false) {
     return
   }
 
-  // Get the role directly from user metadata for speed
-  const role = session.user?.user_metadata?.role?.toUpperCase() || 'PASSENGER'
+  // El rol sale del perfil en la base; no dejar el splash esperando más de 3 segundos
+  authStore.userSession = session
+  await Promise.race([
+    authStore.ensureProfile(),
+    new Promise(resolve => setTimeout(resolve, 3000)),
+  ])
+  const role = authStore.role?.toUpperCase() || 'PASSENGER'
 
   if (role === 'ADMIN') router.replace('/admin')
   else if (role === 'DRIVER') router.replace('/driver')

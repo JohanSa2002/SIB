@@ -8,8 +8,8 @@ export const useAuthStore = defineStore('auth', () => {
 
     const isAuthenticated = computed(() => !!userSession.value)
 
-    // We check the custom Postgres role we put in our `users` table
-    const role = computed(() => userProfile.value?.role || userSession.value?.user?.user_metadata?.role)
+    // El rol sale SOLO de la tabla `users`: user_metadata lo puede editar el propio usuario
+    const role = computed<string | undefined>(() => userProfile.value?.role)
     const userName = computed(() => userProfile.value?.full_name || userSession.value?.user?.user_metadata?.full_name)
 
     const isAdmin = computed(() => role.value?.toUpperCase() === 'ADMIN')
@@ -17,28 +17,21 @@ export const useAuthStore = defineStore('auth', () => {
     const isPromoter = computed(() => role.value?.toUpperCase() === 'PROMOTER')
     const isPassenger = computed(() => !role.value || role.value?.toUpperCase() === 'PASSENGER')
 
-    /** Listens for Supabase Auth state changes */
-    supabase.auth.onAuthStateChange(async (event, session) => {
-        userSession.value = session
+    let pendingProfile: { userId: string; request: Promise<void> } | null = null
 
-        // Cargar perfil solo en inicio de sesión real, NO en cada token refresh.
-        // Cuando la pantalla se apaga y vuelve, Supabase re-emite TOKEN_REFRESHED.
-        // Si se re-fetchea el perfil en ese momento, la red puede estar inestable
-        // y el fetch queda colgado, dejando userProfile = null y re-disparando
-        // todos los watchers de auto_location y autenticación.
-        const profileLoadEvents = ['SIGNED_IN', 'INITIAL_SESSION']
+    /** Carga el perfil desde la base. Reutiliza la petición en curso del mismo usuario. */
+    function loadProfile(): Promise<void> {
+        const userId: string | undefined = userSession.value?.user?.id
+        if (!userId) return Promise.resolve()
+        if (pendingProfile?.userId === userId) return pendingProfile.request
 
-        if (session?.user && profileLoadEvents.includes(event)) {
+        const request = (async () => {
             // Timeout de seguridad: si la red está inestable al despertar,
             // no bloquear indefinidamente
             const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 10000))
             const profileFetch = (async () => {
                 try {
-                    const { data } = await supabase
-                        .from('users')
-                        .select('*')
-                        .eq('id', session.user!.id)
-                        .single()
+                    const { data } = await supabase.from('users').select('*').eq('id', userId).single()
                     return data ?? null
                 } catch {
                     return null
@@ -46,11 +39,41 @@ export const useAuthStore = defineStore('auth', () => {
             })()
 
             const data = await Promise.race([profileFetch, timeout])
-            if (data) userProfile.value = data
-        } else if (!session?.user) {
+            // Ignorar la respuesta si mientras tanto cambió la sesión
+            if (data && userSession.value?.user?.id === userId) userProfile.value = data
+        })().finally(() => {
+            if (pendingProfile?.request === request) pendingProfile = null
+        })
+
+        pendingProfile = { userId, request }
+        return request
+    }
+
+    /** Espera el perfil del usuario actual, cargándolo solo si falta */
+    async function ensureProfile(): Promise<void> {
+        const userId = userSession.value?.user?.id
+        if (userId && userProfile.value?.id !== userId) await loadProfile()
+    }
+
+    /** Listens for Supabase Auth state changes */
+    supabase.auth.onAuthStateChange((event, session) => {
+        userSession.value = session
+
+        if (!session?.user) {
             userProfile.value = null
+            return
         }
-        // TOKEN_REFRESHED: no se re-fetchea el perfil, userSession ya se actualizó arriba
+        if (userProfile.value && userProfile.value.id !== session.user.id) userProfile.value = null
+
+        // Cargar perfil solo en inicio de sesión real, NO en cada token refresh.
+        // Cuando la pantalla se apaga y vuelve, Supabase re-emite TOKEN_REFRESHED.
+        // Si se re-fetchea el perfil en ese momento, la red puede estar inestable
+        // y el fetch queda colgado, re-disparando todos los watchers de
+        // auto_location y autenticación.
+        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+            // Fuera del callback: consultar Supabase dentro de él puede bloquear la sesión
+            setTimeout(() => loadProfile(), 0)
+        }
     })
 
     async function login(email: string, pass: string, keepSession: boolean = false) {
@@ -70,12 +93,8 @@ export const useAuthStore = defineStore('auth', () => {
             }
 
             userSession.value = data.session
-            userProfile.value = {
-                id: data.user.id,
-                email: data.user.email,
-                full_name: data.user.user_metadata?.full_name || data.user.email,
-                role: data.user.user_metadata?.role || 'PASSENGER'
-            }
+            // La pantalla de login redirige según el rol: hay que tenerlo antes de volver
+            await loadProfile()
         }
     }
 
@@ -87,7 +106,6 @@ export const useAuthStore = defineStore('auth', () => {
             options: {
                 data: {
                     full_name: fullName,
-                    role: 'PASSENGER',
                     auto_location: autoLocation
                 }
             }
@@ -98,12 +116,7 @@ export const useAuthStore = defineStore('auth', () => {
         // Supabase retorna sesión inmediata si auto-confirm está activado.
         if (data.session && data.user) {
             userSession.value = data.session
-            userProfile.value = {
-                id: data.user.id,
-                email: data.user.email,
-                full_name: data.user.user_metadata?.full_name || data.user.email,
-                role: data.user.user_metadata?.role || 'PASSENGER'
-            }
+            await loadProfile()
         }
     }
 
@@ -166,6 +179,7 @@ export const useAuthStore = defineStore('auth', () => {
         isDriver,
         isPromoter,
         isPassenger,
+        ensureProfile,
         login,
         register,
         loginWithGoogle,

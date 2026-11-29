@@ -12,7 +12,8 @@ const errorMessage = ref('')
 let poll: ReturnType<typeof setInterval> | null = null
 let timeout: ReturnType<typeof setTimeout> | null = null
 
-function redirectByRole() {
+async function redirectByRole() {
+  await authStore.ensureProfile()
   const role = (authStore.role || 'PASSENGER').toUpperCase()
   if (role === 'ADMIN') router.replace('/admin')
   else if (role === 'DRIVER') router.replace('/driver')

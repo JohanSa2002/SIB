@@ -28,14 +28,15 @@ export const couponsService = {
 
         const { data, error } = await query
         if (error) throw new Error(error.message)
-        return data as Coupon[]
+        // Sin tipos generados, Supabase infiere `business` como arreglo aunque llega como objeto
+        return data as unknown as Coupon[]
     },
 
     /** Get a single coupon by ID */
     async getCouponById(id: string): Promise<Coupon> {
         const { data, error } = await supabase.from('coupons').select(COUPON_WITH_BUSINESS).eq('id', id).single()
         if (error) throw new Error(error.message)
-        return data as Coupon
+        return data as unknown as Coupon
     },
 
     /** Create a new coupon */

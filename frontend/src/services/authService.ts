@@ -73,9 +73,17 @@ export const authService = {
         const userId = await getCurrentUserId()
         if (!userId) throw new Error("No user logged in")
 
+        // La contraseña la gestiona Supabase Auth, no existe en la tabla users.
+        // Se cambia primero: si la rechaza, no se guarda nada a medias.
+        const password = formData.get('password')
+        if (typeof password === 'string' && password) {
+            const { error: passwordError } = await supabase.auth.updateUser({ password })
+            if (passwordError) throw new Error(passwordError.message)
+        }
+
         const payload: any = {}
         formData.forEach((value, key) => {
-            if (value instanceof File) return
+            if (value instanceof File || key === 'password') return
             if (value !== 'null' && value !== '') payload[key] = value
         })
 

@@ -267,9 +267,7 @@ const onScrollDepth = () => {
 // Captura beforeinstallprompt solo para medir el embudo de instalación (F4).
 // El botón de instalación de un toque (C3) se implementa en un sprint aparte;
 // aquí únicamente registramos si el navegador ofreció instalar y qué eligió el usuario.
-let deferredInstallPrompt: any = null
-const onBeforeInstallPrompt = (e: Event) => {
-  deferredInstallPrompt = e
+const onBeforeInstallPrompt = () => {
   try {
     analyticsService.logEvent({ event_name: 'install_prompt_shown' })
   } catch (err) { /* noop */ }
@@ -278,7 +276,6 @@ const onAppInstalled = () => {
   try {
     analyticsService.logEvent({ event_name: 'install_accepted' })
   } catch (e) { /* noop */ }
-  deferredInstallPrompt = null
 }
 
 onMounted(() => {
