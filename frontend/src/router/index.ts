@@ -197,6 +197,12 @@ const router = createRouter({
             meta: { requiresAuth: true, role: ['ADMIN', 'PROMOTER'] }
         },
         {
+            path: '/admin/import-activities',
+            name: 'admin-import-activities',
+            component: () => import('@/views/AdminImportActivities.vue'),
+            meta: { requiresAuth: true, role: 'ADMIN' }
+        },
+        {
             path: '/admin/business-edit/:id?',
             name: 'admin-business-editor',
             component: () => import('@/views/AdminBusinessEditor.vue'),

@@ -36,6 +36,7 @@ const sections = [
     icon: 'store',
     items: [
       { icon: 'storefront', label: 'Negocios', desc: 'Locales, actividades y shuttles', route: '/promoter', accent: '#f472b6' },
+      { icon: 'travel_explore', label: 'Importar', desc: 'Actividades desde la web', route: '/admin/import-activities', accent: '#38bdf8' },
     ]
   },
 ]
