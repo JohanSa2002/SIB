@@ -10,7 +10,8 @@
     "back": "Back",
     "all": "All",
     "retry": "Retry",
-    "premium": "Featured"
+    "premium": "Featured",
+    "notice": "Notice"
   },
   "navigation": {
     "home": "Home",
@@ -135,7 +136,8 @@
       "recommendation": "We recommend arriving at least 5 minutes before the estimated time.",
       "btn": "Got it"
     },
-    "returnToLocation": "Return to My Location"
+    "returnToLocation": "Return to My Location",
+    "noBusesAvailable": "No more buses available at this time"
   },
   "schedules": {
     "title": "Schedules",
@@ -289,7 +291,8 @@
     "auth": {
       "title": "Explore Chiriquí without limits",
       "message": "Register to book your trips, see detailed schedules and access exclusive group rates."
-    }
+    },
+    "from": "From"
   },
   "busStop": {
     "loadingDetails": "Loading bus stop details...",
@@ -330,7 +333,10 @@
       "gastronomy": "Food & Drink",
       "culture": "Culture",
       "wellness": "Wellness",
-      "nature": "Nature"
+      "nature": "Nature",
+      "restaurant": "Restaurants",
+      "drinks": "Drinks",
+      "commerce": "Shops"
     },
     "dateFilter": {
       "label": "Date",
@@ -379,7 +385,11 @@
     "bookWhatsapp": "Book via WhatsApp",
     "activityBookingTitle": "Booking & Information",
     "activityBookingSub": "Contact directly to book your spot.",
-    "activityWaMessage": "Hi 👋 I saw *\"{name}\"* on SIB PANAMA and I'd love to know more about the activity."
+    "activityWaMessage": "Hi 👋 I saw *\"{name}\"* on SIB PANAMA and I'd love to know more about the activity.",
+    "notFound": "Not found",
+    "notFoundDesc": "This activity or business is no longer available.",
+    "aboutUs": "About Us",
+    "getDirections": "Get directions"
   },
   "profile": {
     "title": "Profile",
@@ -423,7 +433,7 @@
     "googleRegister": "Sign up with Google",
     "orEmail": "or with email",
     "emailLabel": "Email address",
-    "emailPlaceholder": "you@email.com",
+    "emailPlaceholder": "you{'@'}email.com",
     "passLabel": "Password",
     "keepSession": "Keep me logged in",
     "loggingIn": "Logging in...",
@@ -460,7 +470,9 @@
     "findSchedules": "View Schedules",
     "contact": "Contact",
     "noTaxis": "No taxis available in this area.",
-    "noRoutes": "No routes found for your search."
+    "noRoutes": "No routes found for your search.",
+    "loadingRoutes": "Loading Routes and Stops",
+    "loadingDrivers": "Finding Available Drivers"
   },
   "splash": {
     "subtitle": "Boquete Public Transport",

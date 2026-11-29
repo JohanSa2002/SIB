@@ -296,7 +296,10 @@
       "gastronomy": "Gastronomía",
       "culture": "Cultura",
       "wellness": "Bienestar",
-      "nature": "Naturaleza"
+      "nature": "Naturaleza",
+      "restaurant": "Restaurantes",
+      "drinks": "Bebidas",
+      "commerce": "Comercio"
     },
     "dateFilter": {
       "label": "Fecha",
@@ -347,7 +350,9 @@
     "bookWhatsapp": "Reservar por WhatsApp",
     "activityBookingTitle": "Reserva e Información",
     "activityBookingSub": "Contacta directamente para reservar tu cupo.",
-    "activityWaMessage": "Hola 👋 Vi *\"{name}\"* en SIB PANAMÁ y me gustaría saber más sobre la actividad."
+    "activityWaMessage": "Hola 👋 Vi *\"{name}\"* en SIB PANAMÁ y me gustaría saber más sobre la actividad.",
+    "notFound": "No encontrado",
+    "notFoundDesc": "Esta actividad o negocio ya no está disponible."
   },
   "profile": {
     "title": "Perfil",
@@ -391,7 +396,7 @@
     "googleRegister": "Registrarse con Google",
     "orEmail": "o con correo",
     "emailLabel": "Correo electrónico",
-    "emailPlaceholder": "tu@correo.com",
+    "emailPlaceholder": "tu{'@'}correo.com",
     "passLabel": "Contraseña",
     "keepSession": "Mantener sesión iniciada",
     "loggingIn": "Ingresando...",
@@ -428,7 +433,9 @@
     "findSchedules": "Ver Horarios",
     "contact": "Contactar",
     "noTaxis": "No hay taxis disponibles en esta zona.",
-    "noRoutes": "No se encontraron rutas para tu búsqueda."
+    "noRoutes": "No se encontraron rutas para tu búsqueda.",
+    "loadingRoutes": "Cargando Rutas y Paradas",
+    "loadingDrivers": "Buscando Conductores Disponibles"
   },
   "splash": {
     "subtitle": "Transporte Público Boquete",

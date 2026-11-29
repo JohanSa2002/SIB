@@ -43,7 +43,7 @@
 import { useI18n } from 'vue-i18n'
 import { formatDurationMinutes } from '@/utils/durationFormatter'
 
-const props = defineProps<{
+defineProps<{
   isVisible: boolean
   stopName: string
   isLoading: boolean
