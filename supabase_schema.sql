@@ -1,3 +1,6 @@
+-- HISTÓRICO: NO EJECUTAR. Es el esquema inicial y tiene políticas inseguras ya
+-- corregidas. El estado real está en supabase/migrations/.
+
 -- Extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 

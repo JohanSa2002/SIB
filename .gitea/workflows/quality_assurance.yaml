@@ -15,28 +15,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y libpq-dev postgresql
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: 3.12
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install uv
+      - name: Install Dependencies
         run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
-      - name: Install Python Dependencies
+          cd frontend && bun install --frozen-lockfile
+      - name: Type check
         run: |
-          make install
-      - name: Lint with black
+          cd frontend && bunx vue-tsc --noEmit -p tsconfig.app.json
+      - name: Build
         run: |
-          make lint-backend
+          cd frontend && bun run build
       - run: echo "🍏 This job's status is ${{ job.status }}."

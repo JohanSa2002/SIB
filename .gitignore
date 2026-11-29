@@ -56,3 +56,6 @@ check_tags.py
 
 # Firebase Hosting cache
 **/.firebase/
+
+# Caché local de Supabase CLI
+supabase/.temp/

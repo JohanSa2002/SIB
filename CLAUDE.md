@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 SIBU / "SIB Panamá" is a public-transport and tourism app for Panama: a Vue 3 + Vite + TypeScript + Tailwind CSS SPA in `frontend/`, managed with `bun`, and packaged for Android with Capacitor (`frontend/android/`, appId `com.sibu.app`).
 
-**There is no custom backend.** The FastAPI/Python backend was removed in commit `84055a2` ("migrate fully to Supabase"). All data, auth and storage go straight from the browser to **Supabase** through `@supabase/supabase-js`. Some files still describe the old backend and are out of date: the backend targets in the `Makefile`, `README.md`, `.cursor/rules/main.mdc`, `.gitea/workflows/quality_assurance.yaml` and `VITE_API_URL` in `.env.example`. Don't follow them, and don't recreate `backend/` unless asked.
+**There is no custom backend.** The FastAPI/Python backend was removed in commit `84055a2` ("migrate fully to Supabase"). All data, auth and storage go straight from the browser to **Supabase** through `@supabase/supabase-js`. The only server code is the Edge Function in `supabase/functions/`. Don't recreate `backend/` unless asked.
 
 ## Commands
 
@@ -18,7 +18,7 @@ bun run build          # vite build only, no type-check
 bun run preview
 bunx vue-tsc --noEmit -p tsconfig.app.json   # type-check (vue-tsc is installed, but no script runs it)
 ```
-From the repo root, `make dev-frontend`, `make install-frontend` and `make build-frontend` still work. The other targets (`dev`, `migrate-*`, `seed`, `db-*`, `import-coordinates`, `*-backend`) point at the deleted backend.
+From the repo root: `make install`, `make dev`, `make check`, `make build` and `make android`.
 
 There is no test runner, linter or formatter set up (no `test`, `lint` or `format` scripts in `package.json`).
 
@@ -34,8 +34,10 @@ VITE_GOOGLE_MAPS_API_KEY=...
 
 ## Database (Supabase)
 
-- `supabase_schema.sql` (repo root) is the base schema; `supabase/migrations/*.sql` holds the later incremental changes (date-prefixed `YYYYMMDD_name.sql`). Add schema changes as a new file there.
+- `supabase/migrations/*.sql` mirrors the remote migration history. Add schema changes as a new `YYYYMMDDHHMMSS_name.sql` file there and apply it with `supabase db push`. `supabase_schema.sql` is historical and must not be run.
 - Access control is done with Supabase RLS policies, not app code, so a new table or query usually needs a matching policy.
+- Writes to most tables and to storage are admin-only (users can only manage their own profile photo, favorites and coupon claims). `PROMOTER` has no write access yet.
+- Triggers on `public.users` stop users from changing their own privileges, and block creating `ADMIN` accounts through the API.
 - `src/types/supabase.ts` is empty. Generated types are not wired in, and shared types live in `src/types/index.ts`.
 
 ## Frontend Architecture
@@ -44,12 +46,12 @@ VITE_GOOGLE_MAPS_API_KEY=...
 
 **Auth** (`src/supabase.ts` and `src/stores/auth.ts`):
 - The Supabase client uses a hybrid storage adapter. Sessions go to `localStorage` by default, or stay in `sessionStorage` when one is already there (the non-persistent "remember me off" case).
-- `useAuthStore` listens to `onAuthStateChange` and reloads the user profile only on `SIGNED_IN` and `INITIAL_SESSION`, never on `TOKEN_REFRESHED`. Reloading on token refresh caused network hangs when a phone woke from sleep.
-- User roles are `PASSENGER` (default), `DRIVER`, `PROMOTER` and `ADMIN`.
+- `useAuthStore` listens to `onAuthStateChange` and reloads the user profile only on `SIGNED_IN` and `INITIAL_SESSION`, never on `TOKEN_REFRESHED`. Reloading on token refresh caused network hangs when a phone woke from sleep. Don't call Supabase directly inside that callback (it can deadlock the session lock).
+- User roles are `PASSENGER` (default), `DRIVER`, `PROMOTER` and `ADMIN`. The role comes only from `public.users`, never from `user_metadata` (users can edit it). Await `authStore.ensureProfile()` before branching on the role.
 
-**Router** (`src/router/index.ts`): `meta.requiresAuth` plus `meta.role`, where `role` is a single role or an array, e.g. `['DRIVER', 'ADMIN']`. The `beforeEach` guard races `supabase.auth.getSession()` against a 3-second timeout so the UI never blocks. Per-route SEO tags live in `router/seoMeta.ts`.
+**Router** (`src/router/index.ts`): `meta.requiresAuth` plus `meta.role`, where `role` is a single role or an array, e.g. `['DRIVER', 'ADMIN']`. The `beforeEach` guard races `supabase.auth.getSession()` against a 3-second timeout so the UI never blocks, and waits for the profile on role-protected routes. Per-route SEO tags live in `router/seoMeta.ts`.
 
-**State persistence:** `pinia-plugin-persistedstate` is registered in `main.ts`, but only stores that opt in with `persist` are saved: `auth`, `coupon`, `map`, `route`, `shuttle` and `taxi`.
+**State persistence:** `pinia-plugin-persistedstate` is registered in `main.ts`, but only stores that opt in with `persist` are saved: `coupon`, `map`, `route`, `shuttle` and `taxi`.
 
 **Maps:** the Google Maps logic lives in composables: `useGoogleMaps`, `useMapState`, `useDirectionsRoute`, `useETA`, `useParadaCercana` and `useFlujoPrincipal`, which drives the main map flow. Map UI pieces are in `components/map/`.
 
@@ -59,7 +61,8 @@ VITE_GOOGLE_MAPS_API_KEY=...
 
 ## Deployment
 
-- The web build (`bun install && bun run build` → `dist/`) is deployed through Nixpacks (`frontend/nixpacks.toml`) and Coolify, triggered by `.gitea/workflows/deploy.yaml` on every push to `main`. `frontend/vercel.json` adds an SPA rewrite for Vercel.
+- Every push to `main` on GitHub deploys the web app to Vercel (`frontend/vercel.json` adds the SPA rewrite). `.gitea/workflows/` and `frontend/nixpacks.toml` are an older Coolify setup that GitHub doesn't run.
+- Edge Functions are deployed separately: `supabase functions deploy <name> --remote=<ref> --use-api`.
 - Android: `bun run build`, then `bunx cap sync android`. Capacitor serves `dist/`.
 
 ## Conventions
